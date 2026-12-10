@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CloudIris brand palette.
+
+  This file used to also declare a mipmap/ic_launcher alias pointing at
+  @drawable/ic_cloudiris_legacy. Android requires an alias to reference a
+  resource of the same type, so a mipmap alias may not point at a drawable, and
+  resource shrinking rejected it. The legacy icon now lives where it belongs:
+
+      mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher.png  API 24-25 (rasterised from
+          tools/legacy-icon-vector.xml by tools/make-legacy-icons.py)
+      mipmap-anydpi-v26/ic_launcher.xml             API 26+ (adaptive)
+      mipmap-anydpi-v33/ic_launcher.xml             API 33+ (adaptive + mono)
+
+  The legacy slot used to be mipmap-anydpi/ic_launcher.xml, the vector itself.
+  It rendered correctly on API 24-25, but it left the icon depending on the
+  launcher also handling a vector, and an OEM launcher that casts the icon to
+  BitmapDrawable would show nothing. PNGs remove that dependency.
+-->
+<resources>
+    <color name="cloudiris_background">#090E20</color>
+</resources>

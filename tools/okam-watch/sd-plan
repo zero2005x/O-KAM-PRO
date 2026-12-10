@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Choose which SD segments to pull, and write the queue `sd-campaign` reads.
+
+Why the selection is not "the biggest files"
+--------------------------------------------
+The corpus exists to hold *different people*, so the scarce resource is not
+segments, it is **days**. The first version of this selector took the 14 most
+promising segments in the listing and produced 14 segments inside four
+consecutive days -- one corridor's regulars, presented as a population, with
+every measurement downstream inheriting that bias. So days are filled first,
+one segment each, and the range is walked oldest-first.
+
+Oldest-first is not sentimentality: the card overwrites day by day (on
+2026-09-25 the oldest day had 28 of its 288 segments left), so the early
+footage is the part that is disappearing.
+
+Size is a preference, not a filter. Listing size is a weak proxy for "people
+walked past" -- an empty corridor compresses to ~0.2-2 MB and a busy one to
+5-18 MB -- but the measured transfer success falls on the larger files, so the
+3-8 MB band is preferred and everything else stays a candidate.
+
+Usage (on the Pi, after `sd-list --out /tmp/sdlist_new.json`):
+
+    ~/okam-venv/bin/python sd-plan --listing /tmp/sdlist_new.json \
+        --want 14 --out /tmp/sd_queue.json
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime
+import json
+import sys
+from pathlib import Path
+
+#: Below this a five-minute segment is a still corridor, not a scene.
+MIN_BYTES = 300_000
+#: The band that is busy enough to hold people and small enough to transfer.
+BAND = (3.0e6, 8.0e6)
+#: A second slot on the same day must be at least this far from the first.
+SAME_DAY_GAP_H = 12.0
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def load_segments(listing: Path) -> list[dict]:
+    records = json.loads(listing.read_text())
+    segments = []
+    for r in records:
+        name = r.get("name", "")
+        if not name.endswith("_100.mp4"):
+            continue          # `_010` event clips are unreliable, see the docs
+        try:
+            when = datetime.datetime.strptime(name[:14], "%Y%m%d%H%M%S")
+        except ValueError:
+            continue
+        segments.append({"name": name, "size": int(r.get("size") or 0),
+                         "when": when})
+    return sorted(segments, key=lambda s: s["when"])
+
+
+def interesting(segment: dict) -> bool:
+    return segment["size"] >= MIN_BYTES
+
+
+def band_rank(segment: dict) -> tuple[int, float]:
+    low, high = BAND
+    size = segment["size"]
+    if low <= size <= high:
+        return (0, -size)
+    return (1 if size > high else 2, -size)
+
+
+def pick(segments: list[dict], want: int) -> list[dict]:
+    by_day: dict[str, list[dict]] = collections.defaultdict(list)
+    for segment in segments:
+        by_day[segment["when"].strftime("%Y%m%d")].append(segment)
+    days = sorted(by_day)
+
+    chosen: list[dict] = []
+    first_of_day: dict[str, dict] = {}
+    for day in days:                      # pass 1: one per day, oldest first
+        if len(chosen) >= want:
+            break
+        usable = [s for s in by_day[day] if interesting(s)]
+        if not usable:
+            continue
+        best = sorted(usable, key=band_rank)[0]
+        first_of_day[day] = best
+        chosen.append(best)
+
+    if len(chosen) < want:                # pass 2: a different hour, same days
+        for day in days:
+            if len(chosen) >= want:
+                break
+            first = first_of_day.get(day)
+            pool = [s for s in by_day[day] if interesting(s) and s is not first]
+            if first is not None:
+                pool = [s for s in pool
+                        if abs((s["when"] - first["when"]).total_seconds())
+                        > SAME_DAY_GAP_H * 3600]
+            if pool:
+                chosen.append(sorted(pool, key=band_rank)[0])
+
+    return sorted(chosen, key=lambda s: s["when"])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--listing", default="/tmp/sdlist_new.json")
+    ap.add_argument("--want", type=int, default=14)
+    ap.add_argument("--out", default="/tmp/sd_queue.json",
+                    help="queue file for sd-campaign")
+    args = ap.parse_args()
+
+    segments = load_segments(Path(args.listing))
+    if not segments:
+        raise SystemExit(f"no continuous segments in {args.listing}")
+    log(f"{len(segments)} continuous segments, "
+        f"{segments[0]['when']:%Y-%m-%d} .. {segments[-1]['when']:%Y-%m-%d}")
+
+    chosen = pick(segments, args.want)
+    days = len({s["when"].strftime("%Y%m%d") for s in chosen})
+    log(f"picked {len(chosen)} segments across {days} days "
+        f"(days are the scarce resource, not segments)")
+    for s in chosen:
+        log(f"  {s['when']:%Y-%m-%d %H:%M:%S}  {s['size']/1e6:6.2f} MB  "
+            f"{s['name']}")
+
+    Path(args.out).write_text(json.dumps(
+        [{"name": s["name"], "when": s["when"].isoformat(), "size": s["size"]}
+         for s in chosen], ensure_ascii=False, indent=1))
+    log(f"\nwrote {args.out} — feed it to sd-campaign --queue")
+    log("for a single sd-fetch run:")
+    log("  " + " ".join(s["name"][:14] for s in chosen))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

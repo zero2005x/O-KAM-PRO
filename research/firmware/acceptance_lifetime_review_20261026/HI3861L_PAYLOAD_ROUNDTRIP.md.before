@@ -1,0 +1,282 @@
+# Hi3861L MCU → host payload roundtrip（2026-10-26 驗收修正版）
+
+TARGET：T5 code SHA-256 `e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7`；
+T4 hichannel.ko SHA-256 `49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441`。
+MODE：static，沒有裝置連線、命令、ROM dump、寫入或target code執行。
+
+## 結論
+
+**G_pointer=G_header=0x40、type1的合成相容性可保留，但不能說端到端實機已閉合。**
+原報告將wrapper writer列為外部缺口不成立：同一份module內已有完整mode0 constructor。
+原`same_bytes`只是range equality布林運算，沒有搬移或比較application bytes；修正版才建立合成buffer比較。
+
+必須分開三件事：
+
+1. **本地L2：** 成功mode0 constructor初始化 `wrapper[0]=skb.data`、`wrapper[8]=skb`、`wrapper[4]=skb.len`。
+2. **合成模型：** 在聲明的transfer條件下，host stream offset64對應MCU application offset64，sink bytes與輸入相同。
+3. **2026-10-26 lifetime/SG修正：** mode0 constructor後，reviewed RX chain沒有再寫wrapper+0/+4/+8；SG直接讀wrapper+0/+4；queue與parser只讀。這消除了「constructor後指標不變性」的本地host假設；仍未證的是跨端copy/ADMA/transport、kernel mmc/scatter ABI與runtime。
+
+MCU `H_mcu` 與host `D_host` 屬不同位址空間，**不主張數值相等**。
+模型的0只代表byte-stream origin。需要的是host offset0的bytes對應MCU從H_mcu開始的bytes。
+
+## 本地wrapper writer與ops接線
+
+下列host座標為ET_REL `.text` section offset；file offset另加0x60，不是runtime VA。
+
+```text
+hcc_adapt_init(0x6988)
+  a0 = .data+0x120 = g_hcc_bus_opt
+  -> hcc_host_init
+     handler+0x3b0 = g_hcc_bus_opt              [0x4330]
+     oal_sdio_init(..., .data+0x114=g_bus_ops)  [0x41a8 / delay0x41ac]
+       -> oal_sdio_init_module
+          ctx+0x0c = g_bus_ops                  [0xbfa0]
+
+oal_sdio_build_rx_list
+  a1=0                                         [0x9898, allocator mode0]
+  call *(ctx+0x0c+4)                           [0x98a8/ac/b0]
+  .data+0x118 -> hcc_alloc_unc_buf(0x1cfc)
+  -> g_hcc_host_handler->+0x3b0->+0x18
+  .data+0x138 -> hcc_adapt_alloc_unc_buf(0x63e4)
+  -> __netdev_alloc_skb / skb_put(span)
+  -> hcc_structure_conversion(skb,mode=0)       [0x6444 / delay0x6448]
+```
+
+資料指標是 **R_MIPS_32 section-symbol + addend**，不是named function relocation：
+`.data+0x118` raw0x1cfc與`.data+0x138` raw0x63e4都指向.text內函式。
+只搜尋`oal_sdio_transfer_register`的named caller會漏掉上述初始化；
+`0xbfa0`直接寫ops欄位，不需要呼叫那個exported setter。
+
+constructor的成功mode0分支：
+
+```asm
+6310 lw v0,0xa4(s2) ; s2=skb
+6314 sw v0,0(s0)    ; s0=wrapper, wrapper.header=skb.data
+6318 lw v0,0x50(s2)
+631c sw s2,8(s0)    ; wrapper.netbuf=skb
+6320 sw v0,4(s0)    ; wrapper.length=skb.len
+6324 sw zero,0xc(s0); wrapper.mode=0
+```
+
+mode1走0x63ac等另一分支，不套用mode0身分。
+證據：[wrapper helper](../research/firmware/hi3861l_wrapper_identity.py)；
+[獨立Capstone](../research/firmware/acceptance_roundtrip_review_20261026/local_wrapper_capstone.asm)。
+helper保存8個函式fingerprint、32個指令word與relocation解析，並執行6條constructor load/store。
+這是審查過的窄範圍證據，不是通用MIPS emulator或跨全部路徑的不變性證明。
+
+## Producer與host欄位
+
+MCU：0x48d10c載P；0x48d110得H=P-G_pointer；0x48d12a回存H。
+node+4=align_up(L+G_pointer,32)，不是H+L。
+header builder0x48d436的最終byte stores為0x48d4bc/4c4/496/488。
+
+```text
+raw=(G_header-opt8-4)&0xff
+encoded=raw&0x3f
+b0 low4=opt4 low4; b0 bits4..6=opt0 low3; b0 bit7=raw bit0
+b1 low5=(raw>>1)&31; b1 high3保留舊值
+b2 low4=seq low4; b2 high4=L low4; b3=(L>>4) low8
+```
+
+send0x48d132..13e讀寫byte1，以0x48d138的mask清bits5/6；修正版直接執行此指令slice，
+沒有再用固定`prev[1]&=0x9f`取代。header builder仍由既有instruction arithmetic interpreter產生。
+
+Host：type=(b0>>4)&7，header_len=64+((b1>>5)&3)，field12=(b2>>4)|(b3<<4)。
+0x5e30/34判old_len是否足夠；normal才在0x5ef0..5f00advance data；
+short不advance但仍取field12。type1 sink使用目前data與field12。
+同一opcode若換錯destination register也不算相同語義；現在核對完整25個HCC word。
+
+## 合成案例與限制
+
+每個案例先要求`len(app)==declared_length`，再建立具體合成byte stream：
+application複製到offsetG_pointer，header寫offset0，padding以**人造0xcc**填充。
+依host模型算出sink range並切片，實際比較bytes。這仍是合成比較，不是runtime capture。
+若transfer origin/copy/ADMA或wrapper關係未知，synthetic比較為unknown。
+
+| 案例 | header | MCU app offset / host sink offset | 結果 |
+|---|---|---|---|
+| version180a68a6，G0x40 | 101e4000 | 64 / 64，L4 | conditional-compatible |
+| wakeup/reset示例，G0x40 | 101e2000 | 64 / 64，L2 | conditional-compatible |
+| G0x18 | 100a4000 | 24 / 0（short） | 前提內不相容；未見此setter值 |
+| G0x24 | 10104000 | 36 / 64 | 前提內不相容；有setter值，但完整模式可達性待證 |
+| G0x80 | 101e4000 | 128 / 64 | 算術反例；不代表send可達 |
+| Gp0x40/Gh0x24 | 10104000 | 64 / 64 | range相同但getter/header metadata條件不自洽 |
+| opt8=1 | 901d4000 | 64 / 64 | 合成相容；caller使用此option待證 |
+| 舊byte1=0x60但略過preclear | 107e4000 | 64 / 67 | 獨立算術反例；不是已證send可達路徑 |
+| field12=0x30，netbuf_len0x60 | 101e0003 | 64 / 64，L48 | 超過logical netbuf length，未證physical overread |
+
+最後一例改成真的48-byte application；node span應為**0x80**，不是舊表0x70。
+合成backing有128B，sink[64,112)仍在backing內，卻超過logical len96。
+因此標`conditional-length-exceeds-netbuf`，不再稱`conditional-overread`。
+實際capacity、SG copy與caller invariant未證時，不能從len欄位推論physical越界或漏洞。
+
+`header_offset_consistent`是保守複合條件（getter相同、raw未截斷且encoded公式對上），
+不是對所有wraparound／任意option值宣稱一般數學iff。
+
+## 證據等級、驗證與後續
+
+L2：兩端指令／relocation、local成功mode0 writer、reviewed RX chain的wrapper欄位無後續寫入、SG來源wrapper+0/+4、queue/parser讀取、可重跑合成bytes比較。
+條件式／L1：跨處理器stream對應、ROM copy/ADMA、kernel mmc/scatter ABI與skb.data alignment。
+L0：本輪沒有runtime/wire，也沒有對相機送命令。
+
+矩陣：[schema v3](../research/firmware/payload_roundtrip_evidence.json)。
+修正前185 tests，新增15項後200 tests；完整runner23 runs、10 forced failures，
+四個binary SHA前後一致：[validation](../research/firmware/acceptance_wrapper_lifetime_final/validation.json)。
+
+[完整驗收](HI3861L_ROUNDTRIP_ACCEPTANCE_2026-10-26.md)；
+[接手修正Prompt](HI3861L_ROUNDTRIP_CORRECTION_PROMPT_2026-10-26.md)。
+
+---
+
+## 6. 2026-10-26 lifetime / SG 修正（本輪）
+
+### 6.1 已由host指令取代的假設
+
+成功mode0 constructor：
+
+```asm
+6310 lw  v0,0xa4(s2)   ; s2=skb, skb.data
+6314 sw  v0,0(s0)      ; wrapper+0 = skb.data
+6318 lw  v0,0x50(s2)   ; skb.len
+631c sw  s2,8(s0)      ; wrapper+8 = skb
+6320 sw  v0,4(s0)      ; wrapper+4 = skb.len
+6324 sw  zero,0xc(s0)  ; mode0
+```
+
+`hcc_adapt_alloc_unc_buf`（0x63e4）：
+
+```text
+__netdev_alloc_skb(0, span, 0xd0)
+skb_put(skb, span)                 [0x6430, delay 0x6434 a1=span]
+hcc_structure_conversion(skb, 0)   [0x6444, delay 0x6448 a1=0]
+```
+
+因此正常模式0：
+
+```text
+wrapper+0 = skb.data
+wrapper+4 = skb.len = span
+wrapper+8 = skb
+wrapper+0xc = 0
+netbuf_len 由 wrapper+4/span 推得，不再手填
+```
+
+### 6.2 Reviewed RX chain 的欄位寫入掃描
+
+以下函式、以wrapper live-range為範圍，掃 `sw` 到 `wrapper+0/+4/+8`：
+
+- `oal_sdio_build_rx_list`（wrapper `$17`，0x98bc後）
+- `hcc_transfer_rx_data_handler`（wrapper `$16`，0x36b8後）
+- `hcc_transfer_rx_handler`（wrapper `$17`，0x1f74後）
+- `hcc_adapt_rx_data_process`（wrapper `$4`/`$16`）
+- `oal_sdio_transfer_list`（wrapper list）
+- SG/queue各函式
+
+結果：**0 個** post-constructor `wrapper+0/+4/+8` stores。列表節點只寫 `+0x18/+0x1c`：
+
+```text
+build_rx_list: 0x98e0/0x98e4  -> +0x18/+0x1c
+hcc_transfer: 0x3800/0x3804  -> +0x18/+0x1c
+hcc_transfer_rx_handler: 0x1f94/0x1f98 -> +0x18/+0x1c
+```
+
+這是**指定reviewed函式/範圍**的掃描，不是全module alias不變性證明；但足以取代舊模型手填的「constructor後wrapper不變」條件。
+
+### 6.3 SG 路徑與實際來源
+
+`hcc_transfer_rx_data_handler`：
+
+```asm
+3630 lw  a0,0($17)       ; list
+3634 ... oal_sdio_transfer_list
+363c jalr
+3640 move a2,$zero      ; count=0（delay slot）
+3644 bnez v0,0x3a18     ; transfer失敗 -> 不queue/不parser
+```
+
+`oal_sdio_transfer_list`（count0）尾巴到 `oal_sdio_tranfer_sglist_memory`：
+
+```asm
+94f0 lw  $8,-0x18($2)   ; wrapper+0 = destination address
+94f4 andi $4,$8,3       ; address必須4-byte對齊
+9500 lw  $9,-0x14($2)   ; wrapper+4 = length
+9504 andi $2,$9,0x1f    ; length必須32-byte對齊
+9590 addu $12,$12,$9    ; total += length
+95b4 sw  $12,0x18($sp)  ; total
+95a8/95c4 -> oal_sdio_transfer_scatt
+```
+
+`oal_sdio_transfer_scatt`（0x8f04）再依 total 做 align4/512 並補 padding entry：
+
+```text
+0x8f60 sltiu $2,$17,0x200
+0x8f70 addiu $20,$17,0x1ff
+0x8f7c subu $17,$20,$17
+0x8f88 addiu $30,$18,1
+```
+
+最後 `oal_mmc_io_rw_scat_extended`（0x8c08）走 `mmc_wait_for_req`（0x8d98），不是 `sdio_readsb`。所以正常RX SG：
+
+```text
+destination = wrapper+0 (skb.data)
+per-entry length = wrapper+4 (span)
+total = sum wrapper+4
+padded total = total<0x200 ? align4 : align512
+API = mmc_wait_for_req
+```
+
+正常 `hcc_transfer` 的 count=0；count1是另一條 callback path，count>=2是錯誤；本輪只把 count0 接回正常roundtrip。
+
+### 6.4 Queue / parser / failure
+
+- transfer成功：`0x37f0..0x3818` 把 wrapper `+0x18/+0x1c` 接到 RX list；不寫 `+0/+4/+8`。
+- `hcc_transfer_rx_handler` 再 queue；同樣只寫 `+0x18/+0x1c`。
+- `hcc_adapt_rx_data_process` 讀 `wrapper+0`（header）、`wrapper+8`（netbuf）、`netbuf+0x50/0xa4`；不寫wrapper payload欄位。
+- transfer失敗：`0x3644` 到 `0x3a18`，清 list；沒有queue/parser，因此**沒有type1 sink**。
+- mode1 constructor（0x63ac等）不套用；正常callback是mode0。
+
+### 6.5 模型修正
+
+`payload_roundtrip_evidence` schema v3：
+
+- `host_lifetime` 保存 constructor、post-constructor field stores、SG reads、queue/failure、coverage。
+- `sg` 每個案例保存 destination/length、entry length、total、padded total、transfer/queue flags。
+- `netbuf_len` 預設由 `span=wrapper+4` 推得；`netbuf_len_test_only=true` 只出現在短netbuf/field excess反例。
+- 新增案例：pointer changed、length changed、transfer failure、queue branch、mode1、SG padding（total0x240/padded0x400）。
+- `same_bytes` 仍只比較materialized synthetic frame；0xcc padding人造；不是runtime/wire。
+- `field12=0x30/netbuf_len=0x60` 的 node span是0x80；sink[64,112)在128B synthetic backing內，只標 logical length excess，不稱physical overread。
+- host 25-word contract失敗 -> `unknown-host-instruction-contract`；wrapper/SG lifetime契約失敗 -> `unknown-host-lifetime`；不再保留compatible標籤。
+
+### 6.6 剩餘假設
+
+已消除的本地host假設：
+
+- wrapper+0 == skb.data（constructor + 無後續store + SG/parser讀同一欄位）
+- wrapper+4 == span == netbuf len（constructor/skb_put + 無後續store）
+- SG destination/length（wrapper+0/+4）
+- transfer成功/queue正常時parser可達
+
+仍保留：
+
+- ROM copy `0x3fb822` 成功且同步（candidate helper）。
+- ADMA `0x3f2b5e/0x3f2b86` 以H/span傳輸（candidate）。
+- host bus byte-stream origin對應MCU H；不是numeric VA相等。
+- kernel `mmc_wait_for_req`/scatterlist ABI、DMA方向、skb.data 4-byte alignment。
+- runtime G/opt/preclear、實際失敗路徑與wire。
+
+### 6.7 驗證
+
+```text
+baseline: 185 tests / OK
+final:    200 tests / OK
+runs:     23
+forced:   10 (all rc=1)
+inputs:   firmware/MCU/encoder/hichannel before==after
+```
+
+證據：
+
+- [host_lifetime_evidence.json](../research/firmware/host_lifetime_evidence.json)
+- [payload_roundtrip_evidence.json](../research/firmware/payload_roundtrip_evidence.json)
+- [host lifetime helper](../research/firmware/hi3861l_host_lifetime.py)
+- [validation](../research/firmware/acceptance_wrapper_lifetime_final/validation.json)

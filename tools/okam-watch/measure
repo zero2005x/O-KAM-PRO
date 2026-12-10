@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""measure — recognition-rate measurement against the live camera.
+
+Why this is separate from the service
+-------------------------------------
+`okam-watch run` answers "should I alert?". This answers a different question:
+*how well does the pipeline actually see, at real distances, in this real
+corridor?* That needs ground truth, repeated samples, and a record of the
+frames the gate rejected -- none of which belong in the alerting path.
+
+Keeping the stream open
+-----------------------
+A one-shot capture costs ~55 s end to end (wake, connect, start stream, wait
+for a keyframe). That is fine for an event but useless for sampling. This holds
+one session and one live stream open and hands out frames on demand, so a
+sample costs only the decode.
+
+Ground truth
+------------
+Measurements are only meaningful if someone labels them. Each sample is written
+with its crop, and a `label` field the operator can fill in afterwards (or pass
+with --label while walking a scripted path). Without labels this still reports
+detection and quality statistics, which is what decides whether recognition is
+even reachable at a given distance.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import cv2  # noqa: E402
+
+from lib.capture import Capturer  # noqa: E402
+from lib.face import FaceEngine, crop_with_margin, upscale_for_display  # noqa: E402
+from lib.gallery import Gallery  # noqa: E402
+from lib.session import CameraSession, SessionError  # noqa: E402
+from lib.stream import FrameBuffer, StreamSampler  # noqa: E402
+
+
+# StreamSampler, FrameBuffer and the decoder live in lib/stream.py: `protocol`
+# needs the identical wake/connect/start sequence and, more importantly, the
+# identical continuous-drain contract. Two copies would drift.
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="measure", description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-c", "--config", type=Path, required=True)
+    parser.add_argument("--duration", type=float, default=300.0,
+                        help="seconds to sample for (default 300)")
+    parser.add_argument("--interval", type=float, default=3.0,
+                        help="seconds between samples (default 3)")
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--label", default="",
+                        help="ground-truth label stamped on every sample, e.g. a name "
+                             "or a distance like '3m'")
+    parser.add_argument("--save-crops", action="store_true",
+                        help="keep a crop of every detected face for later review")
+    parser.add_argument("--gallery", type=Path, default=None,
+                        help="match against this gallery and record the result")
+    args = parser.parse_args()
+
+    sys.path.insert(0, str(HERE))
+    from lib.config import build_engine, load_config, resolve_paths  # noqa: PLC0415
+    config = resolve_paths(load_config(args.config))
+    engine = build_engine(config)
+    gallery = Gallery.load(args.gallery) if args.gallery else Gallery(
+        Path(config["paths"]["gallery"]))
+
+    out_dir = args.out or Path(config["paths"]["captures"]).parent / "measure"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    crops_dir = out_dir / "crops"
+    if args.save_crops:
+        crops_dir.mkdir(parents=True, exist_ok=True)
+    jsonl = out_dir / f"measure_{time.strftime('%Y%m%d_%H%M%S')}.jsonl"
+
+    summary = {
+        "started": dt.datetime.now().isoformat(timespec="seconds"),
+        "duration_s": args.duration,
+        "interval_s": args.interval,
+        "label": args.label,
+        "samples": 0,
+        "frames_with_faces": 0,
+        "faces_total": 0,
+        "faces_usable": 0,
+        "sizes": [],
+        "reject_reasons": {},
+        "matches": [],
+    }
+
+    print(f"sampling for {args.duration:.0f}s every {args.interval:.0f}s -> {jsonl}")
+    with CameraSession(config) as session:
+        capturer = Capturer(session, config)
+        sampler = StreamSampler(config, capturer)
+        try:
+            sampler.start()
+            # Drain channel 1 continuously and analyse every `interval`
+            # seconds. Reading only at sample time does not work: the camera
+            # keeps sending between samples, the channel buffer overflows, and
+            # the reader loses framing alignment permanently (measured: 3 good
+            # samples, then "camera video framing is invalid" forever).
+            deadline = time.time() + args.duration
+            next_sample = time.time()
+            buffer = FrameBuffer()
+            while time.time() < deadline:
+                try:
+                    payload, _frame_type = sampler.read_frame(10.0)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  read failed: {type(exc).__name__}: {str(exc)[:70]}")
+                    buffer.clear()
+                    time.sleep(1.0)
+                    continue
+
+                buffer.add(payload)
+
+                if time.time() < next_sample:
+                    continue
+                next_sample = time.time() + args.interval
+
+                began = time.time()
+                jpeg = buffer.decode_jpeg(capturer.ffmpeg, sampler.codec)
+                if jpeg is None:
+                    continue
+                capture = capturer._to_capture(
+                    jpeg, f"stream:sub{capturer.substream}:{sampler.codec}", 0.0)
+                faces = engine.process(capture.image)
+
+                usable = [f for f in faces if f.quality and f.quality.ok]
+                record = {
+                    "t": dt.datetime.now().isoformat(timespec="seconds"),
+                    "label": args.label,
+                    "frame": [capture.width, capture.height],
+                    "faces": len(faces),
+                    "usable": len(usable),
+                    "detail": [f.as_dict() for f in faces],
+                }
+                summary["samples"] += 1
+                summary["faces_total"] += len(faces)
+                summary["faces_usable"] += len(usable)
+                if faces:
+                    summary["frames_with_faces"] += 1
+
+                for idx, face in enumerate(faces):
+                    q = face.quality
+                    if q is None:
+                        continue
+                    summary["sizes"].append(face.width)
+                    for reason in q.reasons:
+                        key = reason.split("(")[0].strip()
+                        summary["reject_reasons"][key] = \
+                            summary["reject_reasons"].get(key, 0) + 1
+                    if face.embedding is not None and gallery.people:
+                        match = gallery.match(face.embedding)
+                        record.setdefault("face_matches", []).append(
+                            match.as_dict() if match else None)
+                        if match:
+                            summary["matches"].append(match.as_dict())
+                    if args.save_crops:
+                        crop = upscale_for_display(
+                            crop_with_margin(capture.image, face.box), 240)
+                        name = f"{time.strftime('%H%M%S')}_{idx}_{face.width}px" \
+                               f"{'_ok' if q.ok else '_rej'}.jpg"
+                        cv2.imwrite(str(crops_dir / name), crop)
+
+                with jsonl.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+                mark = f"{len(faces)} face(s)" + (
+                    f", {len(usable)} usable" if faces else "")
+                print(f"  {record['t']}  {capture.width}x{capture.height}  {mark}"
+                      f"  [{time.time() - began:.1f}s]")
+        finally:
+            sampler.stop()
+
+    summary["ended"] = dt.datetime.now().isoformat(timespec="seconds")
+    sizes = sorted(summary.pop("sizes"))
+    summary["size_px"] = {
+        "n": len(sizes),
+        "min": sizes[0] if sizes else None,
+        "median": sizes[len(sizes) // 2] if sizes else None,
+        "max": sizes[-1] if sizes else None,
+        "histogram": _histogram(sizes),
+    }
+    (out_dir / (jsonl.stem + "_summary.json")).write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print()
+    print("=" * 62)
+    print(f"樣本數            : {summary['samples']}")
+    print(f"有臉的影格        : {summary['frames_with_faces']}")
+    print(f"偵測到的臉        : {summary['faces_total']}  (可用 {summary['faces_usable']})")
+    if sizes:
+        print(f"臉寬 px           : min={sizes[0]} median={sizes[len(sizes)//2]} max={sizes[-1]}")
+        print( "  分布            : " + ", ".join(
+            f"{k}={v}" for k, v in _histogram(sizes).items()))
+    if summary["reject_reasons"]:
+        print( "拒絕原因          : " + ", ".join(
+            f"{k}×{v}" for k, v in sorted(summary["reject_reasons"].items(),
+                                         key=lambda kv: -kv[1])))
+    if summary["matches"]:
+        conf = [m for m in summary["matches"] if m["confirmed"]]
+        print(f"名單命中          : {len(conf)}/{len(summary['matches'])} confirmed")
+    print(f"輸出              : {jsonl}")
+    return 0
+
+
+def _histogram(sizes: list[int]) -> dict[str, int]:
+    """Face-width buckets around the measured 45 px detection floor."""
+    buckets = {"<32": 0, "32-47": 0, "48-63": 0, "64-95": 0, "96-143": 0, ">=144": 0}
+    for size in sizes:
+        if size < 32:
+            buckets["<32"] += 1
+        elif size < 48:
+            buckets["32-47"] += 1
+        elif size < 64:
+            buckets["48-63"] += 1
+        elif size < 96:
+            buckets["64-95"] += 1
+        elif size < 144:
+            buckets["96-143"] += 1
+        else:
+            buckets[">=144"] += 1
+    return buckets
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

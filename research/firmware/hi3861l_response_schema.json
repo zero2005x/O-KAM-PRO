@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okam.local/hi3861l_response_schema.json",
+  "title": "O-KAM Pro Hi3861L command response payload (decoded)",
+  "description": "Target-specific L2 application payloads under documented helper ABI assumptions; no runtime capture or complete wire frame. The +0x54 object field is a pointer, not a prefix length.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/wifi_version"
+    },
+    {
+      "$ref": "#/$defs/wakeup_reason"
+    },
+    {
+      "$ref": "#/$defs/reset_flag"
+    }
+  ],
+  "$defs": {
+    "wifi_version": {
+      "title": "cmd_get_wifi_version / descriptor index 24",
+      "type": "object",
+      "required": [
+        "type",
+        "major",
+        "minor",
+        "patch",
+        "application_len",
+        "application_hex"
+      ],
+      "properties": {
+        "type": {
+          "const": 24
+        },
+        "major": {
+          "const": 10
+        },
+        "minor": {
+          "const": 104
+        },
+        "patch": {
+          "const": 166
+        },
+        "application_len": {
+          "const": 4
+        },
+        "application_hex": {
+          "const": "180a68a6"
+        }
+      },
+      "additionalProperties": false,
+      "x-wire-layout": [
+        {
+          "name": "type",
+          "offset": 0,
+          "width": 1,
+          "source": "descriptor index 24; handler a0 stored at sp+8"
+        },
+        {
+          "name": "major",
+          "offset": 1,
+          "width": 1,
+          "source": "sh a5,9(sp) at image 0xea5c stores low byte 0x0a"
+        },
+        {
+          "name": "minor",
+          "offset": 2,
+          "width": 1,
+          "source": "sh a5,9(sp) at image 0xea5c stores high byte 0x68"
+        },
+        {
+          "name": "patch",
+          "offset": 3,
+          "width": 1,
+          "source": "0xa6 from -0x5a at image 0xea64/0xea6e"
+        }
+      ],
+      "x-provenance": {
+        "handler_image": "0xea42",
+        "handler_runtime": "0x41be02",
+        "length_site": "0x41be6c",
+        "send_site": "0x41be70",
+        "complete_wire_frame": false
+      }
+    },
+    "wakeup_reason": {
+      "title": "cmd_get_wakeup_reason / descriptor index 20",
+      "type": "object",
+      "required": [
+        "type",
+        "reason",
+        "application_len"
+      ],
+      "properties": {
+        "type": {
+          "const": 20
+        },
+        "reason": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "application_len": {
+          "const": 2
+        }
+      },
+      "additionalProperties": false,
+      "x-wire-layout": [
+        {
+          "name": "type",
+          "offset": 0,
+          "width": 1,
+          "source": "descriptor index 20; sb s3,8(sp) at 0x41bd0c"
+        },
+        {
+          "name": "reason",
+          "offset": 1,
+          "width": 1,
+          "source": "s0 from 0x421836 + c.lbu from 0x492f30; sb s0,9(sp) at 0x41bd10"
+        }
+      ],
+      "x-provenance": {
+        "handler_image": "0xe8ce",
+        "handler_runtime": "0x41bc8e",
+        "length_site": "0x41bd08",
+        "send_site": "0x41bd14",
+        "complete_wire_frame": false
+      }
+    },
+    "reset_flag": {
+      "title": "cmd_get_reset_flag / descriptor index 31",
+      "type": "object",
+      "required": [
+        "type",
+        "reset_flag",
+        "application_len"
+      ],
+      "properties": {
+        "type": {
+          "const": 31
+        },
+        "reset_flag": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "application_len": {
+          "const": 2
+        }
+      },
+      "additionalProperties": false,
+      "x-wire-layout": [
+        {
+          "name": "type",
+          "offset": 0,
+          "width": 1,
+          "source": "descriptor index 31; sb s1,8(sp) at 0x41bebc"
+        },
+        {
+          "name": "reset_flag",
+          "offset": 1,
+          "width": 1,
+          "source": "low byte of sp+4 word; sb a5,9(sp) at 0x41beb8"
+        }
+      ],
+      "x-provenance": {
+        "handler_image": "0xeacc",
+        "handler_runtime": "0x41be8c",
+        "length_site": "0x41beb4",
+        "send_site": "0x41bec0",
+        "complete_wire_frame": false
+      }
+    }
+  },
+  "x-common": {
+    "endianness": "little-endian for handler stack stores; host consumes pkt[0], pkt[1], ...",
+    "wire_caveat": "Copy-like destination is *(object+0x54), a pointer field. Inline offset, headroom, prefix size and wire framing are not established. This schema covers application bytes only.",
+    "type_source": "0x41ca12 lbu a0,0(s2) from the table record {u32 index; u32 name_ptr; u32 handler_ptr} at RAM 0xdfe90 / flash 0x4a0930."
+  }
+}

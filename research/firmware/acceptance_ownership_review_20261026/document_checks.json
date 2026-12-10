@@ -1,0 +1,15 @@
+{
+  "ast_ok": true,
+  "missing_links": [],
+  "files": [
+    "research/firmware/hi3861l_ownership.py",
+    "research/firmware/hi3861l_payload_roundtrip.py",
+    "research/firmware/tests/test_hi3861l_payload_roundtrip.py",
+    "docs/HI3861L_PAYLOAD_ROUNDTRIP.md",
+    "docs/AGENT_HANDOFF.md",
+    "docs/HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md",
+    "docs/HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md",
+    "docs/HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md",
+    "docs/HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md"
+  ]
+}

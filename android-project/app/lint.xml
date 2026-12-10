@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lint configuration.
+
+  This is not a baseline. A baseline records "these were the findings on the
+  day I ran it" and silences them by fingerprint, which means nobody ever
+  revisits them and no reason is written down. Every entry below is a decision
+  with its reason, and adding one is a deliberate act.
+
+  The rule for what belongs here: a check that is wrong *for this app*, not a
+  finding that is inconvenient. Everything that was a real defect was fixed --
+  see the commit that introduced this file for the list.
+-->
+<lint>
+    <!--
+      The UI is Chinese only, on purpose. This is a personal doorbell client
+      for one household; there is no second locale, no translation workflow and
+      no plan for one. Extracting 49 strings plus 17 concatenations into
+      resources would add a level of indirection to every screen and change
+      nothing a user can see.
+
+      The cost of ignoring it: a new hardcoded string will not be flagged. That
+      is accepted, and it is the reason this entry carries a comment rather
+      than being folded into a baseline.
+    -->
+    <issue id="HardcodedText" severity="ignore" />
+    <issue id="SetTextI18n" severity="ignore" />
+
+    <!--
+      Deliberate pins, not neglect. compileSdk is 34 because that is what the
+      build and the on-device verification were done against, and media3 1.4.1
+      is the last line that targets compileSdk 34 -- the upgrade path is a
+      compileSdk 35 migration, not a version bump. The rest are held to the
+      same SDK for the same reason: mixing an androidx built for 35 into a 34
+      build is how the build starts failing in ways nobody can explain.
+
+      Revisit as one change: bump compileSdk, all of these together, then
+      re-run the on-device pass.
+    -->
+    <issue id="GradleDependency" severity="ignore" />
+
+    <!--
+      The vendor SDK ships arm64-v8a only (libOKSMART*.so, libread_glue.so),
+      and app/build.gradle.kts pins abiFilters to match. An x86_64 build would
+      produce an APK with no working native code, so the "missing" ABI is a
+      property of the vendor binaries, not something to fix here.
+    -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
+
+    <!--
+      CloudEventAdapter holds a handful of items and rebinds the list on a
+      refresh; notifyDataSetChanged is called once per completed query, not per
+      item. DiffUtil would be more code to maintain for a list this size.
+    -->
+    <issue id="NotifyDataSetChanged" severity="ignore" />
+
+    <!--
+      Cosmetic layout suggestion on a static row. Applying it would not change
+      what is drawn.
+    -->
+    <issue id="UseCompoundDrawables" severity="ignore" />
+</lint>

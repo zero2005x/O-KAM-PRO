@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""okam-clipworker — replay the camera's event clip and judge it again.
+
+The watcher cannot identify a visitor when the capture fell back to 640x360 or
+when every detected face failed the quality gate. The camera usually wrote a
+short `_010` event clip covering that moment, and that clip replays over P2P at
+the full 2304x1296 across tens of frames — a far better input than one live
+frame. This process is the second half of that idea.
+
+It is a **separate service** on purpose. A replay blinds live monitoring for
+minutes (docs/P2P_SD_PLAYBACK.md 4.2), so the watcher only enqueues a row
+(`clip_requests`) and never waits for a camera; everything slow happens here.
+
+Modes
+-----
+    observe (default)  Fetch the clip and judge it, but write ONLY the
+                       clip_requests row. The event is never touched and
+                       nothing is ever sent. This is phase one: nobody has
+                       measured whether the watcher's trigger and the camera's
+                       motion threshold agree, so the correspondence is
+                       measured before any verdict is overwritten by it.
+    live               Also write the event's recheck_* columns, and notify
+                       only when the identity actually flips — a silent
+                       rewrite is the same silent-failure shape this project
+                       keeps having to fix.
+
+Commands
+--------
+    run       the service loop (the default)
+    summary   the observation report: delay distribution, no_clip share, and
+              how often the fused verdict differs from the live one
+
+Design: docs/EVENT_CLIP_INTEGRATION.md. Protocol: docs/P2P_SD_PLAYBACK.md.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib import clipworker  # noqa: E402
+from lib.config import load_config, resolve_paths  # noqa: E402
+
+BANNER = "okam-clipworker"
+
+
+def log(message: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {message}", flush=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog=BANNER, description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-c", "--config", type=Path, default=None)
+    sub = parser.add_subparsers(dest="command")
+
+    run = sub.add_parser("run", help="the worker loop (the default)")
+    run.add_argument("--once", action="store_true",
+                     help="process at most one request, then exit")
+    run.add_argument("--observe", action="store_true",
+                     help="force observe mode even if the config says live")
+    run.add_argument("--no-notify", action="store_true",
+                     help="live mode without sending notifications (still "
+                          "rewrites the event)")
+
+    report = sub.add_parser("summary", help="observation report for phase one")
+    report.add_argument("--days", type=float, default=7.0,
+                        help="how far back to read (0 for everything; "
+                             "default 7)")
+    report.add_argument("--json", action="store_true")
+
+    args = parser.parse_args(argv)
+    config = resolve_paths(load_config(args.config))
+
+    if args.command == "summary":
+        data, text = clipworker.observation_lines(config, days=args.days)
+        if args.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2, default=str))
+        else:
+            print(text)
+        return 0
+
+    return clipworker.run_loop(
+        config,
+        once=getattr(args, "once", False),
+        force_observe=getattr(args, "observe", False),
+        notify=not getattr(args, "no_notify", False),
+        log=log,
+    )
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        log("stopped")
+        raise SystemExit(130)

@@ -1,0 +1,879 @@
+--- before/research/firmware/hi3861l_ownership.py
++++ after/research/firmware/hi3861l_ownership.py
+@@ -3,7 +3,7 @@
+ 
+ Static only.  The helper records the actual list-pop, eviction callback and
+ local destructor instructions; it does not execute kernel or prove queue
+-atomicity.  W_old == W_new and shared S are explicit disjunction cases.
++atomicity.  Reference effects below are explicit source-family assumptions, not target execution.
+ """
+ from __future__ import annotations
+ import argparse, hashlib, json, sys
+@@ -33,8 +33,42 @@
+             "word": hex(int.from_bytes(f["bytes"][o:o+4], "little")),
+             "text": ins[a]["text"], "op": ins[a]["op"], "fn": ins[a].get("fn"),
+             "rs": ins[a]["rs"], "rt": ins[a]["rt"], "rd": ins[a]["rd"],
+-            "simm": ins[a]["simm"]}
+-
++            "simm": ins[a]["simm"],
++            "branch_target": None if ins[a].get("branch") is None else hex(ins[a]["branch"])}
++
++
++
++def named_call(obj, ins, hi, lo, pc, symbol, register=2, tail=False):
++    """Check .text-scoped HI16/LO16, zero addend, target register and call."""
++    a, b = h.reloc_at(obj, hi), h.reloc_at(obj, lo)
++    x, y, z = ins[hi], ins[lo], ins[pc]
++    ok = bool(a and b and a["type"] == 5 and b["type"] == 6 and
++              a["sym"] == b["sym"] and a["sym_name"] == b["sym_name"] == symbol and
++              x["op"] == 15 and x["rs"] == 0 and x["rt"] == register and x["imm"] == 0 and
++              y["op"] == 9 and y["rs"] == y["rt"] == register and y["simm"] == 0 and
++              z["op"] == 0 and z["fn"] == (8 if tail else 9) and
++              z["rs"] == register and z["rt"] == 0 and z["rd"] == (0 if tail else 31))
++    return dict(hi=hex(hi), lo=hex(lo), call=hex(pc), symbol=symbol,
++                register=register, tail=tail, matches=ok)
++
++
++def consume_effect(users=None, *, semantics_assumed=False):
++    """One isolated consume under Linux v3.10 source-family semantics.
++
++    users_after is a logical remaining-reference count; on the users==1 fast
++    path the source does not store zero into the soon-to-be-freed object.
++    This models object liveness only, not dataref, destructor side effects,
++    reference ownership or concurrent consumers.
++    """
++    if users is not None and (type(users) is not int or users < 1):
++        raise ValueError("users must be a positive integer or unknown")
++    known = semantics_assumed and users is not None
++    return dict(users_before=users, semantics_assumed=semantics_assumed,
++                users_after=(users-1) if known else None,
++                object_live_after=(users > 1) if known else None,
++                effect=("retained-reference" if users > 1 else "last-reference-release") if known else "unknown-reference-lifetime",
++                basis="Linux v3.10 source-family, isolated consume; target ABI unproved",
++                backing_effect="not modeled; distinct skb objects may share backing")
+ 
+ def analyze(ko: bytes, allow_mutated: bool = False) -> dict:
+     if sha(ko) != KO_SHA and not allow_mutated:
+@@ -42,7 +76,7 @@
+     obj = h.parse_elf32(ko)
+     tx, txi = insns(obj, "hcc_transfer_rx_data_handler")
+     mf, mfi = insns(obj, "hcc_adapt_mem_free")
+-    conv, _ = insns(obj, "hcc_structure_conversion")
++    conv, convi = insns(obj, "hcc_structure_conversion")
+     binding = alias.callback_binding(obj)
+     guards = {f"type{t}_mode{m}": alias.parser_guard_model(obj, t, m)
+               for t, m in [(1, 0), (3, 0), (1, 1), (0, 0)]}
+@@ -57,7 +91,7 @@
+         "queue_next": ev(tx, txi, 0x3804),  # sw $3,0x1c($16)
+         "fields": {"W+0": "S_new.data", "W+4": "S_new.len", "W+8": "S_new",
+                     "W+0xc": 0, "W+0x14": "hcc_adapt_mem_free"},
+-        "status": "fresh local-list wrapper; queue insertion after eviction",
++        "status": "current local-list wrapper; freshness and disjointness are assumptions",
+     }
+ 
+     # W_old: pop from handler+0xfc sentinel/list.
+@@ -92,23 +126,25 @@
+             "consume_skb": ev(mf, mfi, 0x57C8),
+             "kfree_wrapper": "0x57d0/0x57e8 tail",
+             "effect": "consume_skb(W+8) if non-null; kfree(W); return",
+-            "parser_reachable": False,
++            "scope": "callee-local release/return; caller continuation is separate",
+         },
+         "mode1": {
+             "condition": "W+0xc == 1",
+-            "kfree_w0": "0x57f0/0x5800",
+-            "kfree_wrapper": "0x57d0/0x57e8 tail",
+-            "effect": "kfree(W+0) if non-null; kfree(W); return",
+-            "parser_reachable": False,
++            "data_load": ev(mf, mfi, 0x57F0),
++            "kfree_data_call": ev(mf, mfi, 0x5800),
++            "kfree_w0": "0x57f0 load /0x5800 call",
++            "kfree_wrapper": "0x581c tail after data free; null-data branch0x57f8 to0x57d8 then0x57e8",
++            "effect": "kfree(W+0) if non-null at 0x5800; kfree(W) via 0x581c or null-data tail0x57e8; return",
++            "scope": "callee-local release/return; caller continuation is separate",
+         },
+         "other": {"condition": "W+0xc not 0/1", "effect": "log; kfree(W); return",
+-                  "parser_reachable": False},
+-        "null": {"condition": "W == 0", "effect": "return", "parser_reachable": False},
++                  "scope": "callee-local return; caller continuation is separate"},
++        "null": {"condition": "W == 0", "effect": "return", "scope": "callee-local return; caller continuation is separate"},
+     }
+ 
+     cleanup = {
+         "branch": ev(tx, txi, 0x3644),
+-        "target": "0x3a18",
++        "target": ev(tx, txi, 0x3644)["branch_target"],
+         "wrapper_assignment": ev(tx, txi, 0x3A54),
+         "callback_load": ev(tx, txi, 0x3AA4),
+         "callback_call": ev(tx, txi, 0x3AB0),
+@@ -121,52 +157,84 @@
+         "W_new is a freshly allocated wrapper and is not simultaneously present in handler+0xfc queue",
+         "local RX list and handler RX queue are disjoint; W_old node is removed before destructor",
+         "W_old != W_new",
+-        "S_old != S_new (W_old+8 != W_new+8; no shared data buffer)",
++        "S_old != S_new (distinct skb objects; this alone does not prove distinct backing)",
++        "live backing and no destructive alias/callback effects remain separately assumed",
+         "W+0x14 callback pointer remains hcc_adapt_mem_free",
+         "handler queue mutation is sufficiently serialized/exclusive",
+         "consume_skb/kfree and MMC kernel ABI behave as assumed",
+     ]
+-    checks = {
++    # Exact reviewed instruction contracts include source/destination registers,
++    # delay slots and branch immediates.  They do not establish full CFG or ABI.
++    contracts = {
++        "w_new_assignment": (tx, {0x36b8: "e8ff7024"}),
++        "w_old_assignment": (tx, {0x3774: "e8ff7e24"}),
++        "w_old_list_pop": (tx, {0x3758:"fc00238e", 0x3760:"0d006410",
++                                 0x3780:"0000668c", 0x3784:"0400648c",
++                                 0x3790:"0400c4ac", 0x3794:"000086ac"}),
++        "w_old_delay_receiver": (tx, {0x37d8: "2120c003"}),
++        "w_old_callback_load": (tx, {0x37d0: "1400c28f", 0x37d4:"09f84000", 0x37c0:"00000000"}),
++        "w_old_null_test": (tx, {0x37bc: "0700c013"}),
++        "w_new_queue_delay": (tx, {0x37f8: "18000526"}),
++        "w_new_queue_stores": (tx, {0x37f0:"0001238e", 0x37f4:"4000a48f",
++                                    0x37fc:"000125ae", 0x3800:"180004ae", 0x3804:"1c0003ae", 0x3808:"000065ac"}),
++        "constructor_mode0": (conv, {0x6308:"1b002016",0x630c:"01000224",
++                                     0x6310:"a400428e",0x6314:"000002ae",0x6318:"5000428e",
++                                     0x631c:"080012ae",0x6320:"040002ae",0x6324:"0c0000ae"}),
++        "destructor_binding_store": (conv, {0x6348:"0000023c",0x634c:"fc564224",0x6350:"140002ae"}),
++        "destructor_mode0_words": (mf, {0x56fc:"49008010",0x5700:"00000000",
++                                         0x5714:"0c00828c",0x5718:"27004010",0x571c:"21808000",
++                                         0x57b8:"0800848c",0x57bc:"f6ff8010",0x57cc:"00000000",
++                                         0x57a4:"21200002",0x57b4:"4800bd27",
++                                         0x57e0:"21200002",0x57ec:"4800bd27"}),
++        "destructor_mode1_words": (mf, {0x5720:"01000324",0x5724:"32004310",
++                                         0x57f0:"0000848c",0x57f8:"f7ff8010",0x5804:"3000b9af",
++                                         0x5808:"3000b98f",0x5814:"21200002",0x581c:"08002003",0x5820:"4800bd27"}),
++        "cleanup_receiver": (tx, {0x3a54:"e8ff7024",0x3ab4:"21200002"}),
++        "cleanup_load": (tx, {0x3aa4:"1400028e",0x3ab0:"09f84000"}),
++    }
++    instruction_contracts = {}
++    for key, (f, words) in contracts.items():
++        rows = []
++        for pc, expected in words.items():
++            off = pc-f["module_addr"]
++            actual = f["bytes"][off:off+4].hex()
++            rows.append(dict(site=hex(pc), expected=expected, actual=actual, matches=actual==expected))
++        instruction_contracts[key] = rows
++    calls = {
++        "consume_skb": named_call(obj,mfi,0x57c0,0x57c4,0x57c8,"consume_skb"),
++        "kfree_wrapper_nonnull_skb": named_call(obj,mfi,0x57d0,0x57d4,0x57e8,"kfree",25,True),
++        "kfree_wrapper_null_skb": named_call(obj,mfi,0x57a0,0x57ac,0x57b0,"kfree",25,True),
++        "kfree_mode1_data": named_call(obj,mfi,0x57f4,0x57fc,0x5800,"kfree",25),
++    }
++    destructor["call_contracts"] = calls
++    destructor["effect_provenance"] = "callee-local instruction/relocation contract plus manual API effect summaries; not a CFG interpreter"
++    checks = {key: all(row["matches"] for row in rows) for key,rows in instruction_contracts.items()}
++    checks.update({
+         "module_sha256": sha(ko) == KO_SHA,
+-        "w_new_assignment": (w_new["assignment"]["op"] == 9 and w_new["assignment"]["rs"] == 3 and
+-                             w_new["assignment"]["rt"] == 16 and w_new["assignment"]["simm"] == -0x18),
+-        "w_old_assignment": (w_old["node_to_wrapper"]["op"] == 9 and w_old["node_to_wrapper"]["rs"] == 3 and
+-                             w_old["node_to_wrapper"]["rt"] == 30 and w_old["node_to_wrapper"]["simm"] == -0x18),
+-        "w_old_delay_receiver": (w_old["callback_arg_delay"]["op"] == 0 and w_old["callback_arg_delay"]["fn"] == 0x21 and
+-                                 w_old["callback_arg_delay"]["rs"] == 30 and w_old["callback_arg_delay"]["rd"] == 4),
+-        "w_old_callback_load": (w_old["callback_load"]["op"] == 0x23 and w_old["callback_load"]["rs"] == 30 and
+-                                w_old["callback_load"]["rt"] == 2 and w_old["callback_load"]["simm"] == 0x14),
+-        "w_old_null_test": (w_old["null_test"]["op"] == 4 and w_old["null_test"]["rs"] == 30 and w_old["null_test"]["rt"] == 0),
+-        "w_new_queue_delay": (w_new["queue_node"]["op"] == 9 and w_new["queue_node"]["rs"] == 16 and
+-                              w_new["queue_node"]["rt"] == 5 and w_new["queue_node"]["simm"] == 0x18),
+-        "w_new_queue_stores": (w_new["queue_prev"]["op"] == 0x2b and w_new["queue_prev"]["rs"] == 16 and
+-                               w_new["queue_prev"]["simm"] == 0x18 and w_new["queue_next"]["op"] == 0x2b and
+-                               w_new["queue_next"]["rs"] == 16 and w_new["queue_next"]["simm"] == 0x1c),
+-        "destructor_binding": binding["reference"]["section"] == ".text" and binding["reference"]["offset"] == 0x56fc,
+-        "destructor_mode0": (destructor["mode0"]["skb_load"]["op"] == 0x23 and
+-                             destructor["mode0"]["skb_load"]["simm"] == 8 and
+-                             destructor["mode0"]["consume_skb"]["op"] == 0 and
+-                             destructor["mode0"]["consume_skb"]["fn"] == 9 and
+-                             (h.reloc_at(obj, 0x57C0) or {}).get("sym_name") == "consume_skb"),
+-        "destructor_mode1": destructor["mode1"]["kfree_w0"].startswith("0x57f0"),
+-        "cleanup_receiver": (cleanup["callback_arg_delay"]["op"] == 0 and cleanup["callback_arg_delay"]["fn"] == 0x21 and
+-                             cleanup["callback_arg_delay"]["rs"] == 16 and cleanup["callback_arg_delay"]["rd"] == 4),
+-        "cleanup_load": (cleanup["callback_load"]["op"] == 0x23 and cleanup["callback_load"]["rs"] == 16 and
+-                         cleanup["callback_load"]["simm"] == 0x14),
+-        "cleanup_target": cleanup["target"] == "0x3a18",
++        "destructor_binding": binding["reference"]["section"] == ".text" and binding["reference"]["offset"] == 0x56fc and checks["destructor_binding_store"],
++        "destructor_mode0": checks["destructor_mode0_words"] and all(calls[k]["matches"] for k in
++                               ["consume_skb","kfree_wrapper_nonnull_skb","kfree_wrapper_null_skb"]),
++        "destructor_mode1": checks["destructor_mode1_words"] and calls["kfree_mode1_data"]["matches"] and calls["kfree_wrapper_nonnull_skb"]["matches"],
++        "cleanup_target": txi[0x3644]["op"] == 5 and txi[0x3644]["rs"] == 2 and txi[0x3644]["rt"] == 0 and txi[0x3644].get("branch") == 0x3a18,
+         "parser_type1_mode0_no_callback": guards["type1_mode0"]["callback_reached"] is False,
+         "parser_type3_callback": guards["type3_mode0"]["callback_reached"] is True,
+         "parser_mode1_callback": guards["type1_mode1"]["callback_reached"] is True,
+-        "constructor_mode0": binding["status"].startswith("constructor-bound"),
+-    }
++    })
+     return {
+-        "schema": "okam.hi3861l.ownership.v1",
++        "schema": "okam.hi3861l.ownership.v2",
++        "instruction_contracts": instruction_contracts,
++        "reference_source": {"url":"https://raw.githubusercontent.com/torvalds/linux/v3.10/net/core/skbuff.c",
++                             "functions":["consume_skb","__skb_clone","skb_release_data"],
++                             "level":"public source-family comparison; exact target kernel implementation unproved"},
++        "reference_examples": {"unknown":consume_effect(),
++                               "users1":consume_effect(1,semantics_assumed=True),
++                               "users2":consume_effect(2,semantics_assumed=True)},
+         "inputs": {"module": {"path": str(KO), "sha256": sha(ko), "size": len(ko)}},
+         "objects": {
+             "W_new": w_new,
+             "W_old": w_old,
+             "W_cleanup": cleanup,
+-            "S_new": {"owner": "W_new", "fields": ["data=W_new+0", "len=W_new+4"], "status": "live at parser if W_new != W_old and not shared"},
++            "S_new": {"owner": "W_new", "fields": ["data=W_new+0", "len=W_new+4"], "status": "liveness and backing stability at parser remain conditional"},
+             "S_old": {"owner": "W_old", "fields": ["data=W_old+0", "len=W_old+4"], "status": "consumed by mode0 destructor on eviction"},
+         },
+         "stages": [
+@@ -188,29 +256,55 @@
+             "No runtime/wire; queue atomicity and concurrent reuse remain assumptions.",
+             "W_old/W_new separation depends on fresh allocation and disjoint local/queue lists.",
+             "External consume_skb/kfree and MMC/kernel effects are ABI assumptions.",
++            "consume_skb releases a reference under public Linux semantics; shared S alone is not proof of invalidation.",
++            "S_old != S_new does not prove separate backing; users and dataref are different lifetime domains.",
++            "Callee return is not global parser nonreachability; cleanup injection models invalid reuse, not a real CFG edge.",
+             "Parser guard proof is entry-only; type/mode preservation from constructor to entry remains conditional.",
+         ],
+     }
+ 
+ 
+ class OwnedState:
+-    """Synthetic ownership state for normal and counterexample cases."""
+-    def __init__(self):
++    """Synthetic, isolated API-effect fixture; not execution of destructor bytes.
++
++    users counts are fixture inputs, never measurements.  None means unknown.
++    parser_receives reports object liveness only; it proves no data/metadata
++    stability, reference ownership, queue concurrency or target ABI.
++    """
++    def __init__(self, *, kernel_free_semantics_assumed=False):
++        self.kernel_free_semantics_assumed = kernel_free_semantics_assumed
+         self.W_new = {"addr": 0x1000, "S": 0x2000, "live": True, "mode": 0}
+         self.W_old = {"addr": 0x3000, "S": 0x4000, "live": True, "mode": 0}
++        self.users = {0x2000:1,0x4000:1}
+         self.freed = []
++        self.events = []
++    def _release(self, wrapper):
++        if wrapper["live"] is not True:
++            raise ValueError("wrapper not known live")
++        skb = wrapper["S"]
++        effect = consume_effect(self.users[skb], semantics_assumed=self.kernel_free_semantics_assumed)
++        self.users[skb] = effect["users_after"]
++        if effect["object_live_after"] is False:
++            self.freed.append(skb)
++        wrapper["live"] = False if self.kernel_free_semantics_assumed else None
++        self.events.append(dict(wrapper=wrapper["addr"], skb=skb, consume=effect,
++                                wrapper_live_after=wrapper["live"]))
+     def evict(self):
+-        if self.W_old["live"]:
+-            self.freed.append(self.W_old["S"])
+-            self.W_old["live"] = False
++        self._release(self.W_old)
+     def make_alias(self):
+         self.W_old = self.W_new
+-    def share_skb(self):
++    def share_skb(self, users=None):
++        consume_effect(users)  # validate fixture, with no implied reference acquisition
+         self.W_old["S"] = self.W_new["S"]
++        self.users[self.W_new["S"]] = users
+     def cleanup_to_parser(self):
+-        self.W_new["live"] = False
++        self._release(self.W_new)
+     def parser_receives(self):
+-        return self.W_new["live"] and self.W_new["S"] not in self.freed
++        if self.W_new["live"] is False or self.W_new["S"] in self.freed:
++            return False
++        if self.W_new["live"] is None or self.users[self.W_new["S"]] is None:
++            return None
++        return True
+ 
+ 
+ def main(argv):
+--- before/research/firmware/hi3861l_payload_roundtrip.py
++++ after/research/firmware/hi3861l_payload_roundtrip.py
+@@ -86,6 +86,8 @@
+               ownership_assumed: bool = False,
+               w_old_equals_w_new: bool = False,
+               skb_shared: bool = False,
++              shared_skb_users: int | None = None,
++              reference_semantics_assumed: bool = False,
+               destructor_target_preserved: bool = True,
+               cleanup_to_parser: bool = False,
+               parser_type: int = 1,
+@@ -137,6 +139,7 @@
+         lifetime_stable = lifetime_assumed
+     effective_lifetime_assumption = bool(lifetime_assumed and lifetime_stable)
+     local_identity = (wrapper_identity_local and lifetime_stable and constructor_mode == 0)
++    shared_effect = ownership.consume_effect(shared_skb_users, semantics_assumed=reference_semantics_assumed)
+     ownership_separated = (not w_old_equals_w_new and not skb_shared and
+                            destructor_target_preserved and not cleanup_to_parser and
+                            parser_type == 1 and parser_mode == 0)
+@@ -160,14 +163,16 @@
+         decision = "no-sink-queue"
+     elif not ownership_assumed:
+         decision = "unknown-ownership"
++    elif not destructor_target_preserved:
++        decision = "unknown-destructor-target"
+     elif w_old_equals_w_new:
+         decision = "incompatible-wrapper-eviction"
++    elif cleanup_to_parser:
++        decision = "incompatible-cleanup-reuse"
+     elif skb_shared:
+-        decision = "incompatible-skb-shared"
+-    elif not destructor_target_preserved:
+-        decision = "unknown-destructor-target"
+-    elif cleanup_to_parser:
+-        decision = "no-sink-cleanup"
++        decision = ("unknown-skb-reference-lifetime" if shared_effect["object_live_after"] is None else
++                    "conditional-shared-skb-retained" if shared_effect["object_live_after"] else
++                    "incompatible-skb-last-reference")
+     elif parser_type != 1 or parser_mode != 0:
+         decision = "different-parser-guard"
+     elif host_type != 1:
+@@ -265,14 +270,18 @@
+         "sg": sg,
+         "ownership": {
+             "W_new": {"wrapper": "W_new", "skb": "S_new", "fields": "W0=S_new.data; W4=span; W8=S_new; W14=hcc_adapt_mem_free",
+-                      "queue": "W_new+0x18/+0x1c at 0x37f0..0x3804; not freed before parser"},
++                      "queue": "W_new+0x18/+0x1c at 0x37f0..0x3804; liveness at parser is conditional"},
+             "W_old": {"wrapper": "W_old", "skb": "S_old", "source": "handler+0xfc list pop; W_old=node-0x18 at 0x3774",
+                       "callback": "0x37d0 load W_old+0x14; 0x37d4 call; delay0x37d8 a0=W_old",
+-                      "destructor": "hcc_adapt_mem_free mode0: consume_skb(S_old), kfree(W_old); no parser"},
++                      "destructor": "callee-local mode0 consume_skb reference release, kfree(W_old); returns to caller which may queue W_new"},
+             "W_cleanup": {"source": "0x3a18 transfer-error cleanup; W_cleanup=node-0x18 at 0x3a54",
+                            "callback": "0x3aa4 load; 0x3ab0 call; delay0x3ab4 a0=W_cleanup",
+-                           "destructor": "same local target; no parser"},
++                           "destructor": "same local target; real transfer-error path differs from injected cleanup reuse"},
+             "separated": bool(ownership_separated),
++            "skb_identity_shared": skb_shared,
++            "shared_skb_reference_effect": shared_effect if skb_shared else None,
++            "shared_retained_is_not_full_compatibility": True,
++            "backing_separation": "distinct skb pointers do not establish distinct backing; no destructive backing/metadata aliases remain assumed",
+             "assumed": bool(ownership_assumed),
+             "destructor_target_preserved": destructor_target_preserved,
+             "cleanup_to_parser": cleanup_to_parser,
+@@ -285,6 +294,7 @@
+             "transport_starts_at_mcu_H_bytes": transport_starts_at_mcu_h,
+             "wrapper_fields_preserved_by_alias_callee": effective_lifetime_assumption,
+             "sg_effect_and_kernel_abi": True,
++            "reference_semantics_assumed": reference_semantics_assumed,
+             "queue_branch_model": True,
+             "w_old_w_new_separated": bool(ownership_assumed and ownership_separated),
+             "destructor_target_preserved": destructor_target_preserved,
+@@ -369,6 +379,12 @@
+                                                           lifetime_assumed=True)
+     cases["L4_G40_w_old_alias"] = rtc("L4_G40_w_old_alias", version, 4, w_old_equals_w_new=True)
+     cases["L4_G40_skb_shared"] = rtc("L4_G40_skb_shared", version, 4, skb_shared=True)
++    cases["L4_G40_skb_shared_users1"] = rtc("L4_G40_skb_shared_users1", version, 4, skb_shared=True,
++                                            shared_skb_users=1, reference_semantics_assumed=True)
++    cases["L4_G40_skb_shared_users2"] = rtc("L4_G40_skb_shared_users2", version, 4, skb_shared=True,
++                                            shared_skb_users=2, reference_semantics_assumed=True)
++    cases["L4_G40_skb_users2_abi_unknown"] = rtc("L4_G40_skb_users2_abi_unknown", version, 4, skb_shared=True,
++                                                shared_skb_users=2)
+     cases["L4_G40_destructor_changed"] = rtc("L4_G40_destructor_changed", version, 4,
+                                               destructor_target_preserved=False)
+     cases["L4_G40_cleanup_parser"] = rtc("L4_G40_cleanup_parser", version, 4, cleanup_to_parser=True)
+@@ -435,9 +451,12 @@
+         "ownership_local": ownership_valid,
+         "ownership_assumption_off_unknown": cases["L4_G40_ownership_assumption_off"]["decision"] == "unknown-ownership",
+         "w_old_alias_incompatible": cases["L4_G40_w_old_alias"]["decision"] == "incompatible-wrapper-eviction",
+-        "skb_shared_incompatible": cases["L4_G40_skb_shared"]["decision"] == "incompatible-skb-shared",
++        "skb_shared_unknown": cases["L4_G40_skb_shared"]["decision"] == "unknown-skb-reference-lifetime",
++        "skb_last_reference_incompatible": cases["L4_G40_skb_shared_users1"]["decision"] == "incompatible-skb-last-reference",
++        "skb_shared_reference_retained": cases["L4_G40_skb_shared_users2"]["decision"] == "conditional-shared-skb-retained" and not cases["L4_G40_skb_shared_users2"]["conditional_compatible"],
++        "skb_reference_abi_required": cases["L4_G40_skb_users2_abi_unknown"]["decision"] == "unknown-skb-reference-lifetime",
+         "destructor_changed_unknown": cases["L4_G40_destructor_changed"]["decision"] == "unknown-destructor-target",
+-        "cleanup_parser_no_sink": cases["L4_G40_cleanup_parser"]["decision"] == "no-sink-cleanup",
++        "cleanup_parser_invalid_reuse": cases["L4_G40_cleanup_parser"]["decision"] == "incompatible-cleanup-reuse",
+         "parser_guard_type3_different": cases["L4_G40_parser_guard_type3"]["decision"] == "different-parser-guard",
+         "lifetime_assumption_off_unknown": cases["L4_G40_lifetime_assumption_off"]["decision"] == "unknown-wrapper-lifetime",
+         "host_instruction_contract": host_contract_valid,
+@@ -503,7 +522,7 @@
+         "host_ptr_store": host_sites["0x00005f00"]["text"].startswith("sw $3, 164($17)"),
+     }
+     return {
+-        "schema": "okam.hi3861l.payload_roundtrip_evidence.v6",
++        "schema": "okam.hi3861l.payload_roundtrip_evidence.v7",
+         "inputs": {"mcu_code": {"path": str(CODE), "sha256": sha256(code), "size": len(code)},
+                    "module": {"path": str(KO), "sha256": sha256(ko), "size": len(ko)}},
+         "coordinates": {"mcu_base": "0x40d3c0", "header_builder": "0x48d436..0x48d4c8",
+--- before/research/firmware/tests/test_hi3861l_payload_roundtrip.py
++++ after/research/firmware/tests/test_hi3861l_payload_roundtrip.py
+@@ -370,9 +370,10 @@
+         d = self.ev["ownership"]["destructor"]
+         self.assertEqual(d["mode0"]["skb_load"]["simm"], 8)
+         self.assertEqual(d["mode0"]["consume_skb"]["text"], "jalr $2")
+-        self.assertFalse(d["mode0"]["parser_reachable"])
++        self.assertIn("caller continuation", d["mode0"]["scope"])
+         self.assertIn("0x57f0", d["mode1"]["kfree_w0"])
+-        self.assertFalse(d["mode1"]["parser_reachable"])
++        self.assertEqual(d["mode1"]["data_load"]["rs"], 4)
++        self.assertEqual(d["mode1"]["kfree_data_call"]["rs"], 25)
+ 
+     def test_ownership_assumption_is_explicit(self):
+         c = self.c["L4_version_G40"]
+@@ -390,7 +391,8 @@
+ 
+     def test_shared_skb_counterexample(self):
+         c = self.c["L4_G40_skb_shared"]
+-        self.assertEqual(c["decision"], "incompatible-skb-shared")
++        self.assertEqual(c["decision"], "unknown-skb-reference-lifetime")
++        self.assertIsNone(c["ownership"]["shared_skb_reference_effect"]["object_live_after"])
+         self.assertFalse(c["ownership"]["separated"])
+ 
+     def test_destructor_target_changed(self):
+@@ -398,9 +400,9 @@
+         self.assertEqual(c["decision"], "unknown-destructor-target")
+         self.assertFalse(c["ownership"]["destructor_target_preserved"])
+ 
+-    def test_cleanup_to_parser_is_not_sink(self):
++    def test_cleanup_to_parser_is_invalid_reuse(self):
+         c = self.c["L4_G40_cleanup_parser"]
+-        self.assertEqual(c["decision"], "no-sink-cleanup")
++        self.assertEqual(c["decision"], "incompatible-cleanup-reuse")
+         self.assertIsNone(c["compare"]["synthetic_sink_bytes"])
+ 
+     def test_parser_guard_type3_different(self):
+@@ -409,28 +411,122 @@
+         self.assertEqual(c["ownership"]["parser_guard"]["type"], 3)
+ 
+     def test_owned_state_normal_separation(self):
+-        s = rt.ownership.OwnedState()
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
+         s.evict()
+         self.assertTrue(s.parser_receives())
+         self.assertNotIn(s.W_new["S"], s.freed)
+         self.assertIn(s.W_old["S"], s.freed)
+ 
+     def test_owned_state_w_old_alias_frees_new(self):
+-        s = rt.ownership.OwnedState()
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
+         s.make_alias()
+         s.evict()
+         self.assertFalse(s.parser_receives())
+ 
+-    def test_owned_state_shared_skb_poisons_parser(self):
+-        s = rt.ownership.OwnedState()
++    def test_owned_state_shared_skb_unknown_references(self):
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
+         s.share_skb()
+         s.evict()
+-        self.assertFalse(s.parser_receives())
++        self.assertIsNone(s.parser_receives())
++        self.assertNotIn(s.W_new["S"], s.freed)
+ 
+     def test_owned_state_cleanup_not_parser(self):
+-        s = rt.ownership.OwnedState()
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
+         s.cleanup_to_parser()
+         self.assertFalse(s.parser_receives())
++
++    def test_shared_skb_last_reference_release(self):
++        c = self.c["L4_G40_skb_shared_users1"]
++        self.assertEqual(c["decision"], "incompatible-skb-last-reference")
++        self.assertFalse(c["ownership"]["shared_skb_reference_effect"]["object_live_after"])
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
++        s.share_skb(users=1); s.evict()
++        self.assertFalse(s.parser_receives())
++        self.assertEqual(s.users[s.W_new["S"]], 0)
++
++    def test_shared_skb_retained_reference_does_not_invalidate(self):
++        c = self.c["L4_G40_skb_shared_users2"]
++        self.assertEqual(c["decision"], "conditional-shared-skb-retained")
++        self.assertTrue(c["ownership"]["shared_skb_reference_effect"]["object_live_after"])
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
++        s.share_skb(users=2); s.evict()
++        self.assertTrue(s.parser_receives())
++        self.assertEqual(s.users[s.W_new["S"]], 1)
++        self.assertNotIn(s.W_new["S"], s.freed)
++        self.assertFalse(s.W_old["live"])
++
++    def test_retained_reference_does_not_prove_payload_compatibility(self):
++        c = self.c["L4_G40_skb_shared_users2"]
++        self.assertFalse(c["conditional_compatible"])
++        self.assertFalse(c["compare"]["same_bytes"])
++        self.assertIsNone(c["compare"]["synthetic_same_bytes"])
++        self.assertFalse(c["ownership"]["separated"])
++
++    def test_reference_count_requires_abi_assumption(self):
++        c = self.c["L4_G40_skb_users2_abi_unknown"]
++        self.assertEqual(c["decision"], "unknown-skb-reference-lifetime")
++        self.assertIsNone(c["ownership"]["shared_skb_reference_effect"]["users_after"])
++        s = rt.ownership.OwnedState()
++        s.evict()
++        self.assertIsNone(s.W_old["live"])
++        self.assertIsNone(s.events[0]["consume"]["object_live_after"])
++
++    def test_invalid_reference_count_is_rejected(self):
++        for users in [0, -1, True, 1.5]:
++            with self.subTest(users=users), self.assertRaises(ValueError):
++                rt.ownership.consume_effect(users, semantics_assumed=True)
++
++    def test_unknown_callback_precedes_assumed_destructor_effect(self):
++        for extra in [dict(skb_shared=True,shared_skb_users=1,reference_semantics_assumed=True),
++                      dict(w_old_equals_w_new=True), dict(cleanup_to_parser=True)]:
++            c = rt.roundtrip(self.code,"changed",b"abcd",4,lifetime_assumed=True,
++                             ownership_assumed=True,destructor_target_preserved=False,**extra)
++            self.assertEqual(c["decision"], "unknown-destructor-target")
++            self.assertFalse(c["conditional_compatible"])
++
++    def test_cleanup_reference_retained_still_frees_wrapper(self):
++        s = rt.ownership.OwnedState(kernel_free_semantics_assumed=True)
++        s.share_skb(users=2); s.cleanup_to_parser()
++        self.assertEqual(s.users[s.W_new["S"]], 1)
++        self.assertFalse(s.W_new["live"])
++        self.assertFalse(s.parser_receives())
++
++    def test_ownership_prior_semantic_mutation_gaps(self):
++        # These five mutants passed their relevant pre-review checks after
++        # deliberately bypassing the artifact hash gate.
++        cases=[("cleanup_target",0x3644,0x144000f5),
++               ("destructor_mode1",0x57f0,0x8c840004),
++               ("w_old_delay_receiver",0x37d8,0x03c32021),
++               ("w_new_queue_stores",0x3800,0xae000018),
++               ("constructor_mode0",0x6324,0xae01000c)]
++        for check,pc,word in cases:
++            with self.subTest(check=check):
++                b=bytearray(self.ko); b[0x60+pc:0x64+pc]=word.to_bytes(4,"little")
++                ev=rt.ownership.analyze(bytes(b),allow_mutated=True)
++                self.assertFalse(ev["checks"][check])
++                if check=="cleanup_target":
++                    self.assertEqual(ev["cleanup"]["target"], "0x3a1c")
++
++    def test_ownership_consume_argument_and_call_register_mutations(self):
++        for pc,word in [(0x57b8,0x8c850008),(0x57c4,0x24430000),(0x57c8,0x0060f809)]:
++            with self.subTest(pc=hex(pc)):
++                b=bytearray(self.ko); b[0x60+pc:0x64+pc]=word.to_bytes(4,"little")
++                ev=rt.ownership.analyze(bytes(b),allow_mutated=True)
++                self.assertFalse(ev["checks"]["destructor_mode0"])
++
++    def test_ownership_mode1_kfree_call_mutation(self):
++        b=bytearray(self.ko); b[0x60+0x5800:0x64+0x5800]=bytes(4)
++        ev=rt.ownership.analyze(bytes(b),allow_mutated=True)
++        self.assertFalse(ev["checks"]["destructor_mode1"])
++
++    def test_ownership_consume_lo_relocation_type_mutation(self):
++        obj=host.parse_elf32(self.ko)
++        off=host.reloc_file_offset(obj,0x57c4)
++        b=bytearray(self.ko); info=int.from_bytes(b[off:off+4],"little")
++        self.assertEqual(info&0xff,6)
++        b[off:off+4]=((info&~0xff)|5).to_bytes(4,"little")
++        ev=rt.ownership.analyze(bytes(b),allow_mutated=True)
++        self.assertFalse(ev["checks"]["destructor_mode0"])
+ 
+     def test_ownership_w_old_assignment_mutation(self):
+         b = bytearray(self.ko); off = 0x60 + 0x3774
+--- before/docs/HI3861L_PAYLOAD_ROUNDTRIP.md
++++ after/docs/HI3861L_PAYLOAD_ROUNDTRIP.md
+@@ -14,7 +14,7 @@
+ 
+ 1. **本地L2：** 成功mode0 constructor初始化 `wrapper[0]=skb.data`、`wrapper[8]=skb`、`wrapper[4]=skb.len`。
+ 2. **合成模型：** 在聲明的transfer條件下，host stream offset64對應MCU application offset64，sink bytes與輸入相同。
+-3. **lifetime/SG驗收修正：** 本地constructor與SG欄位讀取成立；後續固定register的sw掃描是0，但不覆蓋alias、sb/sh或callee寫入，**不能消除constructor後不變性假設**。Parser還會更新skb長度／data。a2=0是讀取方向selector，不是entry count。callback inventory已修正：W+0x14在constructor綁到local hcc_adapt_mem_free；eviction callback收到W_old，非W[0]。Type1/mode0在parser入口排除兩個callback，但入口前保存與queue ownership仍有條件。W_new/W_old/W_cleanup的ownership已分欄；W_old destructor只安全釋放S_old/W_old，前提是W_old≠W_new、S_old≠S_new與queue disjoint。
++3. **lifetime/SG驗收修正：** 本地constructor與SG欄位讀取成立；後續固定register的sw掃描是0，但不覆蓋alias、sb/sh或callee寫入，**不能消除constructor後不變性假設**。Parser還會更新skb長度／data。a2=0是讀取方向selector，不是entry count。callback inventory已修正：W+0x14在constructor綁到local hcc_adapt_mem_free；eviction callback收到W_old，非W[0]。Type1/mode0在parser入口排除兩個callback，但入口前保存與queue ownership仍有條件。W_new/W_old/W_cleanup的ownership已分欄；W_old destructor會release一個S_old引用並free W_old（API效果仍有ABI條件）；W_old/W_new分離、backing與callback保存、queue disjoint仍未證。S_old=S_new本身不代表S_new失效。
+ 
+ MCU `H_mcu` 與host `D_host` 屬不同位址空間，**不主張數值相等**。
+ 模型的0只代表byte-stream origin。需要的是host offset0的bytes對應MCU從H_mcu開始的bytes。
+@@ -119,13 +119,13 @@
+ 條件式／L1：constructor後alias／callee與callback target保存條件、queue ownership、跨處理器stream、ROM copy/ADMA、實際kernel ABI／DMA與alignment。
+ L0：本輪沒有runtime/wire，也沒有對相機送命令。
+ 
+-矩陣：[roundtrip v5](../research/firmware/payload_roundtrip_evidence.json)、
++矩陣：[roundtrip v7](../research/firmware/payload_roundtrip_evidence.json)、
+ [alias effects v2](../research/firmware/alias_effects_evidence.json)。
+-基線230 tests，修正後247 tests；runner27 runs、12 forced failures，四input SHA前後一致：
+-[validation](../research/firmware/acceptance_ownership_final/validation.json)。
+-
+-[最新驗收](HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md)；
+-[接手修正Prompt](HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md)。
++本輪基線247 tests，修正後258 tests；runner27 runs、12 forced failures均符合預期，四input SHA前後一致：
++[validation](../research/firmware/acceptance_ownership_review_20261026/validation.json)。
++
++[最新驗收](HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md)；
++[接手修正Prompt](HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md)。
+ 
+ ---
+ 
+@@ -265,48 +265,53 @@
+ other: kfree(W); null: return
+ ```
+ 
+-W_old destructor的safe case：
+-
+-```text
+-W_old != W_new
+-S_old != S_new
+-W_old node removed from handler list before callback
+-W_old+0x14 still hcc_adapt_mem_free
+-```
+-
+-在此條件下：
+-
+-```text
+-consume_skb(S_old) + kfree(W_old)
+-W_new/S_new remain live -> parser
+-```
+-
+-反例：
+-
+-- `W_old == W_new`：destructor會free W_new；`incompatible-wrapper-eviction`。
+-- `S_old == S_new`：consume_skb可能消耗S_new；`incompatible-skb-shared`。
+-- `W_old+0x14` changed：`unknown-destructor-target`。
+-- cleanup誤接parser：`no-sink-cleanup`。
+-- parser type>=3或mode!=0：`different-parser-guard`；入口guard只約束入口後，不證明constructor至入口保存type/mode。
+-- ownership未假設：`unknown-ownership`。
+-
+-仍為conditional的前提：
+-
+-- W_new是fresh allocation且queue前不在handler+0xfc。
+-- 本地RX list與handler queue disjoint；W_old先unlink再destructor。
+-- queue mutation有足夠serialization/exclusion。
+-- W+0x14 constructor binding未被其他alias改寫。
+-- consume_skb/kfree與kernel/mmc ABI符合假設。
+-
+-不能由local list程式直接推出W_old≠W_new；這是ownership assumption，不是已證事實。
+-
++W_old destructor在callee內呼叫`consume_skb(S_old)`後`kfree(W_old)`，隨後返回caller。
++Caller可繼續將另一個W_new入queue；callee內沒有parser不等於全域parser不可達。
++mode1的data free在0x5800；之後由0x581c tail free W；data為null時經0x57f8跳到0x57d8/57e8。
++
++### skb引用與backing（ownership驗收更正）
++
++公開[Linux v3.10 skbuff.c](https://raw.githubusercontent.com/torvalds/linux/v3.10/net/core/skbuff.c)
++的`consume_skb`只在最後引用時回收skb；`users>1`的單次consume減少引用後直接返回。
++這是source-family對照，尚未證明本機kernel實作／ABI及實際引用數。
++`users`是skb object引用；`dataref`是backing引用。不同skb object也可共享backing，
++所以`S_old != S_new`不能同時當成「data buffer不共享」的證明。
++
++| 合成條件 | 判定 | 能支持的範圍 |
++|---|---|---|
++| W_old=W_new、target保存、free ABI假設成立 | incompatible-wrapper-eviction | wrapper回收後不能安全使用；不宣稱機器控制流不可達 |
++| S_old=S_new、users未知或引用API語義未假設 | unknown-skb-reference-lifetime | 不知道單次consume後是否仍live |
++| S_old=S_new、users=1、明列source-family語義假設 | incompatible-skb-last-reference | skb object最後引用釋放；backing不一定同時回收 |
++| S_old=S_new、users=2、同一語義假設且無其他consumer | conditional-shared-skb-retained | object仍live；不支持payload相容或metadata穩定 |
++| callback target改寫 | unknown-destructor-target | 原destructor效果不能沿用 |
++| cleanup後注入同一wrapper送parser | incompatible-cleanup-reuse | 假想重用已回收wrapper；不是本檔CFG有此edge的證據 |
++| 真實transfer-error分流的模型案例 | no-sink-transfer-failure | 與cleanup誤用注入分開 |
++| parser type>=3或mode!=0 | different-parser-guard | 只約束parser入口 |
++| ownership未假設 | unknown-ownership | 無法主張安全分離 |
++
++`OwnedState`及`consume_effect`是isolated API effect的合成fixture，沒有執行destructor、kernel或完整CFG。
++引用數是明列輸入；預設不假設API語義。users=1分支中的users_after=0只表示邏輯剩餘引用，
++不是宣稱source會先向即將回收的object寫入零。
++即使users=2仍live，模型也不會產生conditional-compatible或same_bytes=true。
++
++正常分離案例保留`lifetime_assumed=true`及`ownership_assumed=true`：
++
++- W_new為fresh allocation，queue前不在handler+0xfc；W_old與W_new不同。
++- 本地RX list與handler queue disjoint，W_old先unlink再callback，mutation有足夠serialization。
++- S_new及backing在parser前存活；其他alias、destructor side effect與callee未破壞data／metadata。
++- W+0x14保持constructor綁定，type/mode保持至parser入口。
++- consume_skb/kfree、kernel/MMC及跨端transport符合聲明的假設。
++
++本地list程式仍不能直接證明以上ownership、引用或concurrency條件。
+ [ownership helper](../research/firmware/hi3861l_ownership.py)、
+-[ownership evidence](../research/firmware/ownership_evidence.json)。
++[ownership v2](../research/firmware/ownership_evidence.json)、
++[獨立指令與relocation](../research/firmware/acceptance_ownership_review_20261026/ownership_capstone.asm)。
+ 
+ ### 驗收工具修正
+ 
+ - wrapper evidence發生error或checks為空時fail closed，撤回all(empty)=True造成的假通過。
+-- failure target從branch immediate解碼，非手填0x3a18。
++- failure target從branch immediate解碼，非手填0x3a18；ownership helper現也採此檢查。
++- ownership helper以實際word檢查mode0/mode1、constructor、queue store值及receiver完整register；named API檢查HI16/LO16/call。
+ - SG load檢查opcode、base及destination register，非只看offset。
+ - delay slot保存實際call/delay words；named call檢查HI16/LO16 type、symbol及call register。
+ - 追加8個reviewed function fingerprints作精確image契約，**不是不變性定理**。
+--- before/docs/AGENT_HANDOFF.md
++++ after/docs/AGENT_HANDOFF.md
+@@ -117,6 +117,7 @@
+ > Roundtrip修正：[驗收](HI3861L_ROUNDTRIP_ACCEPTANCE_2026-10-26.md)、[接手修正Prompt](HI3861L_ROUNDTRIP_CORRECTION_PROMPT_2026-10-26.md)。
+ > Lifetime/SG驗收：[最新驗收](HI3861L_LIFETIME_ACCEPTANCE_2026-10-26.md)、[alias/callee修正Prompt](HI3861L_ALIAS_CORRECTION_PROMPT_2026-10-26.md)。
+ > Alias/callee驗收：[最新驗收](HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md)、[ownership修正Prompt](HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md)。
++> Ownership／引用驗收：[最新驗收](HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md)、[reference lifetime接手Prompt](HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md)。
+ > send object、pending queue、submit/completion、ROM/SDK ABI：[SEND_OBJECT](HI3861L_SEND_OBJECT.md) → [PENDING_CONSUMER](HI3861L_PENDING_CONSUMER.md) → [SUBMIT_COMPLETION](HI3861L_SUBMIT_COMPLETION.md) → [ROM_ABI_SOURCES](HI3861L_ROM_ABI_SOURCES.md)。
+ 
+ **已證實**
+@@ -132,12 +133,12 @@
+ - pending consumer：wait task `0x48e0a8` -> `0x48da66` -> pop `0x48d394` -> span `0x48d412`（node+4 數值）-> table `0xebd00` -> submit `0x490e20`；`node+0` 未被 CPU consumer dereference，submit 目前寫 `0x11b830`/`0x40340140..`，`0x4034013c` 因 flag 0 跳過。
+ - submit/completion：`0x490e20` 不讀 `0xebd00`；table 由 serializer `0x48d5b2`（node+0/node+4 -> ADMA helper）與 completion pump `0x48d296`（channel+0x10=`0x48ce78` -> free list `0xec7e0`）讀取。公開 OpenHarmony 3.2-Beta1 SDK 對上：`0x490e20`=`hi_sdio_write_extendinfo`、`0x11b5a0`=`g_extend_func_info`、`0x11b800`=`g_sdio_info`、`0x4034013c/140`=SDIO FUN1 credit/extend；ROM `0x3f...` helper 仍為候選，無 map。
+ - host SDIO：`oal_sdio_do_isr`讀function offset0x30/0x50；`build_rx_list`解block+0x10的byte<<5、zero/64及block+8比較（L2）。CPU offset+0x100映射是候選；空列表即使total相等仍回-22。HCC strip只在old_len>=header_len時發生；短路徑仍讀field12。見[host驗收](HI3861L_HOST_ACCEPTANCE_2026-10-26.md)。
+-- payload roundtrip：local mode0 writer、SG來源及MMC call為L2；callback binding已定位hcc_adapt_mem_free。0x3774取W_old、0x37d4接收dequeued W_old，不是header；destructor mode0 consume W_old+8、kfree W_old。W_old≠W_new、S_old≠S_new與queue disjoint仍是明列ownership assumption；shared/alias回incompatible。parser入口type1/mode0排除0x5ddc/5ec8，但入口前保存未證。合成相容性非L3。見[canonical](HI3861L_PAYLOAD_ROUNDTRIP.md)。
++- payload roundtrip：local mode0 writer、SG來源及MMC call為L2；callback binding已定位hcc_adapt_mem_free。0x3774取W_old、0x37d4接收dequeued W_old，不是header；destructor mode0 consume W_old+8、kfree W_old。W_old≠W_new、queue disjoint與data／metadata保存仍是ownership assumption。相同skb不能直接判失效：users／ABI未知回unknown，單次consume users=1/2分別為last-release／retained合成案例；不同skb也不保證backing獨立。retained未升級成payload compatible。parser入口type1/mode0排除0x5ddc/5ec8，但入口前保存未證。合成相容性非L3。見[canonical](HI3861L_PAYLOAD_ROUNDTRIP.md)。
+ - OTA 分派：`type==99` → `0x4cd3a4`；host 端只有容器 CRC32、檔名版本比較、每包 1-byte XOR，**沒有觀察到公開金鑰簽章**。
+ 
+ **未證實**：內層與 nested body 的兩個 **32-byte hash 欄位**語義；MCU bootloader 是否驗簽；61 條命令中哪些可從 CGI/P2P 觸發（含 `cmd_exchange_to_uboot_sdio`、`cmd_hi3861l_poweroff`、`cmd_set_mac` 等高影響命令）；pending list 的硬體/SDIO consumer（CPU consumer、completion pump 與 control writes 已定位；SDIO host/wire 未證；send 欄位數值已修正為 L+G 與 round32(L+G)）。
+ 
+-**可重現**：`research/firmware/hi3861l_image.py`、`hi3861l_static.py`、`hi3861l_memmap.py`、`hichannel_static.py`、`hi3861l_send_object.py`、`hi3861l_pending_consumer.py`、`hi3861l_submit_completion.py`、`hi3861l_rom_abi_sources.py`、`hi3861l_sdio_host_consumer.py`、`hi3861l_payload_roundtrip.py`、`hi3861l_wrapper_identity.py`、`hi3861l_host_lifetime.py`、`hi3861l_alias_effects.py`、`hi3861l_ownership.py`；輸出 `hi3861l_commands.csv`、`send_object_evidence.json`、`helper_evidence.json`、`pending_consumer_evidence.json`、`submit_completion_evidence.json`、`rom_abi_source_matrix.json`、`sdio_host_consumer_evidence.json`、`payload_roundtrip_evidence.json`、`host_lifetime_evidence.json`、`alias_effects_evidence.json`、`ownership_evidence.json`、`*.json`；最新[驗收](HI3861L_PAYLOAD_ROUNDTRIP.md)：`research/firmware/acceptance_ownership_final/validation.json`（247 tests，Capstone 5.0.7）。
++**可重現**：`research/firmware/hi3861l_image.py`、`hi3861l_static.py`、`hi3861l_memmap.py`、`hichannel_static.py`、`hi3861l_send_object.py`、`hi3861l_pending_consumer.py`、`hi3861l_submit_completion.py`、`hi3861l_rom_abi_sources.py`、`hi3861l_sdio_host_consumer.py`、`hi3861l_payload_roundtrip.py`、`hi3861l_wrapper_identity.py`、`hi3861l_host_lifetime.py`、`hi3861l_alias_effects.py`、`hi3861l_ownership.py`；輸出 `hi3861l_commands.csv`、`send_object_evidence.json`、`helper_evidence.json`、`pending_consumer_evidence.json`、`submit_completion_evidence.json`、`rom_abi_source_matrix.json`、`sdio_host_consumer_evidence.json`、`payload_roundtrip_evidence.json`、`host_lifetime_evidence.json`、`alias_effects_evidence.json`、`ownership_evidence.json`、`*.json`；最新[驗收](HI3861L_PAYLOAD_ROUNDTRIP.md)：`research/firmware/acceptance_ownership_review_20261026/validation.json`（258 tests，Capstone 5.0.7）。
+ 
+ ### T6 — 原廠 native SDK
+ 
+--- before/docs/HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md
++++ after/docs/HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md
+@@ -53,6 +53,11 @@
+ [Canonical成果](HI3861L_PAYLOAD_ROUNDTRIP.md)；
+ [接手修正Prompt](HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md)。
+ 
+-## RX ownership 後續修正（2026-10-26）
++## RX ownership後續驗收（2026-10-26）
+ 
+-W_new（0x36b8）、W_old（0x3758→0x3774）、W_cleanup（0x3a54）已分欄；W_old destructor 0x37d0/0x37d4/0x37d8 的receiver是W_old。constructor 0x6348/4c/50綁local `hcc_adapt_mem_free`；mode0 0x57b8/57c8/57d0 consume S_old、kfree W_old，不進parser。W_old≠W_new、S_old≠S_new、queue disjoint與callback target保存仍是明列ownership assumption；W_old alias/shared skb回incompatible，ownership關閉回unknown。基線230→**247 tests / OK**，runner27 runs、12 forced。詳見 [canonical](HI3861L_PAYLOAD_ROUNDTRIP.md) 與 [ownership evidence](../research/firmware/ownership_evidence.json)。
++W_new/W_old/W_cleanup與local destructor binding已分開；W_old≠W_new及queue ownership仍是條件。
++後續shared-skb一律incompatible的主張已撤回：consume_skb有引用計數，users／ABI未知回unknown，
++users=1/2在顯式語義假設下分別last-release／retained；retained不代表payload相容。
++Callee return與caller continuation、cleanup分流與假想不安全重用亦分開。
++最新基線247→258 tests / OK，27 runs、12 forced；見[ownership驗收](HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md)、
++[canonical](HI3861L_PAYLOAD_ROUNDTRIP.md)與[接手Prompt](HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md)。
+--- before/docs/HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md
++++ after/docs/HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md
+@@ -1,6 +1,10 @@
+ # 接手修正Prompt：RX wrapper ownership與local destructor
+ 
+-完整複製以下內容：
++> 歷史Prompt：本輪工作已完成並再次驗收。接續工作請改用
++> [skb reference lifetime Prompt](HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md)。
++> 舊shared-skb必定失效判定已撤回，見[最新驗收](HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md)。
++
++歷史內容：
+ 
+ ```text
+ TARGET: T4 research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko
+--- before/docs/HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md
++++ after/docs/HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md
+@@ -0,0 +1,55 @@
++# RX ownership成果驗收（2026-10-26）
++
++**局部L2成果通過；原shared-skb反例與部分驗收器不通過，已直接修正。**
++W_old/W_new分離只能列conditional，這個保守結論可保留。正常G0x40/type1仍是明列ownership與lifetime假設的合成相容性，沒有升級成L3。
++
++## 驗收發現與修正
++
++1. **[P1] S_old=S_new不代表consume後必定失效。**
++   原報告與OwnedState把consume_skb一律當成回收skb。[官方Linux v3.10原始碼](https://raw.githubusercontent.com/torvalds/linux/v3.10/net/core/skbuff.c)的consume_skb有引用計數分支：最後引用才回收；users=2的單次consume後仍保留object。
++   同檔__skb_clone與skb_release_data又區分object users與backing dataref，所以不同skb pointer也不保證不同backing。
++   這是公開source-family反證與語義參照，不是target kernel ABI證明。現增加顯式users及reference_semantics_assumed；未提供則unknown。
++
++2. **[P2] 多個語義檢查會放過實際錯指令。**
++   我以記憶體副本、明確bypass SHA測試：0x3644目的地改成0x3a1c、mode1 0x57f0改load W+4、0x37d8 receiver多加一個register、0x3800 store值改零、0x6324 mode store改為非零，五個相關檢查原先全部仍true。
++   原因包括手填target／字串startswith、遺漏rt與constructor mode驗證。現全部檢查實際words、分支目的地與完整register；consume_skb及kfree補HI16/LO16類型、symbol、零addend與call／tail register。
++   [修正前](../research/firmware/acceptance_ownership_review_20261026/before_mutation_gaps.json)五項漏判；[修正後](../research/firmware/acceptance_ownership_review_20261026/after_mutation_gaps.json)全部拒絕。
++
++3. **[P2] callee return、無sink與不安全使用混在一起。**
++   原parser_reachable=false超出callee-local證據：0x37d4返回後caller可繼續queue W_new。現記錄作用域與caller continuation。
++   cleanup_to_parser是測試注入；如果在free ABI假設下釋放同一wrapper後再使用，應判incompatible-cleanup-reuse，不能用no-sink-cleanup掩蓋錯誤重用，也不能宣稱真實CFG存在這條edge。
++
++## 修正後可接受的結論
++
++| 案例 | decision |
++|---|---|
++| 正常分離、所有明列假設 | conditional-compatible |
++| W_old=W_new、target與API效果符合假設 | incompatible-wrapper-eviction |
++| S_old=S_new、users／ABI未知 | unknown-skb-reference-lifetime |
++| 相同skb、users=1、假設source-family語義 | incompatible-skb-last-reference |
++| 相同skb、users=2、同一假設、isolated consume | conditional-shared-skb-retained |
++| target被改寫 | unknown-destructor-target |
++| cleanup後注入wrapper重用 | incompatible-cleanup-reuse |
++| ownership假設關閉 | unknown-ownership |
++
++引用保留只支持object在這個孤立步驟後存活；reference ownership、parser可修改metadata、其他consumer及backing alias仍未證。retained案例的conditional_compatible與same_bytes皆不會變true。
++W_old receiver、三類wrapper assignment、constructor binding、mode0/mode1 call站點保留L2。mode1非null data free後tail在0x581c，null data分支經0x57d8/57e8；它們不能替代callee全CFG或API實作證明。
++
++## 驗證與產物
++
++基線247 tests / OK；修正後**258 tests / OK**。完整runner **27 runs**符合預期，含**12項forced failure均rc=1**；firmware、MCU、encoder、hichannel四input SHA前後一致。
++[完整命令、stdout/stderr與SHA](../research/firmware/acceptance_ownership_review_20261026/validation.json)。
++
++修改hi3861l_ownership.py、hi3861l_payload_roundtrip.py及相關tests；輸出ownership v2、roundtrip v7。
++舊247-test成果與本輪before快照保留；新測試涵蓋users=1/2/unknown、ABI假設、target優先判定、cleanup重用、五項既有漏判與call／relocation變異。
++[canonical](HI3861L_PAYLOAD_ROUNDTRIP.md)與[handoff](AGENT_HANDOFF.md)已同步。
++本輪只有本地static分析及公開原始碼查核，沒有裝置操作、ROM dump或target code execution。
++
++## 合理的下一步
++
++先查reference provenance：S_new從allocation到queue／parser，到底由誰取得引用、在哪裡移交及釋放；把相同skb object、不同skb共享backing、不同wrapper三層分開。
++以現有kernel_decomp.bin查核consume_skb實作可減少ABI不確定性，但不能自動證明引用數或queue concurrency。
++Local module已有irq save/restore呼叫；它們的存在只支持局部保護候選，須對照所有同queue writer、執行環境與保護範圍才可升級serialization結論。
++有足夠物證才移除一個對應假設，否則明確交付unknown即可；不用重跑header算術來充當新研究。
++
++[可直接交給下一個Agent的修正／研究Prompt](HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md)。
+--- before/docs/HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md
++++ after/docs/HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md
+@@ -0,0 +1,78 @@
++# 接手Prompt：skb引用來源與release效果
++
++複製以下內容給接手Agent。現有成果已修到ownership v2／roundtrip v7；本輪目的為驗證引用來源與縮小unknown邊界。
++
++```text
++TARGET: T4 research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko
++        SHA-256 49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441
++        T4 research/firmware/kernel_decomp.bin，5,328,828 bytes
++        SHA-256 cff540ac59e0ed05a002172ad647746d0bceb3586a82ca8454c6a73e2a4bd6a5
++        T5只作既有roundtrip regression，code SHA-256
++        e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7
++QUESTION: 正常mode0的S_new由誰持有有效引用？W_old eviction釋放一個skb引用時，
++          W_new/S_new與backing可存活到parser，需要哪些可驗證前提？
++          查核target consume_skb實作能移除哪個API假設，哪些reference/alias條件仍未知？
++MODE: static
++LIMITS: 原始binary只讀；可修helper/tests/evidence/docs，保留其他未提交工作。
++        不連裝置、不送CGI/P2P/netlink/SDIO、不dump ROM、不寫分區、不執行target code。
++        不讀research/private、憑證或tag blob，不輸出UID/密碼/token，不建立或傳送聊天。
++        kernel函式定位須有格式、基址、指令／export或call證據；公開Linux僅標source-family對照。
++OUTPUT: 更新docs/HI3861L_PAYLOAD_ROUNDTRIP.md、hi3861l_ownership.py、必要tests/evidence；
++        新增reference provenance表與獨立validation目錄。能證明的移除對應假設，缺證則列unknown及最小物證。
++
++先讀AGENTS.md與docs/AGENT_HANDOFF.md，再讀
++  docs/HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md
++  docs/HI3861L_PAYLOAD_ROUNDTRIP.md 的ownership及引用段落。
++核對上述SHA，baseline見research/firmware/acceptance_ownership_review_20261026/validation.json
++（258 tests / OK，27 runs，12 forced）。複用現有helpers及ownership_capstone.asm。
++
++必須沿用的修正：
++- 0x37bc是branch；0x3774定義W_old=node-0x18；0x37d0/37d4/37d8 callback收到W_old。
++  W_new在0x36b8，W_cleanup在0x3a54；register重用不表示object相同。
++- constructor 0x6348/4c/50綁W+0x14到local hcc_adapt_mem_free 0x56fc。
++  mode0 0x57b8讀W+8、0x57c8 consume_skb、後續kfree W。
++  mode1 data free在0x5800，nonnull後wrapper tail0x581c，null經0x57d8/57e8。
++  callee-local release/return不等於caller不會繼續queue另一物件。
++- 公開Linux v3.10 net/core/skbuff.c：consume_skb減少引用，最後引用才回收skb。
++  S_old=S_new不能單獨判已失效；users未知或API未假設回unknown-skb-reference-lifetime。
++  users=1/2僅在顯式source-family語義與isolated consume假設下分為last-release／retained。
++  retained不支持metadata/data穩定與完整payload相容性。
++- skb.users與backing dataref分開；S_old!=S_new不保證backing不共享。
++  W_new≠W_old、fresh allocation、queue disjoint、callback／type／mode保存與serialization仍有條件。
++- OwnedState/consume_effect是合成API effect fixture；instruction_contracts是局部指令契約。
++  它們都不是target kernel執行或完整CFG／alias分析。
++- cleanup_to_parser為假想重用注入，判incompatible-cleanup-reuse；真實failure分流另列。
++- roundtrip正常須明列lifetime_assumed與ownership_assumed；same_bytes只比較合成stream。
++  ROM copy/ADMA/transport及runtime G/opt仍有條件。
++
++步驟與完成門檻：
++1. 建立reference ledger：allocation、constructor、local list、handler queue、eviction、cleanup、
++   parser各階段記錄W、S、backing identity，持有者與acquire/transfer/release。
++   每列附section offset、實際指令／relocation、證據等級及未知條件。
++   只有有來源的引用取得才能把users設成已知；model輸入與量測／bytes證據分欄。
++
++2. 優先檢查本地allocation／queue caller及所有相關release站點；以符號／relocation為入口，
++   補inlined atomic的資料流，找是否存在skb_get/clone或其他引用持有／移交。
++   區分W wrapper、skb object users、backing dataref；全域counter或名稱相似不能替代users欄位證據。
++   完成門檻是每個已列release edge的receiver、引用來源與作用域都有交代，缺證列unknown。
++
++3. 在既有kernel_decomp.bin做有界定位，查consume_skb及必要callee的target實作。
++   先確定binary格式、ISA／endianness、位址座標，再用export／符號表與call／bytes交叉核對。
++   若沒有唯一定位，交付候選、排除依據與缺少的map／配置，不把公開v3.10強套成target。
++   即使API一致，也只移除API實作假設；實際users、reference owner與concurrency需各自證據。
++
++4. 若要縮小queue serialization條件，先列handler+0xfc所有可見writer與irq save/restore
++   保護區段、其他上下文及未知callee。IRQ呼叫存在本身不是跨CPU／所有writer互斥證明。
++   這是條件分支；引用來源尚未釐清時可保留serialization unknown，避免無界擴張。
++
++5. 修模型時至少維持users=1、users=2、unknown、ABI未假設、同wrapper alias、不同skb
++   共享backing、target改寫、cleanup重用與正常分離的區分。
++   若未建backing模型，明列not-modeled並拒絕用pointer inequality判backing lifetime。
++   引用存活或unknown都不能自動回conditional-compatible；需data／metadata保存證據。
++   任何新增binary語義檢查加能改變行為的mutation；實際解碼branch、operand與relocation，
++   避免手填target／startswith／空checks通過。CLI維持SHA gate；測試副本可明確bypass。
++
++6. 更新canonical、evidence與handoff；每項撤回／保留假設附物證。
++   重跑適用tests與完整runner到新目錄，保存命令/stdout/stderr、四input前後SHA，
++   額外記錄kernel SHA前後一致。完成可為conditional／unknown，無需宣稱runtime或wire閉環。
++```

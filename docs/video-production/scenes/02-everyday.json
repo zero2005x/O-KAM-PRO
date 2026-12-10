@@ -1,0 +1,700 @@
+{
+ "vid": "02-everyday",
+ "topic": "general",
+ "title": {
+  "zh": "門口攝影機沒告訴你的事：看起來成功，其實拿錯畫面",
+  "en": "What your door camera does not tell you: when success means the wrong picture"
+ },
+ "chapter_label": {
+  "zh": "結語",
+  "en": "Closing"
+ },
+ "thumbnail": {
+  "zh": {
+   "accent": "amber",
+   "eyebrow": "研究日常版",
+   "headline": "看起來成功，\n其實拿錯畫面",
+   "sub": "一台門鈴、一支手機，六週的實測筆記",
+   "chip": "不需要資安背景"
+  },
+  "en": {
+   "accent": "amber",
+   "eyebrow": "RESEARCH, PLAIN LANGUAGE",
+   "headline": "Success is not\nproof",
+   "sub": "One doorbell, one phone, six weeks of measurements",
+   "chip": "NO SECURITY BACKGROUND NEEDED"
+  }
+ },
+ "title_card": {
+  "zh": {
+   "kicker": "一顆門鈴的真實筆記",
+   "text": "看起來成功，其實拿錯畫面",
+   "sub": "用日常的詞，說明我家的門口攝影機 App 發生什麼事，以及我怎麼確認。",
+   "audience": "不需要任何資安背景"
+  },
+  "en": {
+   "kicker": "NOTES FROM ONE REAL DOORBELL",
+   "text": "Success is not proof",
+   "sub": "In everyday words: what happened with my door camera app, and how I checked.",
+   "audience": "No security background needed"
+  }
+ },
+ "end_card": {
+  "zh": {
+   "text": "三個隨手可用的習慣",
+   "sub": "看時間戳、看原始檔、問一句「這個數字的分母是什麼」。",
+   "note": "本片的敘述是事後整理，不是原始對話紀錄。畫面全部為重繪或合成，沒有真實的人臉、住家影像或帳號。"
+  },
+  "en": {
+   "text": "Three habits anyone can use",
+   "sub": "Read the timestamp, open the original file, and ask what the denominator is.",
+   "note": "This account is a post-hoc reconstruction, not an original dialogue record. All visuals are redrawn or synthetic: no real faces, homes or accounts."
+  }
+ },
+ "scenes": [
+  {
+   "sid": "hook",
+   "chapter": {
+    "zh": "開場",
+    "en": "Opening"
+   },
+   "zh": [
+    "手機螢幕上跳出「成功」兩個字，你會不會就相信了？",
+    "我家的門口攝影機錄在記憶卡裡。當我請 App 去拿一段錄影，它說成功。但畫面裡的人是當下站在門口的人，還是三小時前的那一位？"
+   ],
+   "en": [
+    "If a phone app tells you it succeeded, do you believe it?",
+    "My door camera records to a memory card. When I ask the app for a piece of that recording it says success — but was the person in that picture at my door right then, or three hours earlier?"
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "同一個「成功」",
+     "left": {
+      "tag": "看起來",
+      "head": "App 說成功",
+      "mock": "狀態：成功",
+      "body": "訊息是成功，檔案也存下來了。"
+     },
+     "right": {
+      "tag": "要確認的",
+      "head": "畫面是哪一段？",
+      "mock": "畫面：哪一天？",
+      "body": "只有畫面裡的時間戳能回答這個問題。"
+     }
+    },
+    "en": {
+     "title": "The same “success”",
+     "left": {
+      "tag": "What it looks like",
+      "head": "The app says success",
+      "mock": "Status: success",
+      "body": "The message says success and a file was saved."
+     },
+     "right": {
+      "tag": "What needs proving",
+      "head": "Which recording is it?",
+      "mock": "Picture: which day?",
+      "body": "Only the time printed in the picture answers that."
+     }
+    }
+   }
+  },
+  {
+   "sid": "house",
+   "chapter": {
+    "zh": "家裡有什麼",
+    "en": "What is in the house"
+   },
+   "zh": [
+    "先把家裡的東西講清楚。門口有一顆門鈴攝影機，裡面插了一張記憶卡。",
+    "這張卡上會存兩種東西：平常不間斷錄的五分鐘一段，以及偵測到動靜時寫的幾秒鐘短片。連續錄影只到九月八日為止，之後只剩短片。這些記憶卡上的影片不會上傳雲端。",
+    "這個受測帳號沒有開通雲端影片服務，雲端只有事件照片：偵測到動靜時拍的，保存大約三十天，App 看得到。另有一台家裡的電腦會讀那些照片做自動判斷。"
+   ],
+   "en": [
+    "First, what is actually in the house. There is a doorbell camera at the front door with a memory card inside.",
+    "The card holds two kinds of recording: continuous five-minute pieces, and short clips written when movement is detected. Continuous recording stopped on the eighth of September and only short clips followed. None of those recordings are uploaded to the cloud.",
+    "This test account has no cloud video service, so the cloud holds event photos only: stills taken when movement was detected, kept about thirty days, listed by the app. A computer at home reads them and makes an automatic judgement."
+   ],
+   "visual": {
+    "kind": "flow",
+    "data": {},
+    "zh": {
+     "title": "家裡的東西怎麼串起來",
+     "stages": [
+      {
+       "label": "門鈴",
+       "detail": "鏡頭＋記憶卡"
+      },
+      {
+       "label": "雲端",
+       "detail": "保存約 30 天"
+      },
+      {
+       "label": "手機 App",
+       "detail": "清單與照片"
+      },
+      {
+       "label": "家裡的電腦",
+       "detail": "自動判斷"
+      }
+     ],
+     "caption": "這條路上每一段都可能出錯，而且不一定會告訴你"
+    },
+    "en": {
+     "title": "How the pieces at home connect",
+     "stages": [
+      {
+       "label": "Doorbell",
+       "detail": "Camera + memory card"
+      },
+      {
+       "label": "Cloud",
+       "detail": "Event photos, ~30 days"
+      },
+      {
+       "label": "Phone app",
+       "detail": "Lists and photos"
+      },
+      {
+       "label": "Home computer",
+       "detail": "Automatic checks"
+      }
+     ],
+     "caption": "Every step on this path can go wrong, and not all of them tell you"
+    }
+   }
+  },
+  {
+   "sid": "watchlist",
+   "chapter": {
+    "zh": "我想做的事",
+    "en": "What I wanted"
+   },
+   "zh": [
+    "我想要的其實很日常：家人回家不用通知我；陌生人在奇怪的時段出現，就傳個訊息給我。",
+    "於是我在家裡的電腦上做了一個小服務，讓它去看雲端的事件照片，判斷照片裡的人是不是名單上的人。",
+    "名單一開始來自自拍和社群網站的照片。結果我自己、我的家人，都被判成陌生人——這是我當時的觀察，不是量測出來的比率。",
+    "後來我才去數：舊名單載入的那段時間裡，有十三筆事件確實有可用的人臉，而這十三筆全部被判成陌生人。名單上只有家人，鄰居從來不在名單上，不能拿他被判成陌生人當成誤判的證據。"
+   ],
+   "en": [
+    "What I wanted was ordinary: do not notify me when family comes home, do send a message when a stranger appears at an odd hour.",
+    "So I ran a small service on a computer at home. It reads the cloud event photos and decides whether the person is on my list.",
+    "The list started as selfies and social media photos, and the result was that I and my family were all judged as strangers. That was my own observation, not a measured rate.",
+    "Later I counted. While the old watchlist was loaded, thirteen events did contain a usable face and all thirteen were judged as strangers. Only family were on that list, so the neighbour was never on it, and his being called a stranger is not evidence about false matches."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "我原本的期待與結果",
+     "items": [
+      "家人回家：不要通知我。",
+      "陌生人在奇怪時段出現：傳訊息給我。",
+      "做法：用一張張事件照片比對一份名單。",
+      "結果：連我自己都被判成陌生人。"
+     ],
+     "highlight": "名單上的人認不出來，名單外的當然也分不出來"
+    },
+    "en": {
+     "title": "What I expected and what happened",
+     "items": [
+      "Family comes home: do not notify me.",
+      "A stranger at an odd hour: send me a message.",
+      "Method: compare event photos against a list of people.",
+      "Result: even I was judged a stranger."
+     ],
+     "highlight": "If the people on the list are not recognised, nobody off it can be told apart either"
+    }
+   }
+  },
+  {
+   "sid": "evidence",
+   "chapter": {
+    "zh": "怎麼確認",
+    "en": "How to check"
+   },
+   "zh": [
+    "要確認任何一件事，得先問：我手上這張照片，到底是什麼時候拍的？",
+    "攝影機很體貼，它把時間直接印在畫面上。把圖放大，讀出角落裡的年月日時分秒就知道了。",
+    "這個方法聽起來很笨，卻是我整段研究裡最可靠的一招。"
+   ],
+   "en": [
+    "To check anything, the first question is: when was this picture actually taken?",
+    "The camera is helpful here. It prints the time straight onto the picture. Zoom in and read the corner.",
+    "That sounds crude, but it became the most reliable trick in the whole project."
+   ],
+   "visual": {
+    "kind": "statement",
+    "data": {},
+    "zh": {
+     "kicker": "最可靠的一招",
+     "text": "不要相信訊息，也不要相信檔名。看畫面本身。",
+     "sub": "攝影機把時間印在畫面上；放大就能讀出年月日時分秒。"
+    },
+    "en": {
+     "kicker": "The most reliable trick",
+     "text": "Trust neither the message nor the file name. Read the picture itself.",
+     "sub": "This camera prints the time into the picture; zoom in and read year, month, day, hour, minute, second."
+    }
+   }
+  },
+  {
+   "sid": "trap",
+   "chapter": {
+    "zh": "陷阱",
+    "en": "The trap"
+   },
+   "zh": [
+    "要跟攝影機要一段歷史影片，請求裡必須帶一個指定的開關。",
+    "如果忘了帶，攝影機會回你「成功」，也會真的送來畫面，畫質一樣好。",
+    "但那是「現在」的即時畫面，不是我要的那段錄影。一份看起來完全正常的結果，內容是錯的。"
+   ],
+   "en": [
+    "To ask the camera for a piece of past video, the request has to carry one specific switch.",
+    "If that switch is left out, the camera still answers success, and still sends a real picture at full quality.",
+    "But it is what the camera sees right now, not the recording. A result that looks completely healthy, with the wrong content."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "少了那個開關",
+     "left": {
+      "tag": "看起來",
+      "head": "成功，畫質正常",
+      "mock": "結果：成功",
+      "body": "有畫面、有檔案，大小也合理。"
+     },
+     "right": {
+      "tag": "實際上",
+      "head": "是即時畫面",
+      "mock": "內容：現在",
+      "body": "只有畫面裡印的時間戳能拆穿它。"
+     }
+    },
+    "en": {
+     "title": "When that one switch is missing",
+     "left": {
+      "tag": "What it looks like",
+      "head": "Success, normal quality",
+      "mock": "Result: success",
+      "body": "There is a picture, there is a file, and the size is reasonable."
+     },
+     "right": {
+      "tag": "What it is",
+      "head": "The live picture",
+      "mock": "Content: right now",
+      "body": "Only the timestamp printed in the picture exposes it."
+     }
+    }
+   }
+  },
+  {
+   "sid": "wrongfile",
+   "chapter": {
+    "zh": "另一種拿錯",
+    "en": "Another wrong picture"
+   },
+   "zh": [
+    "還有一種拿錯，更容易發生在日常使用上。",
+    "我先把一段影片播出來看，覺得可以，按了下載，結果下載失敗，或者檔案是空的。",
+    "原因是攝影機的規矩：同一次連線只服務一次回放。剛剛那次播放，已經把額度用掉了。"
+   ],
+   "en": [
+    "There is a second way to get the wrong thing, and it is much more likely in everyday use.",
+    "I played a clip to see whether it was any good, then pressed save. The save failed, or the file came back empty.",
+    "The reason is a rule inside the camera: one connection serves exactly one playback, and watching the clip used it up."
+   ],
+   "visual": {
+    "kind": "chain",
+    "data": {},
+    "zh": {
+     "title": "先看再存，為什麼會失敗",
+     "steps": [
+      {
+       "label": "連上攝影機",
+       "detail": "這次連線只能用一次"
+      },
+      {
+       "label": "播放一段影片",
+       "detail": "回放額度用掉了"
+      },
+      {
+       "label": "按下儲存",
+       "detail": "同一次連線的第二次請求被拒絕"
+      },
+      {
+       "label": "重新連線後再存",
+       "detail": "存下來的檔案才完整"
+      }
+     ]
+    },
+    "en": {
+     "title": "Why watching first and saving after fails",
+     "steps": [
+      {
+       "label": "Connect to the camera",
+       "detail": "This connection can be used once"
+      },
+      {
+       "label": "Play a recording",
+       "detail": "That used up the replay allowance"
+      },
+      {
+       "label": "Press save",
+       "detail": "A second request on the same connection is refused"
+      },
+      {
+       "label": "Reconnect, then save",
+       "detail": "Only then is the saved file complete"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "numbers",
+   "chapter": {
+    "zh": "數字要看分母",
+    "en": "Watch the denominator"
+   },
+   "zh": [
+    "接下來講一個很多人會誤會的地方：成功率。",
+    "我第一次看到「三次裡有一次會失敗」，以為這個功能只有六成七可靠。但那不是功能的成功率，而是單次嘗試的失敗率，而且它和每次請求都得重新連線有關；重試通常會成功，但不是保證。",
+    "還有一個數字是整段影片的下載：一批六段只有一段完整。同一個數字，分母是「嘗試」還是「任務」，答案差很多。"
+   ],
+   "en": [
+    "Now a place where numbers mislead people: success rates.",
+    "When I read that one attempt in three comes back empty, I thought the feature only worked two times out of three. That is the failure rate of a single attempt, not of the feature, and it is bound up with reconnecting for each request. A retry usually works, but it is not guaranteed.",
+    "A second number is complete downloads of a whole segment: one of six in a batch. The same figure means different things depending on whether the denominator is attempts or tasks."
+   ],
+   "visual": {
+    "kind": "metrics",
+    "data": {},
+    "zh": {
+     "title": "同樣的數字，不同的分母",
+     "items": [
+      {
+       "value": "1 / 3",
+       "label": "單次嘗試會空手而回",
+       "detail": "2026-09-15 實測，可重試"
+      },
+      {
+       "value": "1 / 6",
+       "label": "整段影片下載完成",
+       "detail": "一批六段只成功一段，2026-09-25"
+      },
+      {
+       "value": "13",
+       "label": "有可用臉的事件筆數",
+       "detail": "全部被判為陌生人，舊名單"
+      }
+     ],
+     "caption": "每個數字都要附上日期、條件，還有它的分母"
+    },
+    "en": {
+     "title": "The same numbers, different denominators",
+     "items": [
+      {
+       "value": "1 / 3",
+       "label": "A single attempt comes back empty",
+       "detail": "Measured 2026-09-15; retryable"
+      },
+      {
+       "value": "1 / 6",
+       "label": "Complete segment downloads",
+       "detail": "One of six in a batch, 2026-09-25"
+      },
+      {
+       "value": "13",
+       "label": "Events that had a usable face",
+       "detail": "All judged strangers, old watchlist"
+      }
+     ],
+     "caption": "Every number needs its date, its conditions, and its denominator"
+    }
+   }
+  },
+  {
+   "sid": "why",
+   "chapter": {
+    "zh": "為什麼認不出來",
+    "en": "Why it failed"
+   },
+   "zh": [
+    "回到一開始的問題：為什麼連我自己都被當成陌生人？",
+    "名單上的照片和門口拍到的照片，條件差太多了：一邊是近距離、光線好的自拍，另一邊是走廊上好幾公尺外匆匆走過的側臉。",
+    "更關鍵的是臉太小。舊名單那段時間裡，門口照片的臉寬中位數是四十三像素，而系統要求至少四十八像素，所以一半以上的照片連建立名單的資格都沒有。"
+   ],
+   "en": [
+    "Back to the first question: why was I myself treated as a stranger?",
+    "The photos on my list and the photos from the door were taken under completely different conditions: a close-up selfie in good light, against a face in a corridor metres away, walking past, often turned.",
+    "The deciding factor is size. Measured while the old watchlist was loaded, the median face width in door photos was forty three pixels against a required forty eight, so more than half of them could not even build the list."
+   ],
+   "visual": {
+    "kind": "metrics",
+    "data": {},
+    "zh": {
+     "title": "門口的照片，臉有多大",
+     "items": [
+      {
+       "value": "43 px",
+       "label": "事件照片的臉寬中位數",
+       "detail": "1,505 張，2026-08-14 至 09-13"
+      },
+      {
+       "value": "48 px",
+       "label": "建立名單的最低要求",
+       "detail": "一個可以調整的設定值"
+      },
+      {
+       "value": "51%",
+       "label": "照片裡完全找不到臉",
+       "detail": "1,505 張裡有 772 張"
+      }
+     ],
+     "caption": "照片本身沒有壞掉，是它跟辨識現場的條件不一致"
+    },
+    "en": {
+     "title": "How big is the face in a door photo?",
+     "items": [
+      {
+       "value": "43 px",
+       "label": "Median face width in event photos",
+       "detail": "1,505 photos, 2026-08-14 to 09-13"
+      },
+      {
+       "value": "48 px",
+       "label": "The minimum for building the list",
+       "detail": "One setting that can be changed"
+      },
+      {
+       "value": "51%",
+       "label": "Photos with no face found at all",
+       "detail": "772 of the 1,505"
+      }
+     ],
+     "caption": "The photos are not broken; they do not match the conditions at the door"
+    }
+   }
+  },
+  {
+   "sid": "recovery",
+   "chapter": {
+    "zh": "我試過的路",
+    "en": "The route I tried"
+   },
+   "zh": [
+    "知道臉太小之後，我做了一個假設：那如果去記憶卡裡挖高畫質的畫面呢？",
+    "做法是：從雲端照片的時間點，回頭去記憶卡找涵蓋那個時刻的五分鐘影片，整段下載，再從裡面挑出清楚的臉。它技術上可行，我取回一張兩百六十九像素寬、清晰、沒有戴口罩的臉。",
+    "但兩千兩百五十個抽樣畫格裡未戴口罩的樣本大約兩張，完整段下載成功率約六分之一，所以不適合當主要建庫方案。目前建議改成在門口當場取樣，改善後的真人辨識率還沒有量測。"
+   ],
+   "en": [
+    "Once I knew the faces were too small, I formed a hypothesis: what if I dig the high resolution pictures out of the memory card instead?",
+    "From a cloud photo's timestamp, find the five-minute recording on the card that covers that moment, download it whole, and pick the clear faces out of it. It is technically possible; I retrieved one face two hundred and sixty nine pixels wide, sharp and unmasked.",
+    "But there were about two unmasked samples in two thousand two hundred and fifty frames, and one complete segment in six, so it is not a practical enrolment method. The recommendation is to sample at the door, and the improved recognition rate has not been measured."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "去記憶卡挖高畫質，結論分兩半",
+     "left": {
+      "tag": "可行",
+      "head": "挖得到清楚的臉",
+      "mock": "269 px，清晰",
+      "body": "比門口照片大得多，而且沒有遮蔽。"
+     },
+     "right": {
+      "tag": "不划算",
+      "head": "機率太低、成本太高",
+      "mock": "2,250 幀中約 2 張",
+      "body": "整段下載六次成功一次，一段要三到十分鐘。"
+     }
+    },
+    "en": {
+     "title": "Digging the memory card for high resolution: the answer splits in two",
+     "left": {
+      "tag": "Workable",
+      "head": "A clear face can be dug out",
+      "mock": "269 px, sharp",
+      "body": "Far larger than the door photo, and unobstructed."
+     },
+     "right": {
+      "tag": "Not worth it",
+      "head": "Yield too low, cost too high",
+      "mock": "About 2 in 2,250 frames",
+      "body": "One complete segment in six; each takes three to ten minutes."
+     }
+    }
+   }
+  },
+  {
+   "sid": "lesson",
+   "chapter": {
+    "zh": "教訓",
+    "en": "The lesson"
+   },
+   "zh": [
+    "如果只截那一張漂亮的臉，這一輪很容易講成一個成功故事。",
+    "但真實情況是：那個方法技術上可行，實際上不值得當成主要做法。",
+    "所以我換成更直接的方法：請家人站在門鈴前面一分鐘，當場把樣本收下來。到目前為止，我沒有量過新方法讓辨識變好多少。"
+   ],
+   "en": [
+    "If I only showed that one good face, this would make a tidy success story.",
+    "The real situation is that the method works technically and is not worth using as the main approach.",
+    "So I switched to something more direct: ask the family to stand at the doorbell for one minute and collect the samples there. So far I have not measured how much better that performs."
+   ],
+   "visual": {
+    "kind": "statement",
+    "data": {},
+    "zh": {
+     "kicker": "不能不說的一句",
+     "text": "拿得到一張好臉，不等於名單已經補強成功。",
+     "sub": "新方法已經寫成操作說明，但改善幅度還沒量測。"
+    },
+    "en": {
+     "kicker": "What has to be said",
+     "text": "Getting one good face is not the same as having fixed the list.",
+     "sub": "The new method is written up as a procedure, but the improvement has not been measured."
+    }
+   }
+  },
+  {
+   "sid": "methods",
+   "chapter": {
+    "zh": "怎麼做的",
+    "en": "How it was done"
+   },
+   "zh": [
+    "最後說明這件事是怎麼做的。提出問題、決定要驗證什麼、看證據、決定哪些結論還不能講，這些是我做的。",
+    "找可能的解釋、寫分析與程式、跑測試與量測、整理文件，這些是我和 AI 一起做的。",
+    "這是事後整理，不是當時的對話重現；畫面上所有畫面都是重畫或合成的。"
+   ],
+   "en": [
+    "One last thing, because it is part of the result: how the work was done. Asking the questions, deciding what to verify, reading the evidence and deciding which conclusions are not yet allowed: that part is mine.",
+    "Searching for explanations, writing the analysis and the code, running tests and measurements, and writing the documents: that part was done together with AI.",
+    "This is a reconstruction written afterwards, not a recording of the original conversation, and every visual here is redrawn or synthetic."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "分工的邊界",
+     "left": {
+      "tag": "人決定",
+      "head": "問題與驗收",
+      "mock": "決定：查什麼",
+      "body": "問什麼問題、看哪一份證據、什麼還不能說。"
+     },
+     "right": {
+      "tag": "協作",
+      "head": "分析與實作",
+      "mock": "協作：分析與程式",
+      "body": "找替代解釋、寫分析與程式、跑測試、整理文件。"
+     }
+    },
+    "en": {
+     "title": "Where the split runs",
+     "left": {
+      "tag": "Decided by the person",
+      "head": "Questions and acceptance",
+      "mock": "Decision: what to check",
+      "body": "What to ask, which evidence counts, what may not be said yet."
+     },
+     "right": {
+      "tag": "Together",
+      "head": "Analysis and implementation",
+      "mock": "Together: analysis and code",
+      "body": "Alternative explanations, analysis and code, tests, documents."
+     }
+    }
+   }
+  },
+  {
+   "sid": "close",
+   "chapter": {
+    "zh": "帶走什麼",
+    "en": "What to take away"
+   },
+   "zh": [
+    "如果你家裡也有這類攝影機，這支影片有三件事可以直接用。",
+    "看到成功訊息，先問它有沒有說「哪一段」；要確認內容，讀畫面裡印的時間，不要只看檔名；看到任何比率，先問分母是什麼。",
+    "我做的事是在自己的裝置上、自己家裡完成的。這不是說所有攝影機都不安全，而是說：一台裝置的實測，可以讓你知道該去哪裡問問題。"
+   ],
+   "en": [
+    "If you have a camera like this at home, three things here are directly usable.",
+    "When something reports success, ask whether it said which recording. To check content, read the time printed on the picture, not the file name. When you see a rate, ask what the denominator is.",
+    "What I did was done on my own device, in my own home. This is not a statement that all cameras are unsafe; it is a statement that a measurement on one device tells you where to ask questions."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "三個隨手可用的習慣",
+     "items": [
+      "看到成功訊息，先問它有沒有說「哪一段」。",
+      "要確認內容，讀畫面裡印的時間，不要只看檔名。",
+      "看到比率，先問分母是什麼。",
+      "看到別人家的結論，先問他的裝置與條件跟你的像不像。"
+     ],
+     "highlight": "一台裝置的實測，能告訴你問題在哪裡；不能告訴你全世界都一樣"
+    },
+    "en": {
+     "title": "Three habits you can use today",
+     "items": [
+      "When something reports success, ask whether it said which recording.",
+      "To check content, read the time printed in the picture, not the file name.",
+      "When you see a rate, ask what its denominator is.",
+      "When you read someone else's conclusion, ask how their device and conditions differ from yours."
+     ],
+     "highlight": "One device tells you where the questions are; it does not tell you the whole world is the same"
+    }
+   }
+  }
+ ],
+ "youtube": {
+  "zh": {
+   "title": "門口攝影機沒告訴你的事：看起來成功，其實拿錯畫面（不需要資安背景）",
+   "hook": "App 說「成功」，但你拿到的是三小時前的畫面，還是現在？",
+   "paragraphs": [
+    "這支影片用日常的詞，說明我家的門口攝影機、手機 App、雲端照片和記憶卡影片之間發生什麼事，以及我怎麼確認。",
+    "片中示範三個可以直接用的習慣：看到成功訊息，先問它有沒有說「哪一段」；要確認內容，讀畫面裡印的時間，不要只看檔名；看到任何比率，先問它的分母是什麼——「三次裡有一次失敗」是單次嘗試的失敗率，不是功能的成功率。",
+    "也示範一次失敗的教訓：去記憶卡挖高畫質人臉在技術上可行（實測取回 269 px、清晰、未戴口罩的一張），但抽樣 2,250 幀只有約 2 張未戴口罩，整段下載六次只成功一次，所以不適合當主要做法。",
+    "所有數字都附日期與條件，包括 2026-09-19 在手機上讀到的 52 頁／10,396 筆清單。"
+   ],
+   "chapters_intro": "章節：",
+   "tags_line": "關鍵詞：門鈴攝影機、記憶卡、封面照片、時間戳、比率的分母",
+   "hashtags": [
+    "智慧家庭",
+    "監控攝影機",
+    "資訊安全",
+    "門鈴"
+   ]
+  },
+  "en": {
+   "title": "What your door camera does not tell you: when \"success\" means the wrong picture",
+   "hook": "The app said success. So did you get the clip you asked for, or something else entirely?",
+   "paragraphs": [
+    "In everyday words: what actually happens between a doorbell camera, a phone app, cloud photos and the videos on its memory card, and how I checked.",
+    "It demonstrates three habits you can use immediately. When something reports success, ask whether it said which recording. To check content, read the time printed on the picture rather than the file name. And when you see a rate, ask what its denominator is: one attempt in three failing is a per-attempt rate, not the success rate of the feature.",
+    "It also shows a failure worth keeping. Digging high resolution faces out of the memory card works technically — one retrieved face measured 269 px wide, sharp and unmasked — but across 2,250 sampled frames only about two were unmasked, and downloading a whole segment succeeded once in six tries, so it is not a practical main approach.",
+    "Every figure carries its date and conditions, including the listing read on the phone on 2026-09-19: 52 pages, 10,396 recordings."
+   ],
+   "chapters_intro": "Chapters:",
+   "tags_line": "Keywords: doorbell camera, memory card, event photo, timestamp, denominators",
+   "hashtags": [
+    "SmartHome",
+    "CameraSecurity",
+    "Privacy",
+    "HowTo"
+   ]
+  }
+ },
+ "opening_label": {
+  "zh": "開場",
+  "en": "Opening"
+ }
+}

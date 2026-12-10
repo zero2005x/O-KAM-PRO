@@ -1,0 +1,4858 @@
+{
+  "schema": "okam.hi3861l.dispatcher_evidence.v1",
+  "inputs": {
+    "code": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_code.bin",
+      "size": 613008,
+      "sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7"
+    },
+    "encoder": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/usr/bin/encoder",
+      "size": 5213900,
+      "sha256": "023518f571e323a16fe5d773e26e09866b4eed43f4fb0c1618d3283582ff57c5"
+    }
+  },
+  "coordinates": {
+    "load_base": "0x0040d3c0",
+    "image_to_runtime": "runtime = 0x40d3c0 + image_offset",
+    "image_to_body": "body = image + 0x140",
+    "image_to_nested": "nested = image + 0x3c0",
+    "ram": "0x000d8000..0x0011e000 (public Hi3861 map; no RAM dump)",
+    "flash": "0x400000.. mapped SPI flash; descriptor source is flash-absolute"
+  },
+  "startup_model": {
+    "base": "0x0040d3c0",
+    "gp": "0x0011a9c0",
+    "sp": "0x001195c0",
+    "mtvec": "0x000dc405",
+    "copy4": {
+      "source_runtime": "0x004a0900",
+      "dest_runtime": "0x000dfe60",
+      "size": 3680,
+      "end_runtime": "0x000e0cc0",
+      "iterations": 920,
+      "provenance": "hi3861l_memmap.trace: startup lw/sw loop at image 0x4e258..0x4e268"
+    },
+    "descriptor": {
+      "source_runtime": "0x004a0930",
+      "ram_runtime": "0x000dfe90",
+      "source_to_ram_delta": "0x-3c0aa0",
+      "table_end_ram": "0x000e0178",
+      "table_end_flash": "0x004a0c18",
+      "inside_copy4": true
+    },
+    "bss_clears": [
+      {
+        "image_offset": 319850,
+        "start": 1157568,
+        "end": 1169332,
+        "size": 11764
+      },
+      {
+        "image_offset": 319878,
+        "start": 1171168,
+        "end": 1171376,
+        "size": 208
+      },
+      {
+        "image_offset": 319944,
+        "start": 901120,
+        "end": 902144,
+        "size": 1024
+      },
+      {
+        "image_offset": 319972,
+        "start": 920768,
+        "end": 973216,
+        "size": 52448
+      }
+    ],
+    "sparse_ram_segments": [
+      {
+        "range": [
+          "0x000dfe60",
+          "0x000e0cc0"
+        ],
+        "source": "image 0x00093540",
+        "kind": "copy4"
+      },
+      {
+        "range": [
+          "0x000dfe90",
+          "0x000e0178"
+        ],
+        "source": "image 0x00093570",
+        "kind": "descriptor table alias"
+      }
+    ],
+    "note": "Static alias only. No RAM dump was read; pointer fields remain flash-absolute runtime addresses."
+  },
+  "table": {
+    "layout": "{u32 index; u32 name_ptr; u32 handler_ptr} (little-endian)",
+    "entry_size": 12,
+    "count": 62,
+    "flash_start": "0x004a0930",
+    "flash_end_exclusive": "0x004a0c18",
+    "ram_start": "0x000dfe90",
+    "ram_end_exclusive": "0x000e0178",
+    "entries": [
+      {
+        "index": 0,
+        "index_field": 0,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0930",
+        "ram_offset": "0x000dfe90",
+        "name_ptr": "0x00493764",
+        "handler_ptr": "0x0041b90c",
+        "handler_image_offset": "0xe54c",
+        "name": "cmd_get_mac",
+        "host_name": "cmd_get_mac",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "00000000643749000cb94100"
+      },
+      {
+        "index": 1,
+        "index_field": 1,
+        "index_field_matches": true,
+        "flash_offset": "0x004a093c",
+        "ram_offset": "0x000dfe9c",
+        "name_ptr": "0x00493770",
+        "handler_ptr": "0x0041c1e6",
+        "handler_image_offset": "0xee26",
+        "name": "cmd_get_ip",
+        "host_name": "cmd_get_ip",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0100000070374900e6c14100"
+      },
+      {
+        "index": 2,
+        "index_field": 2,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0948",
+        "ram_offset": "0x000dfea8",
+        "name_ptr": "0x0049377c",
+        "handler_ptr": "0x0041ae54",
+        "handler_image_offset": "0xda94",
+        "name": "cmd_set_filter",
+        "host_name": "cmd_set_filter",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "020000007c37490054ae4100"
+      },
+      {
+        "index": 3,
+        "index_field": 3,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0954",
+        "ram_offset": "0x000dfeb4",
+        "name_ptr": "0x0049378c",
+        "handler_ptr": "0x0041c434",
+        "handler_image_offset": "0xf074",
+        "name": "cmd_update",
+        "host_name": "cmd_update",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "030000008c37490034c44100"
+      },
+      {
+        "index": 4,
+        "index_field": 4,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0960",
+        "ram_offset": "0x000dfec0",
+        "name_ptr": "0x00493798",
+        "handler_ptr": "0x0041b084",
+        "handler_image_offset": "0xdcc4",
+        "name": "cmd_power_on",
+        "host_name": "cmd_power_on",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "040000009837490084b04100"
+      },
+      {
+        "index": 5,
+        "index_field": 5,
+        "index_field_matches": true,
+        "flash_offset": "0x004a096c",
+        "ram_offset": "0x000dfecc",
+        "name_ptr": "0x004937a8",
+        "handler_ptr": "0x0041b078",
+        "handler_image_offset": "0xdcb8",
+        "name": "cmd_power_off",
+        "host_name": "cmd_power_off",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "05000000a837490078b04100"
+      },
+      {
+        "index": 6,
+        "index_field": 6,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0978",
+        "ram_offset": "0x000dfed8",
+        "name_ptr": "0x004937b8",
+        "handler_ptr": "0x0041b9fe",
+        "handler_image_offset": "0xe63e",
+        "name": "cmd_get_hw_state",
+        "host_name": "cmd_get_hw_state",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "06000000b8374900feb94100"
+      },
+      {
+        "index": 7,
+        "index_field": 7,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0984",
+        "ram_offset": "0x000dfee4",
+        "name_ptr": "0x004937cc",
+        "handler_ptr": "0x0041bb26",
+        "handler_image_offset": "0xe766",
+        "name": "cmd_get_wifi_mode",
+        "host_name": "cmd_get_wifi_mode",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "07000000cc37490026bb4100"
+      },
+      {
+        "index": 8,
+        "index_field": 8,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0990",
+        "ram_offset": "0x000dfef0",
+        "name_ptr": "0x004937e0",
+        "handler_ptr": "0x0041b09c",
+        "handler_image_offset": "0xdcdc",
+        "name": "cmd_start_ap",
+        "host_name": "cmd_start_ap",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "08000000e03749009cb04100"
+      },
+      {
+        "index": 9,
+        "index_field": 9,
+        "index_field_matches": true,
+        "flash_offset": "0x004a099c",
+        "ram_offset": "0x000dfefc",
+        "name_ptr": "0x004937f0",
+        "handler_ptr": "0x0041b0fc",
+        "handler_image_offset": "0xdd3c",
+        "name": "cmd_stop_ap",
+        "host_name": "cmd_stop_ap",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "09000000f0374900fcb04100"
+      },
+      {
+        "index": 10,
+        "index_field": 10,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09a8",
+        "ram_offset": "0x000dff08",
+        "name_ptr": "0x004937fc",
+        "handler_ptr": "0x0041b108",
+        "handler_image_offset": "0xdd48",
+        "name": "cmd_start_sta",
+        "host_name": "cmd_start_sta",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0a000000fc37490008b14100"
+      },
+      {
+        "index": 11,
+        "index_field": 11,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09b4",
+        "ram_offset": "0x000dff14",
+        "name_ptr": "0x0049380c",
+        "handler_ptr": "0x0041b090",
+        "handler_image_offset": "0xdcd0",
+        "name": "cmd_stop_sta",
+        "host_name": "cmd_stop_sta",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0b0000000c38490090b04100"
+      },
+      {
+        "index": 12,
+        "index_field": 12,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09c0",
+        "ram_offset": "0x000dff20",
+        "name_ptr": "0x0049381c",
+        "handler_ptr": "0x0041bc78",
+        "handler_image_offset": "0xe8b8",
+        "name": "cmd_wifi_scan",
+        "host_name": "cmd_wifi_scan",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0c0000001c38490078bc4100"
+      },
+      {
+        "index": 13,
+        "index_field": 13,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09cc",
+        "ram_offset": "0x000dff2c",
+        "name_ptr": "0x0049382c",
+        "handler_ptr": "0x0041bc78",
+        "handler_image_offset": "0xe8b8",
+        "name": "cmd_scan_result",
+        "host_name": "cmd_scan_result",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0d0000002c38490078bc4100"
+      },
+      {
+        "index": 14,
+        "index_field": 14,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09d8",
+        "ram_offset": "0x000dff38",
+        "name_ptr": "0x0049383c",
+        "handler_ptr": "0x0041c30a",
+        "handler_image_offset": "0xef4a",
+        "name": "cmd_wifi_connect",
+        "host_name": "cmd_wifi_connect",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0e0000003c3849000ac34100"
+      },
+      {
+        "index": 15,
+        "index_field": 15,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09e4",
+        "ram_offset": "0x000dff44",
+        "name_ptr": "0x00493850",
+        "handler_ptr": "0x0041b118",
+        "handler_image_offset": "0xdd58",
+        "name": "cmd_wifi_disconnect",
+        "host_name": "cmd_wifi_disconnect",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "0f0000005038490018b14100"
+      },
+      {
+        "index": 16,
+        "index_field": 16,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09f0",
+        "ram_offset": "0x000dff50",
+        "name_ptr": "0x00493864",
+        "handler_ptr": "0x0041bb26",
+        "handler_image_offset": "0xe766",
+        "name": "cmd_get_wifi_connect_state",
+        "host_name": "cmd_get_wifi_connect_state",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "100000006438490026bb4100"
+      },
+      {
+        "index": 17,
+        "index_field": 17,
+        "index_field_matches": true,
+        "flash_offset": "0x004a09fc",
+        "ram_offset": "0x000dff5c",
+        "name_ptr": "0x00493880",
+        "handler_ptr": "0x0041b124",
+        "handler_image_offset": "0xdd64",
+        "name": "cmd_enter_deep_sleep",
+        "host_name": "cmd_enter_deep_sleep",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "110000008038490024b14100"
+      },
+      {
+        "index": 18,
+        "index_field": 18,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a08",
+        "ram_offset": "0x000dff68",
+        "name_ptr": "0x00493898",
+        "handler_ptr": "0x0041b142",
+        "handler_image_offset": "0xdd82",
+        "name": "cmd_enter_udsleep",
+        "host_name": "cmd_enter_udsleep",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "120000009838490042b14100"
+      },
+      {
+        "index": 19,
+        "index_field": 19,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a14",
+        "ram_offset": "0x000dff74",
+        "name_ptr": "0x004938ac",
+        "handler_ptr": "0x0041b15e",
+        "handler_image_offset": "0xdd9e",
+        "name": "cmd_set_pir_mode",
+        "host_name": "cmd_set_pir_mode",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "13000000ac3849005eb14100"
+      },
+      {
+        "index": 20,
+        "index_field": 20,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a20",
+        "ram_offset": "0x000dff80",
+        "name_ptr": "0x004938c0",
+        "handler_ptr": "0x0041bc8e",
+        "handler_image_offset": "0xe8ce",
+        "name": "cmd_get_wakeup_reason",
+        "host_name": "cmd_get_wakeup_reason",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "14000000c03849008ebc4100"
+      },
+      {
+        "index": 21,
+        "index_field": 21,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a2c",
+        "ram_offset": "0x000dff8c",
+        "name_ptr": "0x004938d8",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_set_ap_ssid",
+        "host_name": "cmd_set_ap_ssid",
+        "name_matches_host": true,
+        "handler_is_null": true,
+        "bytes": "15000000d838490000000000"
+      },
+      {
+        "index": 22,
+        "index_field": 22,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a38",
+        "ram_offset": "0x000dff98",
+        "name_ptr": "0x004938e8",
+        "handler_ptr": "0x0041b2de",
+        "handler_image_offset": "0xdf1e",
+        "name": "cmd_system_reset",
+        "host_name": "cmd_system_reset",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "16000000e8384900deb24100"
+      },
+      {
+        "index": 23,
+        "index_field": 23,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a44",
+        "ram_offset": "0x000dffa4",
+        "name_ptr": "0x004938fc",
+        "handler_ptr": "0x0041b79c",
+        "handler_image_offset": "0xe3dc",
+        "name": "cmd_set_dsleep_param",
+        "host_name": "cmd_set_dsleep_param",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "17000000fc3849009cb74100"
+      },
+      {
+        "index": 24,
+        "index_field": 24,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a50",
+        "ram_offset": "0x000dffb0",
+        "name_ptr": "0x00493914",
+        "handler_ptr": "0x0041be02",
+        "handler_image_offset": "0xea42",
+        "name": "cmd_get_wifi_version",
+        "host_name": "cmd_get_wifi_version",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "180000001439490002be4100"
+      },
+      {
+        "index": 25,
+        "index_field": 25,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a5c",
+        "ram_offset": "0x000dffbc",
+        "name_ptr": "0x0049392c",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_resume_register",
+        "host_name": "cmd_resume_register",
+        "name_matches_host": true,
+        "handler_is_null": true,
+        "bytes": "190000002c39490000000000"
+      },
+      {
+        "index": 26,
+        "index_field": 26,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a68",
+        "ram_offset": "0x000dffc8",
+        "name_ptr": "0x00493940",
+        "handler_ptr": "0x0041b124",
+        "handler_image_offset": "0xdd64",
+        "name": "cmd_wait_network_sleep",
+        "host_name": "cmd_wait_network_sleep",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "1a0000004039490024b14100"
+      },
+      {
+        "index": 27,
+        "index_field": 27,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a74",
+        "ram_offset": "0x000dffd4",
+        "name_ptr": "0x00493958",
+        "handler_ptr": "0x0041ae04",
+        "handler_image_offset": "0xda44",
+        "name": "cmd_set_hb_timeout_time",
+        "host_name": "cmd_set_hb_timeout_time",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "1b0000005839490004ae4100"
+      },
+      {
+        "index": 28,
+        "index_field": 28,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a80",
+        "ram_offset": "0x000dffe0",
+        "name_ptr": "0x00493970",
+        "handler_ptr": "0x0041ae00",
+        "handler_image_offset": "0xda40",
+        "name": "cmd_set_light_sleep_mode",
+        "host_name": "cmd_set_light_sleep_mode",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "1c0000007039490000ae4100"
+      },
+      {
+        "index": 29,
+        "index_field": 29,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a8c",
+        "ram_offset": "0x000dffec",
+        "name_ptr": "0x0049398c",
+        "handler_ptr": "0x0041b384",
+        "handler_image_offset": "0xdfc4",
+        "name": "cmd_hi3861l_poweroff",
+        "host_name": "cmd_hi3861l_poweroff",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "1d0000008c39490084b34100"
+      },
+      {
+        "index": 30,
+        "index_field": 30,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0a98",
+        "ram_offset": "0x000dfff8",
+        "name_ptr": "0x004939a4",
+        "handler_ptr": "0x0041b39e",
+        "handler_image_offset": "0xdfde",
+        "name": "cmd_set_host_type",
+        "host_name": "cmd_set_host_type",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "1e000000a43949009eb34100"
+      },
+      {
+        "index": 31,
+        "index_field": 31,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0aa4",
+        "ram_offset": "0x000e0004",
+        "name_ptr": "0x004939b8",
+        "handler_ptr": "0x0041be8c",
+        "handler_image_offset": "0xeacc",
+        "name": "cmd_get_reset_flag",
+        "host_name": "cmd_get_reset_flag",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "1f000000b83949008cbe4100"
+      },
+      {
+        "index": 32,
+        "index_field": 32,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0ab0",
+        "ram_offset": "0x000e0010",
+        "name_ptr": "0x004939cc",
+        "handler_ptr": "0x0041b134",
+        "handler_image_offset": "0xdd74",
+        "name": "cmd_enter_dsleep_nowifi_mode",
+        "host_name": "cmd_enter_dsleep_nowifi_mode",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "20000000cc39490034b14100"
+      },
+      {
+        "index": 33,
+        "index_field": 33,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0abc",
+        "ram_offset": "0x000e001c",
+        "name_ptr": "0x004939ec",
+        "handler_ptr": "0x0041b79c",
+        "handler_image_offset": "0xe3dc",
+        "name": "cmd_set_tuya_sleep_param",
+        "host_name": "cmd_set_tuya_sleep_param",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "21000000ec3949009cb74100"
+      },
+      {
+        "index": 34,
+        "index_field": 34,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0ac8",
+        "ram_offset": "0x000e0028",
+        "name_ptr": "0x00493a08",
+        "handler_ptr": "0x0041b018",
+        "handler_image_offset": "0xdc58",
+        "name": "cmd_set_sys_time",
+        "host_name": "cmd_set_sys_time",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "22000000083a490018b04100"
+      },
+      {
+        "index": 35,
+        "index_field": 35,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0ad4",
+        "ram_offset": "0x000e0034",
+        "name_ptr": "0x00493a1c",
+        "handler_ptr": "0x0041b95a",
+        "handler_image_offset": "0xe59a",
+        "name": "cmd_get_sys_time",
+        "host_name": "cmd_get_sys_time",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "230000001c3a49005ab94100"
+      },
+      {
+        "index": 36,
+        "index_field": 36,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0ae0",
+        "ram_offset": "0x000e0040",
+        "name_ptr": "0x00493a30",
+        "handler_ptr": "0x0041b124",
+        "handler_image_offset": "0xdd64",
+        "name": "cmd_wait_ext_network_sleep",
+        "host_name": "cmd_wait_ext_network_sleep",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "24000000303a490024b14100"
+      },
+      {
+        "index": 37,
+        "index_field": 37,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0aec",
+        "ram_offset": "0x000e004c",
+        "name_ptr": "0x00493a4c",
+        "handler_ptr": "0x0041b124",
+        "handler_image_offset": "0xdd64",
+        "name": "cmd_wifi_sleep_wakeup_test",
+        "host_name": "cmd_wifi_sleep_wakeup_test",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "250000004c3a490024b14100"
+      },
+      {
+        "index": 38,
+        "index_field": 38,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0af8",
+        "ram_offset": "0x000e0058",
+        "name_ptr": "0x00493a68",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_3861_check_sdio_trans",
+        "host_name": "cmd_3861l_check_sdio_trans",
+        "name_matches_host": false,
+        "handler_is_null": true,
+        "bytes": "26000000683a490000000000"
+      },
+      {
+        "index": 39,
+        "index_field": 39,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b04",
+        "ram_offset": "0x000e0064",
+        "name_ptr": "0x00493a84",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_ipv6_support",
+        "host_name": "cmd_ipv6_support",
+        "name_matches_host": true,
+        "handler_is_null": true,
+        "bytes": "27000000843a490000000000"
+      },
+      {
+        "index": 40,
+        "index_field": 40,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b10",
+        "ram_offset": "0x000e0070",
+        "name_ptr": "0x00493a98",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_set_sysreset_time",
+        "host_name": "cmd_set_sysreset_time",
+        "name_matches_host": true,
+        "handler_is_null": true,
+        "bytes": "28000000983a490000000000"
+      },
+      {
+        "index": 41,
+        "index_field": 41,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b1c",
+        "ram_offset": "0x000e007c",
+        "name_ptr": "0x00493ab0",
+        "handler_ptr": "0x0041b79c",
+        "handler_image_offset": "0xe3dc",
+        "name": "cmd_set_cmcc_sleep_param",
+        "host_name": "cmd_set_cmcc_sleep_param",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "29000000b03a49009cb74100"
+      },
+      {
+        "index": 42,
+        "index_field": 42,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b28",
+        "ram_offset": "0x000e0088",
+        "name_ptr": "0x00493acc",
+        "handler_ptr": "0x0041b434",
+        "handler_image_offset": "0xe074",
+        "name": "cmd_close_keepa_conn",
+        "host_name": "cmd_close_keepa_conn",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "2a000000cc3a490034b44100"
+      },
+      {
+        "index": 43,
+        "index_field": 43,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b34",
+        "ram_offset": "0x000e0094",
+        "name_ptr": "0x00493ae4",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_exchange_to_uboot_sdio",
+        "host_name": "cmd_exchange_to_uboot_sdio",
+        "name_matches_host": true,
+        "handler_is_null": true,
+        "bytes": "2b000000e43a490000000000"
+      },
+      {
+        "index": 44,
+        "index_field": 44,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b40",
+        "ram_offset": "0x000e00a0",
+        "name_ptr": "0x00493b00",
+        "handler_ptr": "0x0041b442",
+        "handler_image_offset": "0xe082",
+        "name": "cmd_set_mac",
+        "host_name": "cmd_set_mac",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "2c000000003b490042b44100"
+      },
+      {
+        "index": 45,
+        "index_field": 45,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b4c",
+        "ram_offset": "0x000e00ac",
+        "name_ptr": "0x00493b0c",
+        "handler_ptr": "0x0041bede",
+        "handler_image_offset": "0xeb1e",
+        "name": "cmd_set_wifi_get_enhanced_mode",
+        "host_name": "cmd_set_wifi_get_enhanced_mode",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "2d0000000c3b4900debe4100"
+      },
+      {
+        "index": 46,
+        "index_field": 46,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b58",
+        "ram_offset": "0x000e00b8",
+        "name_ptr": "0x00493b2c",
+        "handler_ptr": "0x0041b470",
+        "handler_image_offset": "0xe0b0",
+        "name": "cmd_set_wifi_set_enhanced_mode",
+        "host_name": "cmd_set_wifi_set_enhanced_mode",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "2e0000002c3b490070b44100"
+      },
+      {
+        "index": 47,
+        "index_field": 47,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b64",
+        "ram_offset": "0x000e00c4",
+        "name_ptr": "0x00493b4c",
+        "handler_ptr": "0x0041b628",
+        "handler_image_offset": "0xe268",
+        "name": "cmd_set_alarm_plan",
+        "host_name": "cmd_set_alarm_plan",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "2f0000004c3b490028b64100"
+      },
+      {
+        "index": 48,
+        "index_field": 48,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b70",
+        "ram_offset": "0x000e00d0",
+        "name_ptr": "0x00493b60",
+        "handler_ptr": "0x0041b22e",
+        "handler_image_offset": "0xde6e",
+        "name": "cmd_set_sleep_voltage",
+        "host_name": "cmd_set_sleep_voltage",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "30000000603b49002eb24100"
+      },
+      {
+        "index": 49,
+        "index_field": 49,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b7c",
+        "ram_offset": "0x000e00dc",
+        "name_ptr": "0x00493b78",
+        "handler_ptr": "0x0041b18a",
+        "handler_image_offset": "0xddca",
+        "name": "cmd_set_battery_factor",
+        "host_name": "cmd_set_battery_factor",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "31000000783b49008ab14100"
+      },
+      {
+        "index": 50,
+        "index_field": 50,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b88",
+        "ram_offset": "0x000e00e8",
+        "name_ptr": "0x00493b90",
+        "handler_ptr": "0x0041bf54",
+        "handler_image_offset": "0xeb94",
+        "name": "cmd_set_device_backup",
+        "host_name": "cmd_set_device_backup",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "32000000903b490054bf4100"
+      },
+      {
+        "index": 51,
+        "index_field": 51,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0b94",
+        "ram_offset": "0x000e00f4",
+        "name_ptr": "0x00493ba8",
+        "handler_ptr": "0x0041bfc4",
+        "handler_image_offset": "0xec04",
+        "name": "cmd_get_device_backup",
+        "host_name": "cmd_get_device_backup",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "33000000a83b4900c4bf4100"
+      },
+      {
+        "index": 52,
+        "index_field": 52,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0ba0",
+        "ram_offset": "0x000e0100",
+        "name_ptr": "0x00493bc0",
+        "handler_ptr": "0x0041c1e6",
+        "handler_image_offset": "0xee26",
+        "name": "cmd_get_ip_v6",
+        "host_name": "cmd_get_ip_v6",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "34000000c03b4900e6c14100"
+      },
+      {
+        "index": 53,
+        "index_field": 53,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0bac",
+        "ram_offset": "0x000e010c",
+        "name_ptr": "0x00493bd0",
+        "handler_ptr": "0x0041b676",
+        "handler_image_offset": "0xe2b6",
+        "name": "cmd_network_check",
+        "host_name": "cmd_network_check",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "35000000d03b490076b64100"
+      },
+      {
+        "index": 54,
+        "index_field": 54,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0bb8",
+        "ram_offset": "0x000e0118",
+        "name_ptr": "0x00493be4",
+        "handler_ptr": "0x0041b59e",
+        "handler_image_offset": "0xe1de",
+        "name": "cmd_set_wifi_params",
+        "host_name": "cmd_set_wifi_params",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "36000000e43b49009eb54100"
+      },
+      {
+        "index": 55,
+        "index_field": 55,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0bc4",
+        "ram_offset": "0x000e0124",
+        "name_ptr": "0x00493bf8",
+        "handler_ptr": "0x0041b6c2",
+        "handler_image_offset": "0xe302",
+        "name": "cmd_reset_pir",
+        "host_name": "cmd_reset_pir",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "37000000f83b4900c2b64100"
+      },
+      {
+        "index": 56,
+        "index_field": 56,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0bd0",
+        "ram_offset": "0x000e0130",
+        "name_ptr": "0x00493c08",
+        "handler_ptr": "0x0041b70a",
+        "handler_image_offset": "0xe34a",
+        "name": "cmd_iperf_test",
+        "host_name": "cmd_iperf_test",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "38000000083c49000ab74100"
+      },
+      {
+        "index": 57,
+        "index_field": 57,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0bdc",
+        "ram_offset": "0x000e013c",
+        "name_ptr": "0x00493c18",
+        "handler_ptr": "0x0041c056",
+        "handler_image_offset": "0xec96",
+        "name": "cmd_get_iperf_results",
+        "host_name": "cmd_get_iperf_results",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "39000000183c490056c04100"
+      },
+      {
+        "index": 58,
+        "index_field": 58,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0be8",
+        "ram_offset": "0x000e0148",
+        "name_ptr": "0x00493c30",
+        "handler_ptr": "0x0041b6d0",
+        "handler_image_offset": "0xe310",
+        "name": "cmd_set_pir_type",
+        "host_name": "cmd_set_pir_type",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "3a000000303c4900d0b64100"
+      },
+      {
+        "index": 59,
+        "index_field": 59,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0bf4",
+        "ram_offset": "0x000e0154",
+        "name_ptr": "0x00493c44",
+        "handler_ptr": "0x0041b6e6",
+        "handler_image_offset": "0xe326",
+        "name": "cmd_set_charge_wakeup_time",
+        "host_name": "cmd_set_charge_wakeup_time",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "3b000000443c4900e6b64100"
+      },
+      {
+        "index": 60,
+        "index_field": 60,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0c00",
+        "ram_offset": "0x000e0160",
+        "name_ptr": "0x00493c60",
+        "handler_ptr": "0x0041b6fc",
+        "handler_image_offset": "0xe33c",
+        "name": "cmd_set_reboot",
+        "host_name": "cmd_set_reboot",
+        "name_matches_host": true,
+        "handler_is_null": false,
+        "bytes": "3c000000603c4900fcb64100"
+      },
+      {
+        "index": 61,
+        "index_field": 61,
+        "index_field_matches": true,
+        "flash_offset": "0x004a0c0c",
+        "ram_offset": "0x000e016c",
+        "name_ptr": "0x00493c70",
+        "handler_ptr": "0x00000000",
+        "handler_image_offset": null,
+        "name": "cmd_unknown_func",
+        "host_name": null,
+        "name_matches_host": null,
+        "handler_is_null": true,
+        "bytes": "3d000000703c490000000000"
+      }
+    ],
+    "legacy_view": {
+      "range": "0x4a0934..0x4a0c1c",
+      "entries": [
+        {
+          "index": 0,
+          "name_ptr": "0x00493764",
+          "handler_ptr": "0x0041b90c",
+          "field2": 1,
+          "name": "cmd_get_mac"
+        },
+        {
+          "index": 1,
+          "name_ptr": "0x00493770",
+          "handler_ptr": "0x0041c1e6",
+          "field2": 2,
+          "name": "cmd_get_ip"
+        },
+        {
+          "index": 2,
+          "name_ptr": "0x0049377c",
+          "handler_ptr": "0x0041ae54",
+          "field2": 3,
+          "name": "cmd_set_filter"
+        },
+        {
+          "index": 3,
+          "name_ptr": "0x0049378c",
+          "handler_ptr": "0x0041c434",
+          "field2": 4,
+          "name": "cmd_update"
+        },
+        {
+          "index": 4,
+          "name_ptr": "0x00493798",
+          "handler_ptr": "0x0041b084",
+          "field2": 5,
+          "name": "cmd_power_on"
+        },
+        {
+          "index": 5,
+          "name_ptr": "0x004937a8",
+          "handler_ptr": "0x0041b078",
+          "field2": 6,
+          "name": "cmd_power_off"
+        },
+        {
+          "index": 6,
+          "name_ptr": "0x004937b8",
+          "handler_ptr": "0x0041b9fe",
+          "field2": 7,
+          "name": "cmd_get_hw_state"
+        },
+        {
+          "index": 7,
+          "name_ptr": "0x004937cc",
+          "handler_ptr": "0x0041bb26",
+          "field2": 8,
+          "name": "cmd_get_wifi_mode"
+        },
+        {
+          "index": 8,
+          "name_ptr": "0x004937e0",
+          "handler_ptr": "0x0041b09c",
+          "field2": 9,
+          "name": "cmd_start_ap"
+        },
+        {
+          "index": 9,
+          "name_ptr": "0x004937f0",
+          "handler_ptr": "0x0041b0fc",
+          "field2": 10,
+          "name": "cmd_stop_ap"
+        },
+        {
+          "index": 10,
+          "name_ptr": "0x004937fc",
+          "handler_ptr": "0x0041b108",
+          "field2": 11,
+          "name": "cmd_start_sta"
+        },
+        {
+          "index": 11,
+          "name_ptr": "0x0049380c",
+          "handler_ptr": "0x0041b090",
+          "field2": 12,
+          "name": "cmd_stop_sta"
+        },
+        {
+          "index": 12,
+          "name_ptr": "0x0049381c",
+          "handler_ptr": "0x0041bc78",
+          "field2": 13,
+          "name": "cmd_wifi_scan"
+        },
+        {
+          "index": 13,
+          "name_ptr": "0x0049382c",
+          "handler_ptr": "0x0041bc78",
+          "field2": 14,
+          "name": "cmd_scan_result"
+        },
+        {
+          "index": 14,
+          "name_ptr": "0x0049383c",
+          "handler_ptr": "0x0041c30a",
+          "field2": 15,
+          "name": "cmd_wifi_connect"
+        },
+        {
+          "index": 15,
+          "name_ptr": "0x00493850",
+          "handler_ptr": "0x0041b118",
+          "field2": 16,
+          "name": "cmd_wifi_disconnect"
+        },
+        {
+          "index": 16,
+          "name_ptr": "0x00493864",
+          "handler_ptr": "0x0041bb26",
+          "field2": 17,
+          "name": "cmd_get_wifi_connect_state"
+        },
+        {
+          "index": 17,
+          "name_ptr": "0x00493880",
+          "handler_ptr": "0x0041b124",
+          "field2": 18,
+          "name": "cmd_enter_deep_sleep"
+        },
+        {
+          "index": 18,
+          "name_ptr": "0x00493898",
+          "handler_ptr": "0x0041b142",
+          "field2": 19,
+          "name": "cmd_enter_udsleep"
+        },
+        {
+          "index": 19,
+          "name_ptr": "0x004938ac",
+          "handler_ptr": "0x0041b15e",
+          "field2": 20,
+          "name": "cmd_set_pir_mode"
+        },
+        {
+          "index": 20,
+          "name_ptr": "0x004938c0",
+          "handler_ptr": "0x0041bc8e",
+          "field2": 21,
+          "name": "cmd_get_wakeup_reason"
+        },
+        {
+          "index": 21,
+          "name_ptr": "0x004938d8",
+          "handler_ptr": "0x00000000",
+          "field2": 22,
+          "name": "cmd_set_ap_ssid"
+        },
+        {
+          "index": 22,
+          "name_ptr": "0x004938e8",
+          "handler_ptr": "0x0041b2de",
+          "field2": 23,
+          "name": "cmd_system_reset"
+        },
+        {
+          "index": 23,
+          "name_ptr": "0x004938fc",
+          "handler_ptr": "0x0041b79c",
+          "field2": 24,
+          "name": "cmd_set_dsleep_param"
+        },
+        {
+          "index": 24,
+          "name_ptr": "0x00493914",
+          "handler_ptr": "0x0041be02",
+          "field2": 25,
+          "name": "cmd_get_wifi_version"
+        },
+        {
+          "index": 25,
+          "name_ptr": "0x0049392c",
+          "handler_ptr": "0x00000000",
+          "field2": 26,
+          "name": "cmd_resume_register"
+        },
+        {
+          "index": 26,
+          "name_ptr": "0x00493940",
+          "handler_ptr": "0x0041b124",
+          "field2": 27,
+          "name": "cmd_wait_network_sleep"
+        },
+        {
+          "index": 27,
+          "name_ptr": "0x00493958",
+          "handler_ptr": "0x0041ae04",
+          "field2": 28,
+          "name": "cmd_set_hb_timeout_time"
+        },
+        {
+          "index": 28,
+          "name_ptr": "0x00493970",
+          "handler_ptr": "0x0041ae00",
+          "field2": 29,
+          "name": "cmd_set_light_sleep_mode"
+        },
+        {
+          "index": 29,
+          "name_ptr": "0x0049398c",
+          "handler_ptr": "0x0041b384",
+          "field2": 30,
+          "name": "cmd_hi3861l_poweroff"
+        },
+        {
+          "index": 30,
+          "name_ptr": "0x004939a4",
+          "handler_ptr": "0x0041b39e",
+          "field2": 31,
+          "name": "cmd_set_host_type"
+        },
+        {
+          "index": 31,
+          "name_ptr": "0x004939b8",
+          "handler_ptr": "0x0041be8c",
+          "field2": 32,
+          "name": "cmd_get_reset_flag"
+        },
+        {
+          "index": 32,
+          "name_ptr": "0x004939cc",
+          "handler_ptr": "0x0041b134",
+          "field2": 33,
+          "name": "cmd_enter_dsleep_nowifi_mode"
+        },
+        {
+          "index": 33,
+          "name_ptr": "0x004939ec",
+          "handler_ptr": "0x0041b79c",
+          "field2": 34,
+          "name": "cmd_set_tuya_sleep_param"
+        },
+        {
+          "index": 34,
+          "name_ptr": "0x00493a08",
+          "handler_ptr": "0x0041b018",
+          "field2": 35,
+          "name": "cmd_set_sys_time"
+        },
+        {
+          "index": 35,
+          "name_ptr": "0x00493a1c",
+          "handler_ptr": "0x0041b95a",
+          "field2": 36,
+          "name": "cmd_get_sys_time"
+        },
+        {
+          "index": 36,
+          "name_ptr": "0x00493a30",
+          "handler_ptr": "0x0041b124",
+          "field2": 37,
+          "name": "cmd_wait_ext_network_sleep"
+        },
+        {
+          "index": 37,
+          "name_ptr": "0x00493a4c",
+          "handler_ptr": "0x0041b124",
+          "field2": 38,
+          "name": "cmd_wifi_sleep_wakeup_test"
+        },
+        {
+          "index": 38,
+          "name_ptr": "0x00493a68",
+          "handler_ptr": "0x00000000",
+          "field2": 39,
+          "name": "cmd_3861_check_sdio_trans"
+        },
+        {
+          "index": 39,
+          "name_ptr": "0x00493a84",
+          "handler_ptr": "0x00000000",
+          "field2": 40,
+          "name": "cmd_ipv6_support"
+        },
+        {
+          "index": 40,
+          "name_ptr": "0x00493a98",
+          "handler_ptr": "0x00000000",
+          "field2": 41,
+          "name": "cmd_set_sysreset_time"
+        },
+        {
+          "index": 41,
+          "name_ptr": "0x00493ab0",
+          "handler_ptr": "0x0041b79c",
+          "field2": 42,
+          "name": "cmd_set_cmcc_sleep_param"
+        },
+        {
+          "index": 42,
+          "name_ptr": "0x00493acc",
+          "handler_ptr": "0x0041b434",
+          "field2": 43,
+          "name": "cmd_close_keepa_conn"
+        },
+        {
+          "index": 43,
+          "name_ptr": "0x00493ae4",
+          "handler_ptr": "0x00000000",
+          "field2": 44,
+          "name": "cmd_exchange_to_uboot_sdio"
+        },
+        {
+          "index": 44,
+          "name_ptr": "0x00493b00",
+          "handler_ptr": "0x0041b442",
+          "field2": 45,
+          "name": "cmd_set_mac"
+        },
+        {
+          "index": 45,
+          "name_ptr": "0x00493b0c",
+          "handler_ptr": "0x0041bede",
+          "field2": 46,
+          "name": "cmd_set_wifi_get_enhanced_mode"
+        },
+        {
+          "index": 46,
+          "name_ptr": "0x00493b2c",
+          "handler_ptr": "0x0041b470",
+          "field2": 47,
+          "name": "cmd_set_wifi_set_enhanced_mode"
+        },
+        {
+          "index": 47,
+          "name_ptr": "0x00493b4c",
+          "handler_ptr": "0x0041b628",
+          "field2": 48,
+          "name": "cmd_set_alarm_plan"
+        },
+        {
+          "index": 48,
+          "name_ptr": "0x00493b60",
+          "handler_ptr": "0x0041b22e",
+          "field2": 49,
+          "name": "cmd_set_sleep_voltage"
+        },
+        {
+          "index": 49,
+          "name_ptr": "0x00493b78",
+          "handler_ptr": "0x0041b18a",
+          "field2": 50,
+          "name": "cmd_set_battery_factor"
+        },
+        {
+          "index": 50,
+          "name_ptr": "0x00493b90",
+          "handler_ptr": "0x0041bf54",
+          "field2": 51,
+          "name": "cmd_set_device_backup"
+        },
+        {
+          "index": 51,
+          "name_ptr": "0x00493ba8",
+          "handler_ptr": "0x0041bfc4",
+          "field2": 52,
+          "name": "cmd_get_device_backup"
+        },
+        {
+          "index": 52,
+          "name_ptr": "0x00493bc0",
+          "handler_ptr": "0x0041c1e6",
+          "field2": 53,
+          "name": "cmd_get_ip_v6"
+        },
+        {
+          "index": 53,
+          "name_ptr": "0x00493bd0",
+          "handler_ptr": "0x0041b676",
+          "field2": 54,
+          "name": "cmd_network_check"
+        },
+        {
+          "index": 54,
+          "name_ptr": "0x00493be4",
+          "handler_ptr": "0x0041b59e",
+          "field2": 55,
+          "name": "cmd_set_wifi_params"
+        },
+        {
+          "index": 55,
+          "name_ptr": "0x00493bf8",
+          "handler_ptr": "0x0041b6c2",
+          "field2": 56,
+          "name": "cmd_reset_pir"
+        },
+        {
+          "index": 56,
+          "name_ptr": "0x00493c08",
+          "handler_ptr": "0x0041b70a",
+          "field2": 57,
+          "name": "cmd_iperf_test"
+        },
+        {
+          "index": 57,
+          "name_ptr": "0x00493c18",
+          "handler_ptr": "0x0041c056",
+          "field2": 58,
+          "name": "cmd_get_iperf_results"
+        },
+        {
+          "index": 58,
+          "name_ptr": "0x00493c30",
+          "handler_ptr": "0x0041b6d0",
+          "field2": 59,
+          "name": "cmd_set_pir_type"
+        },
+        {
+          "index": 59,
+          "name_ptr": "0x00493c44",
+          "handler_ptr": "0x0041b6e6",
+          "field2": 60,
+          "name": "cmd_set_charge_wakeup_time"
+        },
+        {
+          "index": 60,
+          "name_ptr": "0x00493c60",
+          "handler_ptr": "0x0041b6fc",
+          "field2": 61,
+          "name": "cmd_set_reboot"
+        },
+        {
+          "index": 61,
+          "name_ptr": "0x00493c70",
+          "handler_ptr": "0x00000000",
+          "field2": 0,
+          "name": "cmd_unknown_func"
+        }
+      ],
+      "explanation": "This range begins one u32 late.  Its 'mcu_id' column is the next record's index field; the final 'id=0' is the four zero bytes at 0x4a0c18, outside the real table.  The real table is 0x4a0930..0x4a0c18."
+    },
+    "correction": "The prompt/acceptance range [0x4a0934,0x4a0c1c) is shifted by one u32.  The dispatcher uses 0xdfe90, whose flash source is 0x4a0930; fields are index/name/handler, not name/handler/mcu_id."
+  },
+  "dispatcher": {
+    "function": {
+      "name": "app_hi_channel_handler_cmd",
+      "name_evidence": "log string 0x493158 used at 0x41c9aa with line 0x62c",
+      "entry_runtime": "0x0041c93e",
+      "body_runtime": "0x0041c942",
+      "end_runtime": "0x0041ca6e",
+      "entry_image_offset": "0xf57e",
+      "callers": [
+        {
+          "site_runtime": "0x0041ad84",
+          "site_image": "0xd9c4",
+          "target": "0x0041c93e",
+          "kind": "jal"
+        }
+      ]
+    },
+    "table_base_instruction": {
+      "kind": "lli",
+      "length": 6,
+      "bytes": "1f0990fe0d00",
+      "word": "0x000dfe90091f",
+      "opcode": "0x1f",
+      "rd": 18,
+      "rd_name": "s2",
+      "imm": 917136,
+      "imm_hex": "0x000dfe90",
+      "imm_signed": 917136,
+      "text": "l.li s2, 0x000dfe90",
+      "source": "Huawei LLI extension, commit-pinned spec",
+      "unknown": false,
+      "addr": 4311362,
+      "image_offset": 62850,
+      "written_regs": [
+        "s2"
+      ]
+    },
+    "loop": {
+      "count": 62,
+      "stride": 12,
+      "count_instruction": {
+        "kind": "std",
+        "length": 4,
+        "bytes": "930ae003",
+        "addr": 4311376,
+        "image_offset": 62864,
+        "mnemonic": "addi",
+        "op_str": "s5, zero, 0x3e",
+        "text": "addi s5, zero, 0x3e",
+        "unknown": false,
+        "groups": []
+      },
+      "stride_instruction": {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3109",
+        "addr": 4311406,
+        "image_offset": 62894,
+        "mnemonic": "c.addi",
+        "op_str": "s2, 0xc",
+        "text": "c.addi s2, 0xc",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      "loop_branch": {
+        "kind": "std",
+        "length": 4,
+        "bytes": "e31254ff",
+        "addr": 4311408,
+        "image_offset": 62896,
+        "mnemonic": "bne",
+        "op_str": "s0, s5, -0x1c",
+        "text": "bne s0, s5, -0x1c",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      }
+    },
+    "name_compare": {
+      "length_call": {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe07ddd",
+        "addr": 4311384,
+        "image_offset": 62872,
+        "mnemonic": "jal",
+        "op_str": "-0x2122a",
+        "text": "jal -0x2122a",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      "compare_call": {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe07dde",
+        "addr": 4311398,
+        "image_offset": 62886,
+        "mnemonic": "jal",
+        "op_str": "-0x2121a",
+        "text": "jal -0x2121a",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      "targets": {
+        "length_like": "0x3fb72e",
+        "compare_like": "0x3fb74c"
+      },
+      "semantics": "The first call's result is used as the compare length and to advance past the name.  The second call returns zero on a match.  Exact libc identity is not proven because both targets are ROM addresses outside the code slice."
+    },
+    "handler_call": {
+      "null_check_load": {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9c47",
+        "addr": 4311424,
+        "image_offset": 62912,
+        "mnemonic": "c.lw",
+        "op_str": "a5, 8(a5)",
+        "text": "c.lw a5, 8(a5)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      "null_branch": {
+        "kind": "std",
+        "length": 2,
+        "bytes": "b9e3",
+        "addr": 4311426,
+        "image_offset": 62914,
+        "mnemonic": "c.bnez",
+        "op_str": "a5, 0x46",
+        "text": "c.bnez a5, 0x46",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      "handler_load": {
+        "kind": "std",
+        "length": 4,
+        "bytes": "83278900",
+        "addr": 4311566,
+        "image_offset": 63054,
+        "mnemonic": "lw",
+        "op_str": "a5, 8(s2)",
+        "text": "lw a5, 8(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      "a0_load": {
+        "kind": "std",
+        "length": 4,
+        "bytes": "03450900",
+        "addr": 4311570,
+        "image_offset": 63058,
+        "mnemonic": "lbu",
+        "op_str": "a0, 0(s2)",
+        "text": "lbu a0, 0(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      "indirect_call": {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8297",
+        "addr": 4311574,
+        "image_offset": 63062,
+        "mnemonic": "c.jalr",
+        "op_str": "a5",
+        "text": "c.jalr a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "call"
+        ]
+      },
+      "a0_source": "entry+0 (u8 index field)",
+      "a1_source": "input + name_len, or 0 when input_len == name_len",
+      "a2_source": "input_len - name_len"
+    },
+    "blocks": [
+      {
+        "start": 4311358,
+        "end": 4311362,
+        "instructions": [
+          4311358
+        ],
+        "terminator": "jal t0, -0x22122",
+        "successors": [
+          4171804,
+          4311362
+        ],
+        "start_hex": "0x0041c93e",
+        "end_hex": "0x0041c942",
+        "successors_hex": [
+          "0x003fa81c",
+          "0x0041c942"
+        ],
+        "bytes_hex": "efd2fded",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c93e",
+            "bytes": "efd2fded",
+            "text": "jal t0, -0x22122",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efd2fded",
+        "branch_condition": "jal t0, -0x22122",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311362,
+        "end": 4311380,
+        "instructions": [
+          4311362,
+          4311368,
+          4311370,
+          4311372,
+          4311374,
+          4311376
+        ],
+        "terminator": "addi s5, zero, 0x3e",
+        "successors": [
+          4311380
+        ],
+        "start_hex": "0x0041c942",
+        "end_hex": "0x0041c954",
+        "successors_hex": [
+          "0x0041c954"
+        ],
+        "bytes_hex": "1f0990fe0d002a8a2e8b0144ca84930ae003",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c942",
+            "bytes": "1f0990fe0d00",
+            "text": "l.li s2, 0x000dfe90",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c948",
+            "bytes": "2a8a",
+            "text": "c.mv s4, a0",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c94a",
+            "bytes": "2e8b",
+            "text": "c.mv s6, a1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c94c",
+            "bytes": "0144",
+            "text": "c.li s0, 0",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c94e",
+            "bytes": "ca84",
+            "text": "c.mv s1, s2",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c950",
+            "bytes": "930ae003",
+            "text": "addi s5, zero, 0x3e",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "930ae003",
+        "branch_condition": null,
+        "unknown_count": 0
+      },
+      {
+        "start": 4311380,
+        "end": 4311388,
+        "instructions": [
+          4311380,
+          4311384
+        ],
+        "terminator": "jal -0x2122a",
+        "successors": [
+          4175662,
+          4311388
+        ],
+        "start_hex": "0x0041c954",
+        "end_hex": "0x0041c95c",
+        "successors_hex": [
+          "0x003fb72e",
+          "0x0041c95c"
+        ],
+        "bytes_hex": "03254900efe07ddd",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c954",
+            "bytes": "03254900",
+            "text": "lw a0, 4(s2)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c958",
+            "bytes": "efe07ddd",
+            "text": "jal -0x2122a",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe07ddd",
+        "branch_condition": "jal -0x2122a",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311388,
+        "end": 4311402,
+        "instructions": [
+          4311388,
+          4311392,
+          4311394,
+          4311396,
+          4311398
+        ],
+        "terminator": "jal -0x2121a",
+        "successors": [
+          4175692,
+          4311402
+        ],
+        "start_hex": "0x0041c95c",
+        "end_hex": "0x0041c96a",
+        "successors_hex": [
+          "0x003fb74c",
+          "0x0041c96a"
+        ],
+        "bytes_hex": "83254900aa892a865285efe07dde",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c95c",
+            "bytes": "83254900",
+            "text": "lw a1, 4(s2)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c960",
+            "bytes": "aa89",
+            "text": "c.mv s3, a0",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c962",
+            "bytes": "2a86",
+            "text": "c.mv a2, a0",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c964",
+            "bytes": "5285",
+            "text": "c.mv a0, s4",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c966",
+            "bytes": "efe07dde",
+            "text": "jal -0x2121a",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe07dde",
+        "branch_condition": "jal -0x2121a",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311402,
+        "end": 4311404,
+        "instructions": [
+          4311402
+        ],
+        "terminator": "c.beqz a0, 0xe",
+        "successors": [
+          4311416,
+          4311404
+        ],
+        "start_hex": "0x0041c96a",
+        "end_hex": "0x0041c96c",
+        "successors_hex": [
+          "0x0041c978",
+          "0x0041c96c"
+        ],
+        "bytes_hex": "19c5",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c96a",
+            "bytes": "19c5",
+            "text": "c.beqz a0, 0xe",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "19c5",
+        "branch_condition": "c.beqz a0, 0xe",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311404,
+        "end": 4311412,
+        "instructions": [
+          4311404,
+          4311406,
+          4311408
+        ],
+        "terminator": "bne s0, s5, -0x1c",
+        "successors": [
+          4311380,
+          4311412
+        ],
+        "start_hex": "0x0041c96c",
+        "end_hex": "0x0041c974",
+        "successors_hex": [
+          "0x0041c954",
+          "0x0041c974"
+        ],
+        "bytes_hex": "05043109e31254ff",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c96c",
+            "bytes": "0504",
+            "text": "c.addi s0, 1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c96e",
+            "bytes": "3109",
+            "text": "c.addi s2, 0xc",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c970",
+            "bytes": "e31254ff",
+            "text": "bne s0, s5, -0x1c",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "e31254ff",
+        "branch_condition": "bne s0, s5, -0x1c",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311412,
+        "end": 4311416,
+        "instructions": [
+          4311412
+        ],
+        "terminator": "addi s0, zero, 0x3d",
+        "successors": [
+          4311416
+        ],
+        "start_hex": "0x0041c974",
+        "end_hex": "0x0041c978",
+        "successors_hex": [
+          "0x0041c978"
+        ],
+        "bytes_hex": "1304d003",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c974",
+            "bytes": "1304d003",
+            "text": "addi s0, zero, 0x3d",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "1304d003",
+        "branch_condition": null,
+        "unknown_count": 0
+      },
+      {
+        "start": 4311416,
+        "end": 4311428,
+        "instructions": [
+          4311416,
+          4311418,
+          4311422,
+          4311424,
+          4311426
+        ],
+        "terminator": "c.bnez a5, 0x46",
+        "successors": [
+          4311496,
+          4311428
+        ],
+        "start_hex": "0x0041c978",
+        "end_hex": "0x0041c984",
+        "successors_hex": [
+          "0x0041c9c8",
+          "0x0041c984"
+        ],
+        "bytes_hex": "b147b307f402a6979c47b9e3",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c978",
+            "bytes": "b147",
+            "text": "c.li a5, 0xc",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c97a",
+            "bytes": "b307f402",
+            "text": "mul a5, s0, a5",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c97e",
+            "bytes": "a697",
+            "text": "c.add a5, s1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c980",
+            "bytes": "9c47",
+            "text": "c.lw a5, 8(a5)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c982",
+            "bytes": "b9e3",
+            "text": "c.bnez a5, 0x46",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "b9e3",
+        "branch_condition": "c.bnez a5, 0x46",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311428,
+        "end": 4311442,
+        "instructions": [
+          4311428,
+          4311432,
+          4311438
+        ],
+        "terminator": "jal -0x211fa",
+        "successors": [
+          4175764,
+          4311442
+        ],
+        "start_hex": "0x0041c984",
+        "end_hex": "0x0041c992",
+        "successors_hex": [
+          "0x003fb794",
+          "0x0041c992"
+        ],
+        "bytes_hex": "9305f0021f0520334900efe07de0",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c984",
+            "bytes": "9305f002",
+            "text": "addi a1, zero, 0x2f",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c988",
+            "bytes": "1f0520334900",
+            "text": "l.li a0, 0x00493320",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c98e",
+            "bytes": "efe07de0",
+            "text": "jal -0x211fa",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe07de0",
+        "branch_condition": "jal -0x211fa",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311442,
+        "end": 4311450,
+        "instructions": [
+          4311442,
+          4311448
+        ],
+        "terminator": "c.beqz a0, 0x10",
+        "successors": [
+          4311464,
+          4311450
+        ],
+        "start_hex": "0x0041c992",
+        "end_hex": "0x0041c99a",
+        "successors_hex": [
+          "0x0041c9a8",
+          "0x0041c99a"
+        ],
+        "bytes_hex": "9f072033490001c9",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c992",
+            "bytes": "9f0720334900",
+            "text": "l.li a5, 0x00493320",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c998",
+            "bytes": "01c9",
+            "text": "c.beqz a0, 0x10",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "01c9",
+        "branch_condition": "c.beqz a0, 0x10",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311450,
+        "end": 4311460,
+        "instructions": [
+          4311450,
+          4311452,
+          4311456
+        ],
+        "terminator": "jal -0x2120c",
+        "successors": [
+          4175764,
+          4311460
+        ],
+        "start_hex": "0x0041c99a",
+        "end_hex": "0x0041c9a4",
+        "successors_hex": [
+          "0x003fb794",
+          "0x0041c9a4"
+        ],
+        "bytes_hex": "3e859305f002efe05ddf",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c99a",
+            "bytes": "3e85",
+            "text": "c.mv a0, a5",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c99c",
+            "bytes": "9305f002",
+            "text": "addi a1, zero, 0x2f",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9a0",
+            "bytes": "efe05ddf",
+            "text": "jal -0x2120c",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe05ddf",
+        "branch_condition": "jal -0x2120c",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311460,
+        "end": 4311464,
+        "instructions": [
+          4311460
+        ],
+        "terminator": "addi a5, a0, 1",
+        "successors": [
+          4311464
+        ],
+        "start_hex": "0x0041c9a4",
+        "end_hex": "0x0041c9a8",
+        "successors_hex": [
+          "0x0041c9a8"
+        ],
+        "bytes_hex": "93071500",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9a4",
+            "bytes": "93071500",
+            "text": "addi a5, a0, 1",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "93071500",
+        "branch_condition": null,
+        "unknown_count": 0
+      },
+      {
+        "start": 4311464,
+        "end": 4311488,
+        "instructions": [
+          4311464,
+          4311466,
+          4311472,
+          4311476,
+          4311478,
+          4311484
+        ],
+        "terminator": "jal -0x22510",
+        "successors": [
+          4170924,
+          4311488
+        ],
+        "start_hex": "0x0041c9a8",
+        "end_hex": "0x0041c9c0",
+        "successors_hex": [
+          "0x003fa4ac",
+          "0x0041c9c0"
+        ],
+        "bytes_hex": "52879f06583149001306c062be851f05dc364900efd01daf",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9a8",
+            "bytes": "5287",
+            "text": "c.mv a4, s4",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9aa",
+            "bytes": "9f0658314900",
+            "text": "l.li a3, 0x00493158",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9b0",
+            "bytes": "1306c062",
+            "text": "addi a2, zero, 0x62c",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9b4",
+            "bytes": "be85",
+            "text": "c.mv a1, a5",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9b6",
+            "bytes": "1f05dc364900",
+            "text": "l.li a0, 0x004936dc",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9bc",
+            "bytes": "efd01daf",
+            "text": "jal -0x22510",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efd01daf",
+        "branch_condition": "jal -0x22510",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311488,
+        "end": 4311490,
+        "instructions": [
+          4311488
+        ],
+        "terminator": "c.li s3, 0",
+        "successors": [
+          4311490
+        ],
+        "start_hex": "0x0041c9c0",
+        "end_hex": "0x0041c9c2",
+        "successors_hex": [
+          "0x0041c9c2"
+        ],
+        "bytes_hex": "8149",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9c0",
+            "bytes": "8149",
+            "text": "c.li s3, 0",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "8149",
+        "branch_condition": null,
+        "unknown_count": 0
+      },
+      {
+        "start": 4311490,
+        "end": 4311496,
+        "instructions": [
+          4311490,
+          4311492
+        ],
+        "terminator": "j -0x22170",
+        "successors": [
+          4171860
+        ],
+        "start_hex": "0x0041c9c2",
+        "end_hex": "0x0041c9c8",
+        "successors_hex": [
+          "0x003fa854"
+        ],
+        "bytes_hex": "4e856fd01de9",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9c2",
+            "bytes": "4e85",
+            "text": "c.mv a0, s3",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9c4",
+            "bytes": "6fd01de9",
+            "text": "j -0x22170",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "6fd01de9",
+        "branch_condition": "j -0x22170",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311496,
+        "end": 4311506,
+        "instructions": [
+          4311496,
+          4311500,
+          4311502
+        ],
+        "terminator": "beq s3, s6, 8",
+        "successors": [
+          4311510,
+          4311506
+        ],
+        "start_hex": "0x0041c9c8",
+        "end_hex": "0x0041c9d2",
+        "successors_hex": [
+          "0x0041c9d6",
+          "0x0041c9d2"
+        ],
+        "bytes_hex": "b30b3b41814a63846901",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9c8",
+            "bytes": "b30b3b41",
+            "text": "sub s7, s6, s3",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9cc",
+            "bytes": "814a",
+            "text": "c.li s5, 0",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9ce",
+            "bytes": "63846901",
+            "text": "beq s3, s6, 8",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "63846901",
+        "branch_condition": "beq s3, s6, 8",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311506,
+        "end": 4311510,
+        "instructions": [
+          4311506
+        ],
+        "terminator": "add s5, s4, s3",
+        "successors": [
+          4311510
+        ],
+        "start_hex": "0x0041c9d2",
+        "end_hex": "0x0041c9d6",
+        "successors_hex": [
+          "0x0041c9d6"
+        ],
+        "bytes_hex": "b30a3a01",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9d2",
+            "bytes": "b30a3a01",
+            "text": "add s5, s4, s3",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "b30a3a01",
+        "branch_condition": null,
+        "unknown_count": 0
+      },
+      {
+        "start": 4311510,
+        "end": 4311526,
+        "instructions": [
+          4311510,
+          4311516,
+          4311518,
+          4311522
+        ],
+        "terminator": "jal 0x68fc",
+        "successors": [
+          4338398,
+          4311526
+        ],
+        "start_hex": "0x0041c9d6",
+        "end_hex": "0x0041c9e6",
+        "successors_hex": [
+          "0x004232de",
+          "0x0041c9e6"
+        ],
+        "bytes_hex": "9f07000d0e00114523a00700ef60d00f",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9d6",
+            "bytes": "9f07000d0e00",
+            "text": "l.li a5, 0x000e0d00",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9dc",
+            "bytes": "1145",
+            "text": "c.li a0, 4",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9de",
+            "bytes": "23a00700",
+            "text": "sw zero, 0(a5)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9e2",
+            "bytes": "ef60d00f",
+            "text": "jal 0x68fc",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "ef60d00f",
+        "branch_condition": "jal 0x68fc",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311526,
+        "end": 4311532,
+        "instructions": [
+          4311526,
+          4311528
+        ],
+        "terminator": "jal -0x10f2",
+        "successors": [
+          4307190,
+          4311532
+        ],
+        "start_hex": "0x0041c9e6",
+        "end_hex": "0x0041c9ec",
+        "successors_hex": [
+          "0x0041b8f6",
+          "0x0041c9ec"
+        ],
+        "bytes_hex": "0545efe0fff0",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9e6",
+            "bytes": "0545",
+            "text": "c.li a0, 1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9e8",
+            "bytes": "efe0fff0",
+            "text": "jal -0x10f2",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe0fff0",
+        "branch_condition": "jal -0x10f2",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311532,
+        "end": 4311548,
+        "instructions": [
+          4311532,
+          4311534,
+          4311538,
+          4311540,
+          4311542,
+          4311544
+        ],
+        "terminator": "bne a4, a5, 0xa",
+        "successors": [
+          4311554,
+          4311548
+        ],
+        "start_hex": "0x0041c9ec",
+        "end_hex": "0x0041c9fc",
+        "successors_hex": [
+          "0x0041ca02",
+          "0x0041c9fc"
+        ],
+        "bytes_hex": "b147b307f402a697982399476315f700",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9ec",
+            "bytes": "b147",
+            "text": "c.li a5, 0xc",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9ee",
+            "bytes": "b307f402",
+            "text": "mul a5, s0, a5",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9f2",
+            "bytes": "a697",
+            "text": "c.add a5, s1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9f4",
+            "bytes": "9823",
+            "text": "c.lbu a4, 0(a5)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9f6",
+            "bytes": "9947",
+            "text": "c.li a5, 6",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9f8",
+            "bytes": "6315f700",
+            "text": "bne a4, a5, 0xa",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "6315f700",
+        "branch_condition": "bne a4, a5, 0xa",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311548,
+        "end": 4311554,
+        "instructions": [
+          4311548,
+          4311550
+        ],
+        "terminator": "jal -0x111c",
+        "successors": [
+          4307170,
+          4311554
+        ],
+        "start_hex": "0x0041c9fc",
+        "end_hex": "0x0041ca02",
+        "successors_hex": [
+          "0x0041b8e2",
+          "0x0041ca02"
+        ],
+        "bytes_hex": "0545efe05fee",
+        "instructions_detail": [
+          {
+            "addr": "0x0041c9fc",
+            "bytes": "0545",
+            "text": "c.li a0, 1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041c9fe",
+            "bytes": "efe05fee",
+            "text": "jal -0x111c",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe05fee",
+        "branch_condition": "jal -0x111c",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311554,
+        "end": 4311576,
+        "instructions": [
+          4311554,
+          4311556,
+          4311560,
+          4311562,
+          4311564,
+          4311566,
+          4311570,
+          4311574
+        ],
+        "terminator": "c.jalr a5",
+        "successors": [
+          4311576
+        ],
+        "start_hex": "0x0041ca02",
+        "end_hex": "0x0041ca18",
+        "successors_hex": [
+          "0x0041ca18"
+        ],
+        "bytes_hex": "3149330924035e86d685269983278900034509008297",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca02",
+            "bytes": "3149",
+            "text": "c.li s2, 0xc",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca04",
+            "bytes": "33092403",
+            "text": "mul s2, s0, s2",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca08",
+            "bytes": "5e86",
+            "text": "c.mv a2, s7",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca0a",
+            "bytes": "d685",
+            "text": "c.mv a1, s5",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca0c",
+            "bytes": "2699",
+            "text": "c.add s2, s1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca0e",
+            "bytes": "83278900",
+            "text": "lw a5, 8(s2)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca12",
+            "bytes": "03450900",
+            "text": "lbu a0, 0(s2)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca16",
+            "bytes": "8297",
+            "text": "c.jalr a5",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "8297",
+        "branch_condition": "c.jalr a5",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311576,
+        "end": 4311588,
+        "instructions": [
+          4311576,
+          4311580,
+          4311582,
+          4311584
+        ],
+        "terminator": "beq a4, a5, -0x5e",
+        "successors": [
+          4311490,
+          4311588
+        ],
+        "start_hex": "0x0041ca18",
+        "end_hex": "0x0041ca24",
+        "successors_hex": [
+          "0x0041c9c2",
+          "0x0041ca24"
+        ],
+        "bytes_hex": "034709009947aa89e301f7fa",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca18",
+            "bytes": "03470900",
+            "text": "lbu a4, 0(s2)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca1c",
+            "bytes": "9947",
+            "text": "c.li a5, 6",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca1e",
+            "bytes": "aa89",
+            "text": "c.mv s3, a0",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca20",
+            "bytes": "e301f7fa",
+            "text": "beq a4, a5, -0x5e",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "e301f7fa",
+        "branch_condition": "beq a4, a5, -0x5e",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311588,
+        "end": 4311602,
+        "instructions": [
+          4311588,
+          4311592,
+          4311598
+        ],
+        "terminator": "jal -0x2129a",
+        "successors": [
+          4175764,
+          4311602
+        ],
+        "start_hex": "0x0041ca24",
+        "end_hex": "0x0041ca32",
+        "successors_hex": [
+          "0x003fb794",
+          "0x0041ca32"
+        ],
+        "bytes_hex": "9305f0021f0520334900efe07dd6",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca24",
+            "bytes": "9305f002",
+            "text": "addi a1, zero, 0x2f",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca28",
+            "bytes": "1f0520334900",
+            "text": "l.li a0, 0x00493320",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca2e",
+            "bytes": "efe07dd6",
+            "text": "jal -0x2129a",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe07dd6",
+        "branch_condition": "jal -0x2129a",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311602,
+        "end": 4311610,
+        "instructions": [
+          4311602,
+          4311608
+        ],
+        "terminator": "c.beqz a0, 0x10",
+        "successors": [
+          4311624,
+          4311610
+        ],
+        "start_hex": "0x0041ca32",
+        "end_hex": "0x0041ca3a",
+        "successors_hex": [
+          "0x0041ca48",
+          "0x0041ca3a"
+        ],
+        "bytes_hex": "9f082033490001c9",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca32",
+            "bytes": "9f0820334900",
+            "text": "l.li a7, 0x00493320",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca38",
+            "bytes": "01c9",
+            "text": "c.beqz a0, 0x10",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "01c9",
+        "branch_condition": "c.beqz a0, 0x10",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311610,
+        "end": 4311620,
+        "instructions": [
+          4311610,
+          4311612,
+          4311616
+        ],
+        "terminator": "jal -0x212ac",
+        "successors": [
+          4175764,
+          4311620
+        ],
+        "start_hex": "0x0041ca3a",
+        "end_hex": "0x0041ca44",
+        "successors_hex": [
+          "0x003fb794",
+          "0x0041ca44"
+        ],
+        "bytes_hex": "46859305f002efe05dd5",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca3a",
+            "bytes": "4685",
+            "text": "c.mv a0, a7",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca3c",
+            "bytes": "9305f002",
+            "text": "addi a1, zero, 0x2f",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca40",
+            "bytes": "efe05dd5",
+            "text": "jal -0x212ac",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efe05dd5",
+        "branch_condition": "jal -0x212ac",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311620,
+        "end": 4311624,
+        "instructions": [
+          4311620
+        ],
+        "terminator": "addi a7, a0, 1",
+        "successors": [
+          4311624
+        ],
+        "start_hex": "0x0041ca44",
+        "end_hex": "0x0041ca48",
+        "successors_hex": [
+          "0x0041ca48"
+        ],
+        "bytes_hex": "93081500",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca44",
+            "bytes": "93081500",
+            "text": "addi a7, a0, 1",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "93081500",
+        "branch_condition": null,
+        "unknown_count": 0
+      },
+      {
+        "start": 4311624,
+        "end": 4311660,
+        "instructions": [
+          4311624,
+          4311626,
+          4311630,
+          4311632,
+          4311638,
+          4311642,
+          4311644,
+          4311650,
+          4311652,
+          4311654,
+          4311656
+        ],
+        "terminator": "jal -0x225bc",
+        "successors": [
+          4170924,
+          4311660
+        ],
+        "start_hex": "0x0041ca48",
+        "end_hex": "0x0041ca6c",
+        "successors_hex": [
+          "0x003fa4ac",
+          "0x0041ca6c"
+        ],
+        "bytes_hex": "b1473304f4024e889f06583149001306c063c6851f050837490026945c401820efd05da4",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca48",
+            "bytes": "b147",
+            "text": "c.li a5, 0xc",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca4a",
+            "bytes": "3304f402",
+            "text": "mul s0, s0, a5",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca4e",
+            "bytes": "4e88",
+            "text": "c.mv a6, s3",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca50",
+            "bytes": "9f0658314900",
+            "text": "l.li a3, 0x00493158",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca56",
+            "bytes": "1306c063",
+            "text": "addi a2, zero, 0x63c",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca5a",
+            "bytes": "c685",
+            "text": "c.mv a1, a7",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca5c",
+            "bytes": "1f0508374900",
+            "text": "l.li a0, 0x00493708",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca62",
+            "bytes": "2694",
+            "text": "c.add s0, s1",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca64",
+            "bytes": "5c40",
+            "text": "c.lw a5, 4(s0)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca66",
+            "bytes": "1820",
+            "text": "c.lbu a4, 0(s0)",
+            "unknown": false
+          },
+          {
+            "addr": "0x0041ca68",
+            "bytes": "efd05da4",
+            "text": "jal -0x225bc",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "efd05da4",
+        "branch_condition": "jal -0x225bc",
+        "unknown_count": 0
+      },
+      {
+        "start": 4311660,
+        "end": 4311662,
+        "instructions": [
+          4311660
+        ],
+        "terminator": "c.j -0xaa",
+        "successors": [
+          4311490
+        ],
+        "start_hex": "0x0041ca6c",
+        "end_hex": "0x0041ca6e",
+        "successors_hex": [
+          "0x0041c9c2"
+        ],
+        "bytes_hex": "99bf",
+        "instructions_detail": [
+          {
+            "addr": "0x0041ca6c",
+            "bytes": "99bf",
+            "text": "c.j -0xaa",
+            "unknown": false
+          }
+        ],
+        "terminator_bytes": "99bf",
+        "branch_condition": "c.j -0xaa",
+        "unknown_count": 0
+      }
+    ],
+    "dataflow": [
+      {
+        "step": 1,
+        "addr": "0x41c942",
+        "text": "l.li s2, 0x000dfe90",
+        "effect": "s2 = RAM descriptor table base (flash source 0x4a0930)"
+      },
+      {
+        "step": 2,
+        "addr": "0x41c950",
+        "text": "addi s5, zero, 0x3e",
+        "effect": "loop bound = 62 entries"
+      },
+      {
+        "step": 3,
+        "addr": "0x41c954",
+        "text": "lw a0, 4(s2)",
+        "effect": "a0 = entry.name_ptr (offset +4)"
+      },
+      {
+        "step": 4,
+        "addr": "0x41c958",
+        "text": "jal 0x3fb72e",
+        "effect": "length-like call; returns name length in a0 (inferred)"
+      },
+      {
+        "step": 5,
+        "addr": "0x41c966",
+        "text": "jal 0x3fb74c",
+        "effect": "bounded compare-like call(input, name, length); zero means match"
+      },
+      {
+        "step": 6,
+        "addr": "0x41c970",
+        "text": "bne s0, s5, -0x1c",
+        "effect": "next record: s2 += 12, index++"
+      },
+      {
+        "step": 7,
+        "addr": "0x41c9c8",
+        "text": "sub s7, s6, s3",
+        "effect": "args_len = input_len - name_len"
+      },
+      {
+        "step": 8,
+        "addr": "0x41c9d2",
+        "text": "add s5, s4, s3",
+        "effect": "args_ptr = input + name_len, or 0 when no args"
+      },
+      {
+        "step": 9,
+        "addr": "0x41ca0e",
+        "text": "lw a5, 8(s2)",
+        "effect": "a5 = entry.handler_ptr (offset +8)"
+      },
+      {
+        "step": 10,
+        "addr": "0x41ca12",
+        "text": "lbu a0, 0(s2)",
+        "effect": "a0 = zero-extended entry.index (offset +0), NOT an mcu_id"
+      },
+      {
+        "step": 11,
+        "addr": "0x41ca16",
+        "text": "c.jalr a5",
+        "effect": "indirect call handler(a0=index, a1=args_ptr, a2=args_len)"
+      }
+    ],
+    "model_version_entry24": {
+      "matched_index": 24,
+      "path": "call",
+      "a0": 24,
+      "a1": 0,
+      "a2": 0,
+      "handler": "0x0041be02",
+      "called": true,
+      "args_hex": ""
+    },
+    "null_handlers": [
+      {
+        "index": 21,
+        "name": "cmd_set_ap_ssid",
+        "handler_ptr": "0x00000000"
+      },
+      {
+        "index": 25,
+        "name": "cmd_resume_register",
+        "handler_ptr": "0x00000000"
+      },
+      {
+        "index": 38,
+        "name": "cmd_3861_check_sdio_trans",
+        "handler_ptr": "0x00000000"
+      },
+      {
+        "index": 39,
+        "name": "cmd_ipv6_support",
+        "handler_ptr": "0x00000000"
+      },
+      {
+        "index": 40,
+        "name": "cmd_set_sysreset_time",
+        "handler_ptr": "0x00000000"
+      },
+      {
+        "index": 43,
+        "name": "cmd_exchange_to_uboot_sdio",
+        "handler_ptr": "0x00000000"
+      },
+      {
+        "index": 61,
+        "name": "cmd_unknown_func",
+        "handler_ptr": "0x00000000"
+      }
+    ],
+    "index38": {
+      "host_name": "cmd_3861l_check_sdio_trans",
+      "mcu_name": "cmd_3861_check_sdio_trans",
+      "host_len": 26,
+      "mcu_len": 25,
+      "compare_len_used_by_parser": 25,
+      "first_difference": {
+        "offset": 8,
+        "host_byte": "0x6c",
+        "host_char": "l",
+        "mcu_byte": "0x5f",
+        "mcu_char": "_"
+      },
+      "host_prefix": "cmd_3861l_check_sdio_tran",
+      "mcu_prefix": "cmd_3861_check_sdio_trans",
+      "prefix_equal": false,
+      "match_if_strict_strcmp": false,
+      "match_if_bounded_prefix_compare": false,
+      "handler_is_null": true,
+      "model_assumptions": [
+        "ROM name helpers act as length/bounded bytewise compare",
+        "compiler co-routines and intervening calls preserve callee-saved registers"
+      ],
+      "host_name_lookup": {
+        "matched_index": 61,
+        "path": "default_null",
+        "a0": 61,
+        "called": false
+      },
+      "mcu_name_lookup": {
+        "matched_index": 38,
+        "path": "null_handler",
+        "a0": 38,
+        "called": false
+      },
+      "conclusion": "No bytewise comparison can match at offset 8 (host 'l' vs MCU '_'); the bounded compare length is the MCU name length.  Even if it matched, handler_ptr is 0 and the generic null branch returns without an indirect call."
+    },
+    "instructions": [
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efd2fded",
+        "addr": 4311358,
+        "image_offset": 62846,
+        "mnemonic": "jal",
+        "op_str": "t0, -0x22122",
+        "text": "jal t0, -0x22122",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f0990fe0d00",
+        "word": "0x000dfe90091f",
+        "opcode": "0x1f",
+        "rd": 18,
+        "rd_name": "s2",
+        "imm": 917136,
+        "imm_hex": "0x000dfe90",
+        "imm_signed": 917136,
+        "text": "l.li s2, 0x000dfe90",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311362,
+        "image_offset": 62850
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2a8a",
+        "addr": 4311368,
+        "image_offset": 62856,
+        "mnemonic": "c.mv",
+        "op_str": "s4, a0",
+        "text": "c.mv s4, a0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2e8b",
+        "addr": 4311370,
+        "image_offset": 62858,
+        "mnemonic": "c.mv",
+        "op_str": "s6, a1",
+        "text": "c.mv s6, a1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0144",
+        "addr": 4311372,
+        "image_offset": 62860,
+        "mnemonic": "c.li",
+        "op_str": "s0, 0",
+        "text": "c.li s0, 0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "ca84",
+        "addr": 4311374,
+        "image_offset": 62862,
+        "mnemonic": "c.mv",
+        "op_str": "s1, s2",
+        "text": "c.mv s1, s2",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "930ae003",
+        "addr": 4311376,
+        "image_offset": 62864,
+        "mnemonic": "addi",
+        "op_str": "s5, zero, 0x3e",
+        "text": "addi s5, zero, 0x3e",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "03254900",
+        "addr": 4311380,
+        "image_offset": 62868,
+        "mnemonic": "lw",
+        "op_str": "a0, 4(s2)",
+        "text": "lw a0, 4(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe07ddd",
+        "addr": 4311384,
+        "image_offset": 62872,
+        "mnemonic": "jal",
+        "op_str": "-0x2122a",
+        "text": "jal -0x2122a",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "83254900",
+        "addr": 4311388,
+        "image_offset": 62876,
+        "mnemonic": "lw",
+        "op_str": "a1, 4(s2)",
+        "text": "lw a1, 4(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "aa89",
+        "addr": 4311392,
+        "image_offset": 62880,
+        "mnemonic": "c.mv",
+        "op_str": "s3, a0",
+        "text": "c.mv s3, a0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2a86",
+        "addr": 4311394,
+        "image_offset": 62882,
+        "mnemonic": "c.mv",
+        "op_str": "a2, a0",
+        "text": "c.mv a2, a0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "5285",
+        "addr": 4311396,
+        "image_offset": 62884,
+        "mnemonic": "c.mv",
+        "op_str": "a0, s4",
+        "text": "c.mv a0, s4",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe07dde",
+        "addr": 4311398,
+        "image_offset": 62886,
+        "mnemonic": "jal",
+        "op_str": "-0x2121a",
+        "text": "jal -0x2121a",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "19c5",
+        "addr": 4311402,
+        "image_offset": 62890,
+        "mnemonic": "c.beqz",
+        "op_str": "a0, 0xe",
+        "text": "c.beqz a0, 0xe",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0504",
+        "addr": 4311404,
+        "image_offset": 62892,
+        "mnemonic": "c.addi",
+        "op_str": "s0, 1",
+        "text": "c.addi s0, 1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3109",
+        "addr": 4311406,
+        "image_offset": 62894,
+        "mnemonic": "c.addi",
+        "op_str": "s2, 0xc",
+        "text": "c.addi s2, 0xc",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "e31254ff",
+        "addr": 4311408,
+        "image_offset": 62896,
+        "mnemonic": "bne",
+        "op_str": "s0, s5, -0x1c",
+        "text": "bne s0, s5, -0x1c",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "1304d003",
+        "addr": 4311412,
+        "image_offset": 62900,
+        "mnemonic": "addi",
+        "op_str": "s0, zero, 0x3d",
+        "text": "addi s0, zero, 0x3d",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "b147",
+        "addr": 4311416,
+        "image_offset": 62904,
+        "mnemonic": "c.li",
+        "op_str": "a5, 0xc",
+        "text": "c.li a5, 0xc",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "b307f402",
+        "addr": 4311418,
+        "image_offset": 62906,
+        "mnemonic": "mul",
+        "op_str": "a5, s0, a5",
+        "text": "mul a5, s0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtM"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "a697",
+        "addr": 4311422,
+        "image_offset": 62910,
+        "mnemonic": "c.add",
+        "op_str": "a5, s1",
+        "text": "c.add a5, s1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9c47",
+        "addr": 4311424,
+        "image_offset": 62912,
+        "mnemonic": "c.lw",
+        "op_str": "a5, 8(a5)",
+        "text": "c.lw a5, 8(a5)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "b9e3",
+        "addr": 4311426,
+        "image_offset": 62914,
+        "mnemonic": "c.bnez",
+        "op_str": "a5, 0x46",
+        "text": "c.bnez a5, 0x46",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4311428,
+        "image_offset": 62916,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f0520334900",
+        "word": "0x00493320051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a0, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311432,
+        "image_offset": 62920
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe07de0",
+        "addr": 4311438,
+        "image_offset": 62926,
+        "mnemonic": "jal",
+        "op_str": "-0x211fa",
+        "text": "jal -0x211fa",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0720334900",
+        "word": "0x00493320079f",
+        "opcode": "0x1f",
+        "rd": 15,
+        "rd_name": "a5",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a5, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311442,
+        "image_offset": 62930
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "01c9",
+        "addr": 4311448,
+        "image_offset": 62936,
+        "mnemonic": "c.beqz",
+        "op_str": "a0, 0x10",
+        "text": "c.beqz a0, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3e85",
+        "addr": 4311450,
+        "image_offset": 62938,
+        "mnemonic": "c.mv",
+        "op_str": "a0, a5",
+        "text": "c.mv a0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4311452,
+        "image_offset": 62940,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe05ddf",
+        "addr": 4311456,
+        "image_offset": 62944,
+        "mnemonic": "jal",
+        "op_str": "-0x2120c",
+        "text": "jal -0x2120c",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "93071500",
+        "addr": 4311460,
+        "image_offset": 62948,
+        "mnemonic": "addi",
+        "op_str": "a5, a0, 1",
+        "text": "addi a5, a0, 1",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "5287",
+        "addr": 4311464,
+        "image_offset": 62952,
+        "mnemonic": "c.mv",
+        "op_str": "a4, s4",
+        "text": "c.mv a4, s4",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0658314900",
+        "word": "0x00493158069f",
+        "opcode": "0x1f",
+        "rd": 13,
+        "rd_name": "a3",
+        "imm": 4796760,
+        "imm_hex": "0x00493158",
+        "imm_signed": 4796760,
+        "text": "l.li a3, 0x00493158",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311466,
+        "image_offset": 62954
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "1306c062",
+        "addr": 4311472,
+        "image_offset": 62960,
+        "mnemonic": "addi",
+        "op_str": "a2, zero, 0x62c",
+        "text": "addi a2, zero, 0x62c",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "be85",
+        "addr": 4311476,
+        "image_offset": 62964,
+        "mnemonic": "c.mv",
+        "op_str": "a1, a5",
+        "text": "c.mv a1, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f05dc364900",
+        "word": "0x004936dc051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4798172,
+        "imm_hex": "0x004936dc",
+        "imm_signed": 4798172,
+        "text": "l.li a0, 0x004936dc",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311478,
+        "image_offset": 62966
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efd01daf",
+        "addr": 4311484,
+        "image_offset": 62972,
+        "mnemonic": "jal",
+        "op_str": "-0x22510",
+        "text": "jal -0x22510",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8149",
+        "addr": 4311488,
+        "image_offset": 62976,
+        "mnemonic": "c.li",
+        "op_str": "s3, 0",
+        "text": "c.li s3, 0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4e85",
+        "addr": 4311490,
+        "image_offset": 62978,
+        "mnemonic": "c.mv",
+        "op_str": "a0, s3",
+        "text": "c.mv a0, s3",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6fd01de9",
+        "addr": 4311492,
+        "image_offset": 62980,
+        "mnemonic": "j",
+        "op_str": "-0x22170",
+        "text": "j -0x22170",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "b30b3b41",
+        "addr": 4311496,
+        "image_offset": 62984,
+        "mnemonic": "sub",
+        "op_str": "s7, s6, s3",
+        "text": "sub s7, s6, s3",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "814a",
+        "addr": 4311500,
+        "image_offset": 62988,
+        "mnemonic": "c.li",
+        "op_str": "s5, 0",
+        "text": "c.li s5, 0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "63846901",
+        "addr": 4311502,
+        "image_offset": 62990,
+        "mnemonic": "beq",
+        "op_str": "s3, s6, 8",
+        "text": "beq s3, s6, 8",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "b30a3a01",
+        "addr": 4311506,
+        "image_offset": 62994,
+        "mnemonic": "add",
+        "op_str": "s5, s4, s3",
+        "text": "add s5, s4, s3",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f07000d0e00",
+        "word": "0x000e0d00079f",
+        "opcode": "0x1f",
+        "rd": 15,
+        "rd_name": "a5",
+        "imm": 920832,
+        "imm_hex": "0x000e0d00",
+        "imm_signed": 920832,
+        "text": "l.li a5, 0x000e0d00",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311510,
+        "image_offset": 62998
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "1145",
+        "addr": 4311516,
+        "image_offset": 63004,
+        "mnemonic": "c.li",
+        "op_str": "a0, 4",
+        "text": "c.li a0, 4",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "23a00700",
+        "addr": 4311518,
+        "image_offset": 63006,
+        "mnemonic": "sw",
+        "op_str": "zero, 0(a5)",
+        "text": "sw zero, 0(a5)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef60d00f",
+        "addr": 4311522,
+        "image_offset": 63010,
+        "mnemonic": "jal",
+        "op_str": "0x68fc",
+        "text": "jal 0x68fc",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0545",
+        "addr": 4311526,
+        "image_offset": 63014,
+        "mnemonic": "c.li",
+        "op_str": "a0, 1",
+        "text": "c.li a0, 1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe0fff0",
+        "addr": 4311528,
+        "image_offset": 63016,
+        "mnemonic": "jal",
+        "op_str": "-0x10f2",
+        "text": "jal -0x10f2",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "b147",
+        "addr": 4311532,
+        "image_offset": 63020,
+        "mnemonic": "c.li",
+        "op_str": "a5, 0xc",
+        "text": "c.li a5, 0xc",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "b307f402",
+        "addr": 4311534,
+        "image_offset": 63022,
+        "mnemonic": "mul",
+        "op_str": "a5, s0, a5",
+        "text": "mul a5, s0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtM"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "a697",
+        "addr": 4311538,
+        "image_offset": 63026,
+        "mnemonic": "c.add",
+        "op_str": "a5, s1",
+        "text": "c.add a5, s1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "custom16",
+        "length": 2,
+        "bytes": "9823",
+        "mnemonic": "c.lbu",
+        "rd": 14,
+        "rd_name": "a4",
+        "rs1": 15,
+        "rs1_name": "a5",
+        "uimm": 0,
+        "text": "c.lbu a4, 0(a5)",
+        "semantics": "zero_extend(load_u8(rs1+uimm))",
+        "source": "Huawei C.LBU extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311540,
+        "image_offset": 63028
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9947",
+        "addr": 4311542,
+        "image_offset": 63030,
+        "mnemonic": "c.li",
+        "op_str": "a5, 6",
+        "text": "c.li a5, 6",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6315f700",
+        "addr": 4311544,
+        "image_offset": 63032,
+        "mnemonic": "bne",
+        "op_str": "a4, a5, 0xa",
+        "text": "bne a4, a5, 0xa",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0545",
+        "addr": 4311548,
+        "image_offset": 63036,
+        "mnemonic": "c.li",
+        "op_str": "a0, 1",
+        "text": "c.li a0, 1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe05fee",
+        "addr": 4311550,
+        "image_offset": 63038,
+        "mnemonic": "jal",
+        "op_str": "-0x111c",
+        "text": "jal -0x111c",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3149",
+        "addr": 4311554,
+        "image_offset": 63042,
+        "mnemonic": "c.li",
+        "op_str": "s2, 0xc",
+        "text": "c.li s2, 0xc",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "33092403",
+        "addr": 4311556,
+        "image_offset": 63044,
+        "mnemonic": "mul",
+        "op_str": "s2, s0, s2",
+        "text": "mul s2, s0, s2",
+        "unknown": false,
+        "groups": [
+          "hasStdExtM"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "5e86",
+        "addr": 4311560,
+        "image_offset": 63048,
+        "mnemonic": "c.mv",
+        "op_str": "a2, s7",
+        "text": "c.mv a2, s7",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "d685",
+        "addr": 4311562,
+        "image_offset": 63050,
+        "mnemonic": "c.mv",
+        "op_str": "a1, s5",
+        "text": "c.mv a1, s5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2699",
+        "addr": 4311564,
+        "image_offset": 63052,
+        "mnemonic": "c.add",
+        "op_str": "s2, s1",
+        "text": "c.add s2, s1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "83278900",
+        "addr": 4311566,
+        "image_offset": 63054,
+        "mnemonic": "lw",
+        "op_str": "a5, 8(s2)",
+        "text": "lw a5, 8(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "03450900",
+        "addr": 4311570,
+        "image_offset": 63058,
+        "mnemonic": "lbu",
+        "op_str": "a0, 0(s2)",
+        "text": "lbu a0, 0(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8297",
+        "addr": 4311574,
+        "image_offset": 63062,
+        "mnemonic": "c.jalr",
+        "op_str": "a5",
+        "text": "c.jalr a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "03470900",
+        "addr": 4311576,
+        "image_offset": 63064,
+        "mnemonic": "lbu",
+        "op_str": "a4, 0(s2)",
+        "text": "lbu a4, 0(s2)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9947",
+        "addr": 4311580,
+        "image_offset": 63068,
+        "mnemonic": "c.li",
+        "op_str": "a5, 6",
+        "text": "c.li a5, 6",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "aa89",
+        "addr": 4311582,
+        "image_offset": 63070,
+        "mnemonic": "c.mv",
+        "op_str": "s3, a0",
+        "text": "c.mv s3, a0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "e301f7fa",
+        "addr": 4311584,
+        "image_offset": 63072,
+        "mnemonic": "beq",
+        "op_str": "a4, a5, -0x5e",
+        "text": "beq a4, a5, -0x5e",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4311588,
+        "image_offset": 63076,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f0520334900",
+        "word": "0x00493320051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a0, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311592,
+        "image_offset": 63080
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe07dd6",
+        "addr": 4311598,
+        "image_offset": 63086,
+        "mnemonic": "jal",
+        "op_str": "-0x2129a",
+        "text": "jal -0x2129a",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0820334900",
+        "word": "0x00493320089f",
+        "opcode": "0x1f",
+        "rd": 17,
+        "rd_name": "a7",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a7, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311602,
+        "image_offset": 63090
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "01c9",
+        "addr": 4311608,
+        "image_offset": 63096,
+        "mnemonic": "c.beqz",
+        "op_str": "a0, 0x10",
+        "text": "c.beqz a0, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4685",
+        "addr": 4311610,
+        "image_offset": 63098,
+        "mnemonic": "c.mv",
+        "op_str": "a0, a7",
+        "text": "c.mv a0, a7",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4311612,
+        "image_offset": 63100,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe05dd5",
+        "addr": 4311616,
+        "image_offset": 63104,
+        "mnemonic": "jal",
+        "op_str": "-0x212ac",
+        "text": "jal -0x212ac",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "93081500",
+        "addr": 4311620,
+        "image_offset": 63108,
+        "mnemonic": "addi",
+        "op_str": "a7, a0, 1",
+        "text": "addi a7, a0, 1",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "b147",
+        "addr": 4311624,
+        "image_offset": 63112,
+        "mnemonic": "c.li",
+        "op_str": "a5, 0xc",
+        "text": "c.li a5, 0xc",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "3304f402",
+        "addr": 4311626,
+        "image_offset": 63114,
+        "mnemonic": "mul",
+        "op_str": "s0, s0, a5",
+        "text": "mul s0, s0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtM"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4e88",
+        "addr": 4311630,
+        "image_offset": 63118,
+        "mnemonic": "c.mv",
+        "op_str": "a6, s3",
+        "text": "c.mv a6, s3",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0658314900",
+        "word": "0x00493158069f",
+        "opcode": "0x1f",
+        "rd": 13,
+        "rd_name": "a3",
+        "imm": 4796760,
+        "imm_hex": "0x00493158",
+        "imm_signed": 4796760,
+        "text": "l.li a3, 0x00493158",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311632,
+        "image_offset": 63120
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "1306c063",
+        "addr": 4311638,
+        "image_offset": 63126,
+        "mnemonic": "addi",
+        "op_str": "a2, zero, 0x63c",
+        "text": "addi a2, zero, 0x63c",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "c685",
+        "addr": 4311642,
+        "image_offset": 63130,
+        "mnemonic": "c.mv",
+        "op_str": "a1, a7",
+        "text": "c.mv a1, a7",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f0508374900",
+        "word": "0x00493708051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4798216,
+        "imm_hex": "0x00493708",
+        "imm_signed": 4798216,
+        "text": "l.li a0, 0x00493708",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311644,
+        "image_offset": 63132
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2694",
+        "addr": 4311650,
+        "image_offset": 63138,
+        "mnemonic": "c.add",
+        "op_str": "s0, s1",
+        "text": "c.add s0, s1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "5c40",
+        "addr": 4311652,
+        "image_offset": 63140,
+        "mnemonic": "c.lw",
+        "op_str": "a5, 4(s0)",
+        "text": "c.lw a5, 4(s0)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "custom16",
+        "length": 2,
+        "bytes": "1820",
+        "mnemonic": "c.lbu",
+        "rd": 14,
+        "rd_name": "a4",
+        "rs1": 8,
+        "rs1_name": "s0",
+        "uimm": 0,
+        "text": "c.lbu a4, 0(s0)",
+        "semantics": "zero_extend(load_u8(rs1+uimm))",
+        "source": "Huawei C.LBU extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4311654,
+        "image_offset": 63142
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efd05da4",
+        "addr": 4311656,
+        "image_offset": 63144,
+        "mnemonic": "jal",
+        "op_str": "-0x225bc",
+        "text": "jal -0x225bc",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "99bf",
+        "addr": 4311660,
+        "image_offset": 63148,
+        "mnemonic": "c.j",
+        "op_str": "-0xaa",
+        "text": "c.j -0xaa",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "jump"
+        ]
+      }
+    ]
+  },
+  "handler_reference_audit": {
+    "24": {
+      "handler_ptr": "0x0041be02",
+      "direct_jal_sites": [],
+      "absolute_lli_sites": [],
+      "raw_u32_sites": [
+        "0x004a0a58"
+      ],
+      "descriptor_handler_field": "0x004a0a58",
+      "conclusion": "No matching direct JAL/l.li pattern; only the descriptor field matches a halfword-aligned raw u32 search. Other addressing modes, indirect users and unscanned memory remain open."
+    },
+    "20": {
+      "handler_ptr": "0x0041bc8e",
+      "direct_jal_sites": [],
+      "absolute_lli_sites": [],
+      "raw_u32_sites": [
+        "0x004a0a28"
+      ],
+      "descriptor_handler_field": "0x004a0a28",
+      "conclusion": "No matching direct JAL/l.li pattern; only the descriptor field matches a halfword-aligned raw u32 search. Other addressing modes, indirect users and unscanned memory remain open."
+    },
+    "31": {
+      "handler_ptr": "0x0041be8c",
+      "direct_jal_sites": [],
+      "absolute_lli_sites": [],
+      "raw_u32_sites": [
+        "0x004a0aac"
+      ],
+      "descriptor_handler_field": "0x004a0aac",
+      "conclusion": "No matching direct JAL/l.li pattern; only the descriptor field matches a halfword-aligned raw u32 search. Other addressing modes, indirect users and unscanned memory remain open."
+    }
+  },
+  "table_0x492000": {
+    "runtime": "0x00492000",
+    "image_offset": "0x84c40",
+    "count": 67,
+    "entries": [
+      {
+        "index": 0,
+        "value": "0x00414c78",
+        "image_offset": "0x78b8"
+      },
+      {
+        "index": 1,
+        "value": "0x00414c6a",
+        "image_offset": "0x78aa"
+      },
+      {
+        "index": 2,
+        "value": "0x00414bd2",
+        "image_offset": "0x7812"
+      },
+      {
+        "index": 3,
+        "value": "0x00414bb2",
+        "image_offset": "0x77f2"
+      },
+      {
+        "index": 4,
+        "value": "0x00414bb2",
+        "image_offset": "0x77f2"
+      },
+      {
+        "index": 5,
+        "value": "0x00414bb2",
+        "image_offset": "0x77f2"
+      },
+      {
+        "index": 6,
+        "value": "0x00414bd6",
+        "image_offset": "0x7816"
+      },
+      {
+        "index": 7,
+        "value": "0x00414e32",
+        "image_offset": "0x7a72"
+      },
+      {
+        "index": 8,
+        "value": "0x00414e5c",
+        "image_offset": "0x7a9c"
+      },
+      {
+        "index": 9,
+        "value": "0x00414e62",
+        "image_offset": "0x7aa2"
+      },
+      {
+        "index": 10,
+        "value": "0x00414e5c",
+        "image_offset": "0x7a9c"
+      },
+      {
+        "index": 11,
+        "value": "0x00414eae",
+        "image_offset": "0x7aee"
+      },
+      {
+        "index": 12,
+        "value": "0x00414e5c",
+        "image_offset": "0x7a9c"
+      },
+      {
+        "index": 13,
+        "value": "0x00414e62",
+        "image_offset": "0x7aa2"
+      },
+      {
+        "index": 14,
+        "value": "0x00414e32",
+        "image_offset": "0x7a72"
+      },
+      {
+        "index": 15,
+        "value": "0x00414e32",
+        "image_offset": "0x7a72"
+      },
+      {
+        "index": 16,
+        "value": "0x00414eae",
+        "image_offset": "0x7aee"
+      },
+      {
+        "index": 17,
+        "value": "0x00414e62",
+        "image_offset": "0x7aa2"
+      },
+      {
+        "index": 18,
+        "value": "0x00414e44",
+        "image_offset": "0x7a84"
+      },
+      {
+        "index": 19,
+        "value": "0x00414e44",
+        "image_offset": "0x7a84"
+      },
+      {
+        "index": 20,
+        "value": "0x00414e44",
+        "image_offset": "0x7a84"
+      },
+      {
+        "index": 21,
+        "value": "0x00414e66",
+        "image_offset": "0x7aa6"
+      },
+      {
+        "index": 22,
+        "value": "0x00416264",
+        "image_offset": "0x8ea4"
+      },
+      {
+        "index": 23,
+        "value": "0x00416264",
+        "image_offset": "0x8ea4"
+      },
+      {
+        "index": 24,
+        "value": "0x0041627c",
+        "image_offset": "0x8ebc"
+      },
+      {
+        "index": 25,
+        "value": "0x0041625e",
+        "image_offset": "0x8e9e"
+      },
+      {
+        "index": 26,
+        "value": "0x0041625e",
+        "image_offset": "0x8e9e"
+      },
+      {
+        "index": 27,
+        "value": "0x0041630a",
+        "image_offset": "0x8f4a"
+      },
+      {
+        "index": 28,
+        "value": "0x0041627c",
+        "image_offset": "0x8ebc"
+      },
+      {
+        "index": 29,
+        "value": "0x0041625e",
+        "image_offset": "0x8e9e"
+      },
+      {
+        "index": 30,
+        "value": "0x0041630a",
+        "image_offset": "0x8f4a"
+      },
+      {
+        "index": 31,
+        "value": "0x0041625e",
+        "image_offset": "0x8e9e"
+      },
+      {
+        "index": 32,
+        "value": "0x0041627c",
+        "image_offset": "0x8ebc"
+      },
+      {
+        "index": 33,
+        "value": "0x0041625c",
+        "image_offset": "0x8e9c"
+      },
+      {
+        "index": 34,
+        "value": "0x0041625c",
+        "image_offset": "0x8e9c"
+      },
+      {
+        "index": 35,
+        "value": "0x0041625c",
+        "image_offset": "0x8e9c"
+      },
+      {
+        "index": 36,
+        "value": "0x0041630a",
+        "image_offset": "0x8f4a"
+      },
+      {
+        "index": 37,
+        "value": "0x004164be",
+        "image_offset": "0x90fe"
+      },
+      {
+        "index": 38,
+        "value": "0x004164be",
+        "image_offset": "0x90fe"
+      },
+      {
+        "index": 39,
+        "value": "0x00416504",
+        "image_offset": "0x9144"
+      },
+      {
+        "index": 40,
+        "value": "0x004164ba",
+        "image_offset": "0x90fa"
+      },
+      {
+        "index": 41,
+        "value": "0x004164ba",
+        "image_offset": "0x90fa"
+      },
+      {
+        "index": 42,
+        "value": "0x0041654a",
+        "image_offset": "0x918a"
+      },
+      {
+        "index": 43,
+        "value": "0x00416504",
+        "image_offset": "0x9144"
+      },
+      {
+        "index": 44,
+        "value": "0x004164ba",
+        "image_offset": "0x90fa"
+      },
+      {
+        "index": 45,
+        "value": "0x0041654a",
+        "image_offset": "0x918a"
+      },
+      {
+        "index": 46,
+        "value": "0x004164ba",
+        "image_offset": "0x90fa"
+      },
+      {
+        "index": 47,
+        "value": "0x00416504",
+        "image_offset": "0x9144"
+      },
+      {
+        "index": 48,
+        "value": "0x004164b8",
+        "image_offset": "0x90f8"
+      },
+      {
+        "index": 49,
+        "value": "0x004164b8",
+        "image_offset": "0x90f8"
+      },
+      {
+        "index": 50,
+        "value": "0x004164b8",
+        "image_offset": "0x90f8"
+      },
+      {
+        "index": 51,
+        "value": "0x0041654a",
+        "image_offset": "0x918a"
+      },
+      {
+        "index": 52,
+        "value": "0x00416f22",
+        "image_offset": "0x9b62"
+      },
+      {
+        "index": 53,
+        "value": "0x00416f22",
+        "image_offset": "0x9b62"
+      },
+      {
+        "index": 54,
+        "value": "0x00416f20",
+        "image_offset": "0x9b60"
+      },
+      {
+        "index": 55,
+        "value": "0x00416ef4",
+        "image_offset": "0x9b34"
+      },
+      {
+        "index": 56,
+        "value": "0x00416ef4",
+        "image_offset": "0x9b34"
+      },
+      {
+        "index": 57,
+        "value": "0x004170b0",
+        "image_offset": "0x9cf0"
+      },
+      {
+        "index": 58,
+        "value": "0x00416f20",
+        "image_offset": "0x9b60"
+      },
+      {
+        "index": 59,
+        "value": "0x00416ef4",
+        "image_offset": "0x9b34"
+      },
+      {
+        "index": 60,
+        "value": "0x004170b0",
+        "image_offset": "0x9cf0"
+      },
+      {
+        "index": 61,
+        "value": "0x00416ef4",
+        "image_offset": "0x9b34"
+      },
+      {
+        "index": 62,
+        "value": "0x00416f20",
+        "image_offset": "0x9b60"
+      },
+      {
+        "index": 63,
+        "value": "0x00416ef2",
+        "image_offset": "0x9b32"
+      },
+      {
+        "index": 64,
+        "value": "0x00416ef2",
+        "image_offset": "0x9b32"
+      },
+      {
+        "index": 65,
+        "value": "0x00416ef2",
+        "image_offset": "0x9b32"
+      },
+      {
+        "index": 66,
+        "value": "0x004170b0",
+        "image_offset": "0x9cf0"
+      }
+    ],
+    "unique_targets": 26,
+    "direct_absolute_references": [],
+    "conclusion": "Not the command table.  Every entry is a code-space pointer, many are duplicated, and the dispatcher uses 0xdfe90.  Its actual purpose is not proven; no l.li/raw absolute reference was found."
+  },
+  "checks": {
+    "code_sha256": true,
+    "encoder_sha256": true,
+    "image_size": true,
+    "table_has_62_entries": true,
+    "table_base_is_0xdfe90": true,
+    "table_in_copy4": true,
+    "table_end_0x4a0c18": true,
+    "index_field_equals_index": true,
+    "entry24_index_24": true,
+    "entry24_handler_ea42": true,
+    "entry20_handler_e8ce": true,
+    "entry31_handler_eacc": true,
+    "null_handlers_6_plus_sentinel": true,
+    "index38_name_diff": true,
+    "only_index38_name_diff": true,
+    "index38_host_default_null": true,
+    "index38_mcu_null_handler": true,
+    "dispatcher_no_unknown": true,
+    "a0_is_entry_index": true,
+    "handler_jalr_present": true,
+    "version_model_a0_24": true,
+    "legacy_is_shifted_by_4": true,
+    "table_492000_not_dispatcher": true,
+    "table_492000_direct_refs": true,
+    "handlers_no_direct_jal": true,
+    "handlers_only_descriptor_raw": true,
+    "inputs_unchanged": true
+  },
+  "helper_assumptions": [
+    "ROM length/compare helpers follow the inferred ABI and bytewise semantics",
+    "Save/restore co-routines and intervening calls preserve callee-saved state"
+  ],
+  "coverage": {
+    "dispatcher": "linear decode of the target function; counts computed from dispatcher.instructions/blocks",
+    "table": "62/62 entries decoded from bytes",
+    "a0": "static data-flow from entry+0 to c.jalr; no runtime execution"
+  },
+  "limitations": [
+    "No RAM dump: table alias is a deterministic startup-copy model, not a read of live RAM.",
+    "No MCU execution or SDIO trace: a0/a1/a2 at the handler are static data-flow, not runtime observed.",
+    "ROM helpers 0x3fb72e/0x3fb74c are outside the code slice; their exact libc identity is inferred from argument/return use.",
+    "The handler call is proven at the instruction level; the handler's internal behavior is separate evidence.",
+    "0x492000's purpose remains unknown; only its non-use as this command table is shown."
+  ]
+}

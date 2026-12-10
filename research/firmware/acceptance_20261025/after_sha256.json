@@ -1,0 +1,9 @@
+{
+  "research/firmware/hi3861l_static.py": "e5ec8b58df2b67ec22c286b52b7a2d94187bd2d688a554a15c4ee24bc36dc437",
+  "research/firmware/hi3861l_isa.py": "b2ecb0c745b255f8b458a6ec558a29fdb1adbe08df156f8ddf4449f94ca5f8a1",
+  "research/firmware/hi3861l_dispatcher.py": "89f9a2da8914394a76ada0600cca169b712c414421aa5796ffb37cd9d6d080de",
+  "research/firmware/hi3861l_response.py": "b45f87c4652915aed44cf9bcfd279148e1ce4d1c419f917d7e7ddb1588f3288f",
+  "research/firmware/tests/test_hi3861l_acceptance.py": "36d4670929885ef20aca234ce477b7e5a30bad9d25afacd6e45b35db5578d219",
+  "docs/HI3861L_ACCEPTANCE_2026-10-25.md": "ea3ca0f479ee1415c995ee183f920b39d4c36aebb399e1bc6e1069082088e97f",
+  "docs/HI3861L_NEXT_PROMPT_2026-10-25.md": "98a947d1b430e7231fb359eea19013d75555ee507060af21bab4634d58a64dc5"
+}

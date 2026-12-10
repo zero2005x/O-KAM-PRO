@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Read the whole SD-card list, tolerating the pages that answer empty.
+
+`SdReplay.recordings()` stops at the first page that comes back without any
+`record_name` entries. Measured today: page 0 answered empty after 8 retries
+while pages 1-51 were fine, so the walk returned an empty list -- and an empty
+list is indistinguishable from an empty card in every caller downstream.
+
+This walks every page, retries an empty one several times with a pause, and
+records which pages failed so the caller can tell "the card is empty" from
+"I could not read it".
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="/tmp/sdlist.json")
+    ap.add_argument("--tries", type=int, default=10)
+    ap.add_argument("--pause", type=float, default=4.0)
+    args = ap.parse_args()
+
+    from lib import clipfetch, sdclip  # noqa: PLC0415
+    from lib.config import load_config  # noqa: PLC0415
+
+    session = clipfetch.connect(load_config(), log=lambda m: log("  " + m))
+    try:
+        replay = sdclip.SdReplay(session, verbose=True)
+        first = ""
+        for attempt in range(args.tries):
+            first = replay._page(0, 200, 3)
+            names = re.findall(r'record_name\d+\[\d+\]="([^"]+)"', first)
+            if names:
+                break
+            log(f"  page 0 empty on attempt {attempt + 1}; pausing")
+            time.sleep(args.pause)
+        if not first:
+            log("page 0 never answered; the card may be unreadable")
+            return 1
+
+        pc = re.search(r"var PageCount=(\d+)", first)
+        total_pages = int(pc.group(1)) if pc else 1
+        rc = re.search(r"var RecordCount=(\d+)", first)
+        log(f"advertised: PageCount={total_pages} "
+            f"RecordCount={rc.group(1) if rc else '?'}")
+
+        found: dict[str, int] = {}
+        empty_pages: list[int] = []
+        for index in range(total_pages):
+            text = first if index == 0 else replay._page(index, 200, 6)
+            names = re.findall(r'record_name\d+\[\d+\]="([^"]+)"', text)
+            sizes = re.findall(r"record_size\d+\[\d+\]=(\d+)", text)
+            if not names:
+                # one more chance: a cold page answers empty
+                for extra in range(3):
+                    time.sleep(args.pause)
+                    text = replay._page(index, 200, 6)
+                    names = re.findall(r'record_name\d+\[\d+\]="([^"]+)"', text)
+                    sizes = re.findall(r"record_size\d+\[\d+\]=(\d+)", text)
+                    if names:
+                        break
+            if not names:
+                empty_pages.append(index)
+                log(f"  page {index}: EMPTY after retries")
+                continue
+            for pos, name in enumerate(names):
+                size = int(sizes[pos]) if pos < len(sizes) else 0
+                found.setdefault(name, size)
+            if index % 10 == 0 or index == total_pages - 1:
+                log(f"  page {index}/{total_pages - 1}: {len(found)} unique so far")
+    finally:
+        session.close()
+
+    records = [{"name": n, "size": s, "index": i}
+               for i, (n, s) in enumerate(sorted(found.items()))]
+    with open(args.out, "w", encoding="utf-8") as fh:
+        json.dump(records, fh)
+    a100 = [r for r in records if r["name"].endswith("_100.mp4")]
+    a010 = [r for r in records if r["name"].endswith("_010.mp4")]
+    log(f"\nwrote {args.out}: {len(records)} recordings "
+        f"({len(a100)} continuous, {len(a010)} event)")
+    if a100:
+        log(f"  continuous range: {a100[0]['name'][:14]} .. {a100[-1]['name'][:14]}")
+    if empty_pages:
+        log(f"  ⚠️ pages that never answered: {empty_pages}")
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

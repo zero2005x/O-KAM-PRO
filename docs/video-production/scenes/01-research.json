@@ -1,0 +1,773 @@
+{
+ "vid": "01-research",
+ "topic": "research",
+ "title": {
+  "zh": "當回報成功，不代表內容正確：一台消費級門鈴的逆向研究",
+  "en": "When success is not proof: reverse-engineering a consumer doorbell camera"
+ },
+ "chapter_label": {
+  "zh": "結語",
+  "en": "Closing"
+ },
+ "thumbnail": {
+  "zh": {
+   "accent": "cyan",
+   "eyebrow": "研究成果 · 2026",
+   "headline": "回報成功，\n不代表內容正確",
+   "sub": "一台自有門鈴的逆向工程：兩條完整的證據鏈",
+   "chip": "單一受測裝置"
+  },
+  "en": {
+   "accent": "cyan",
+   "eyebrow": "RESEARCH RESULT · 2026",
+   "headline": "Success is\nnot proof",
+   "sub": "Reverse-engineering one owned doorbell: two complete evidence chains",
+   "chip": "ONE TEST DEVICE"
+  }
+ },
+ "title_card": {
+  "zh": {
+   "kicker": "O-KAM Pro 逆向研究 · 2026",
+   "text": "當回報成功，不代表內容正確",
+   "sub": "研究問題：在專有協定上，如何證明你拿到的內容確實是你指定的那一份？",
+   "audience": "給教授與資安逆向／Red Team 面試官"
+  },
+  "en": {
+   "kicker": "O-KAM Pro REVERSE ENGINEERING · 2026",
+   "text": "When success is not proof",
+   "sub": "Research question: on a proprietary protocol, how do you prove the content you received is the content you asked for?",
+   "audience": "For professors and security / red team interviewers"
+  }
+ },
+ "end_card": {
+  "zh": {
+   "text": "兩個狹窄、可測的後續問題",
+   "sub": "一、在單一受測裝置上建立專有 P2P 回放的內容驗證方法。二、在門口現場量測入庫來源對誤判的影響。",
+   "note": "本片的合作敘述是事後整理，依 session log 與倉庫產物重建，非原始對話紀錄。所有畫面為重繪或合成；未顯示任何可直接操作的指令、憑證、裝置位址或可識別資料。"
+  },
+  "en": {
+   "text": "Two narrow, testable follow-ups",
+   "sub": "One: a content-verification method for proprietary P2P replay on a single test device. Two: a door-side measurement of how enrolment source affects false matches.",
+   "note": "The collaboration account is a post-hoc reconstruction from session logs and repository artefacts, not an original dialogue record. All visuals are redrawn or synthetic; no operable command, credential, device address or identifying data appears."
+  }
+ },
+ "scenes": [
+  {
+   "sid": "question",
+   "chapter": {
+    "zh": "研究問題",
+    "en": "The question"
+   },
+   "zh": [
+    "先講兩個症狀，它們看起來都像成功。",
+    "第一個：請求歷史影片時，指令回報成功，通道上有真實影像，解碼後也是完整的一格；但畫面裡的內容是歷史，還是現在，回報不會告訴你。",
+    "第二個：同一次連線裡，第一次回放會成功，之後的回放全部拿到零位元組，而每一次回報都是成功。",
+    "研究問題就是：當對方回報成功時，要怎麼證明拿到的內容真的是指定的那一份。如果一條取證流程能回報成功、同時給你錯誤的內容，建立在它上面的結論全部不成立，而且不會有任何警告。"
+   ],
+   "en": [
+    "Two symptoms first, and both of them look like success.",
+    "The first: a request for a historical recording answers success, real picture data arrives, and it decodes to a complete frame. Whether the content is the past or right now is something the response never tells you.",
+    "The second: on one connection the first replay works, every replay after it returns zero bytes, and every one of them reports success.",
+    "So the research question is: when the other side reports success, how do I prove the content I received is the content I asked for? If a pipeline can report success while handing you the wrong content, every conclusion built on it is void, and nothing warns you."
+   ],
+   "visual": {
+    "kind": "chain",
+    "data": {},
+    "zh": {
+     "title": "一條完整的證據鏈",
+     "steps": [
+      {
+       "label": "異常",
+       "detail": "結果看起來正常，但內容說不通"
+      },
+      {
+       "label": "假說",
+       "detail": "先寫下不只一個可能的解釋"
+      },
+      {
+       "label": "反證或量測",
+       "detail": "設計一個能區分它們的檢查"
+      },
+      {
+       "label": "修正",
+       "detail": "只改被證據指出的那一個原因"
+      },
+      {
+       "label": "驗收",
+       "detail": "用內容本身，不是用訊息，宣告通過"
+      }
+     ]
+    },
+    "en": {
+     "title": "One complete evidence chain",
+     "steps": [
+      {
+       "label": "Anomaly",
+       "detail": "The result looks normal but the content does not add up"
+      },
+      {
+       "label": "Hypotheses",
+       "detail": "Write down more than one possible explanation"
+      },
+      {
+       "label": "Counter-test or measurement",
+       "detail": "Design a check that separates them"
+      },
+      {
+       "label": "Correction",
+       "detail": "Change only the cause the evidence points at"
+      },
+      {
+       "label": "Acceptance",
+       "detail": "Pass it on content, not on the response"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "discovery",
+   "chapter": {
+    "zh": "發現",
+    "en": "The discovery"
+   },
+   "zh": [
+    "歷史影片回放最後是通的，而且在真機上驗證過。",
+    "但真正有價值的是那兩個讓它看起來不通的原因：回覆走的是另一條通道；以及我的客戶端沒有背景讀取，只輪詢緩衝區的呼叫端永遠收不到東西，接著相機就不再回應。",
+    "兩件事互不相關，各自都足以讓功能看起來不存在。"
+   ],
+   "en": [
+    "Historical replay does work, and it was verified on the real device.",
+    "But the valuable part is the two reasons it looked impossible: the reply arrives on a different channel, and the client had no background reader, so a caller that only polls the buffer never receives anything and the camera stops acknowledging.",
+    "The two are unrelated, and either one alone makes the feature look absent."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "兩個互不相關的原因",
+     "left": {
+      "tag": "原因一",
+      "head": "回覆走錯通道",
+      "mock": "媒體通道：沒有",
+      "body": "資料在另一條通道上，回報卻一模一樣。"
+     },
+     "right": {
+      "tag": "原因二",
+      "head": "沒有背景讀取",
+      "mock": "讀取：從未發生",
+      "body": "只輪詢緩衝區的呼叫端永遠收不到東西。"
+     }
+    },
+    "en": {
+     "title": "Two unrelated causes",
+     "left": {
+      "tag": "Cause one",
+      "head": "The reply took another channel",
+      "mock": "Media channel: nothing",
+      "body": "The data was on a different channel, and the response looked identical."
+     },
+     "right": {
+      "tag": "Cause two",
+      "head": "No background reader",
+      "mock": "Reads: never happened",
+      "body": "A caller that only polls the buffer never receives anything."
+     }
+    }
+   }
+  },
+  {
+   "sid": "falsified",
+   "chapter": {
+    "zh": "被推翻的假說",
+    "en": "A hypothesis that died"
+   },
+   "zh": [
+    "第二個症狀值得單獨講，因為它推翻的是一個很自然的假說。",
+    "症狀是：同一次連線裡第一次回放成功，之後全部拿到零位元組，但每一次回報都是成功。",
+    "我先假設這是相機的恢復期，等久一點就好。檢查方式有兩件：在回放之間重新連線，以及改用通道上實際收到的位元組數評分，而不是看回報。",
+    "資料顯示：同一次連線的第二次到第六次全部是零，而六次回報都是成功。真正的規律是「每個連線至多一次有效回放」。",
+    "但新連線是必要條件，不是保證：同一輪實測裡有一條全新連線的第一次回放也是零位元組，而且恢復期不會因為重連而歸零。所以做法是重開、等待、再試一次。"
+   ],
+   "en": [
+    "The second symptom deserves its own section, because what it killed was a very natural hypothesis.",
+    "On one connection the first replay works, everything after it returns zero bytes, and every response says success.",
+    "My first hypothesis was a recovery period, that waiting longer would fix it. I checked it two ways: reconnecting between replays, and scoring each replay on the bytes that actually arrived instead of on the response.",
+    "The data showed replays two through six returning zero while all six responses said success. The rule is at most one effective replay per connection.",
+    "But a fresh connection is necessary, not sufficient: in the same measurement a brand-new session's first replay also returned zero bytes, and reconnecting does not reset the recovery window. So the procedure is reopen, wait, ask once more."
+   ],
+   "visual": {
+    "kind": "metrics",
+    "data": {},
+    "zh": {
+     "title": "用位元組數評分，不用回報評分",
+     "items": [
+      {
+       "value": "410,710",
+       "label": "新連線的第一次回放",
+       "detail": "通道 4 實收位元組數，解碼成功"
+      },
+      {
+       "value": "0",
+       "label": "同連線第 2 至 6 次",
+       "detail": "每次都回報成功，每次都是零"
+      },
+      {
+       "value": "561,523",
+       "label": "重開連線後的第二次",
+       "detail": "修正後取回並完成解碼"
+      }
+     ],
+     "caption": "只看回報的話，這六次全部「成功」"
+    },
+    "en": {
+     "title": "Scored on bytes received, not on the response",
+     "items": [
+      {
+       "value": "410,710",
+       "label": "First replay of a new session",
+       "detail": "Channel-4 bytes received, decoded"
+      },
+      {
+       "value": "0",
+       "label": "Replays 2–6 on the same session",
+       "detail": "Every one of them reported success"
+      },
+      {
+       "value": "561,523",
+       "label": "Replay after reopening the session",
+       "detail": "Retrieved and decoded after the fix"
+      }
+     ],
+     "caption": "Read only the responses and all six of these were “successful”"
+    }
+   }
+  },
+  {
+   "sid": "wrongcontent",
+   "chapter": {
+    "zh": "最危險的一種",
+    "en": "The dangerous one"
+   },
+   "zh": [
+    "那兩個症狀裡，第一個是誠實的失敗，第二個是危險的失敗。",
+    "誠實的失敗是：少帶一個必要參數時，請求會拿到零位元組。至少你知道要重試。",
+    "真正危險的是另一種：請求歷史影片時如果參數不齊，相機會靜默轉發即時畫面。",
+    "它回報成功、送來真實影像、大小格式都正常，唯一不對的是內容。任何結構性檢查都找不到它，只有畫面本身能拆穿。"
+   ],
+   "en": [
+    "Of the two symptoms, the first failure is honest and the second is dangerous.",
+    "The honest one: with a required parameter missing, the request comes back with zero bytes. At least you know to retry.",
+    "The dangerous one: when the parameters are incomplete in the other way, the camera silently relays the live picture.",
+    "It reports success, sends real picture data, and the size and format are normal. Only the content is wrong, and no structural check can find it."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "兩種失敗",
+     "left": {
+      "tag": "誠實的失敗",
+      "head": "零位元組",
+      "mock": "資料量：0",
+      "body": "至少你知道要重試，不會拿錯內容下結論。"
+     },
+     "right": {
+      "tag": "危險的失敗",
+      "head": "即時畫面冒充歷史",
+      "mock": "內容：現在",
+      "body": "回報成功，資料正常，只有內容是錯的。"
+     }
+    },
+    "en": {
+     "title": "Two kinds of failure",
+     "left": {
+      "tag": "Honest failure",
+      "head": "Zero bytes",
+      "mock": "Payload: 0",
+      "body": "At least you know to retry, and you do not conclude from the wrong content."
+     },
+     "right": {
+      "tag": "Dangerous failure",
+      "head": "Live picture posing as a recording",
+      "mock": "Content: now",
+      "body": "Success reported, data normal, only the content is wrong."
+     }
+    }
+   }
+  },
+  {
+   "sid": "measurement",
+   "chapter": {
+    "zh": "量測",
+    "en": "The measurement"
+   },
+   "zh": [
+    "所以關鍵問題變成：用什麼當證據？答案是畫面本身。",
+    "相機把時間烙印在影像上，所以解碼指定的一格、讀出畫面裡的時間、再跟檔名比對，就知道有沒有對上。",
+    "這個方法確立之後，驗收標準一起被重寫：只有成功回覆、收到影格、或產生一個 MP4，都不足以證明歷史回放。這是整份研究最重要的單一設計決定。"
+   ],
+   "en": [
+    "So the key question becomes what counts as evidence. The answer is the picture itself.",
+    "This camera burns the time into the image, so decoding the requested frame, reading the time inside it and comparing it with the file name settles it.",
+    "Once that was established, the acceptance criterion had to be rewritten: a successful response, received frames, or a produced MP4 file are each insufficient to prove historical replay. That is the single most important design decision in this work."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "驗收標準被重寫",
+     "items": [
+      "不算證據：指令回報成功。",
+      "不算證據：通道上收到真實影格。",
+      "不算證據：產出一個可以播放的 MP4。",
+      "算證據：解碼畫面的烙印時間，與指定檔案的宣稱時間相符。"
+     ],
+     "highlight": "先刪掉「看起來成功」，驗收才有意義"
+    },
+    "en": {
+     "title": "The acceptance criterion was rewritten",
+     "items": [
+      "Not evidence: the command reported success.",
+      "Not evidence: real frames arrived on the channel.",
+      "Not evidence: a playable MP4 file was produced.",
+      "Evidence: the burned-in time of the decoded picture matches the claimed time of the requested file."
+     ],
+     "highlight": "Delete “looks successful” first; only then does acceptance mean anything"
+    }
+   }
+  },
+  {
+   "sid": "timeline",
+   "chapter": {
+    "zh": "證據的日期",
+    "en": "Dating the evidence"
+   },
+   "zh": [
+    "這裡必須小心對待時間，因為專案裡有一份文件寫著相反的結論。",
+    "早期的口試小抄寫著：SD 歷史影片尚未驗證。那句話在當時是對的。",
+    "九月十五日，同一條路徑在 Pi 端以解碼畫面的烙印時間戳驗證通過；九月十九日，Android 端對真機驗證了清單、播放與重開連線。"
+   ],
+   "en": [
+    "The dates need care here, because one document in this project says the opposite.",
+    "An earlier exam cheat sheet says the SD historical recording is not yet verified. When it was written, that was true.",
+    "On the fifteenth of September the same path was verified from the Pi by reading the timestamp burned into the decoded picture; on the nineteenth the Android app was verified against the real camera."
+   ],
+   "visual": {
+    "kind": "timeline",
+    "data": {},
+    "zh": {
+     "title": "同一件事的三個日期",
+     "events": [
+      {
+       "date": "2026-09-08",
+       "label": "小抄：SD 尚未驗證",
+       "detail": "當時正確的狀態",
+       "good": false
+      },
+      {
+       "date": "2026-09-15",
+       "label": "Pi 端驗證通過",
+       "detail": "解碼畫面烙印時間戳",
+       "good": true
+      },
+      {
+       "date": "2026-09-19",
+       "label": "Android 端真機驗證",
+       "detail": "52 頁、10,396 筆、當天 16 段",
+       "good": true
+      }
+     ],
+     "caption": "舊文件的結論不是錯，是過期；兩者要分開處理"
+    },
+    "en": {
+     "title": "Three dates for the same question",
+     "events": [
+      {
+       "date": "2026-09-08",
+       "label": "Cheat sheet: SD not yet verified",
+       "detail": "Correct at that time",
+       "good": false
+      },
+      {
+       "date": "2026-09-15",
+       "label": "Verified from the Pi",
+       "detail": "Burned-in timestamp on the decoded picture",
+       "good": true
+      },
+      {
+       "date": "2026-09-19",
+       "label": "Verified on the Android device",
+       "detail": "52 pages, 10,396 records, 16 that day",
+       "good": true
+      }
+     ],
+     "caption": "The old document was not wrong, it was out of date; the two need different treatment"
+    }
+   }
+  },
+  {
+   "sid": "secondcase",
+   "chapter": {
+    "zh": "第二條證據鏈",
+    "en": "Second evidence chain"
+   },
+   "zh": [
+    "把同一套方法用在第二個問題：人臉辨識為什麼誰都認不出來。",
+    "舊名單來自社群網站截圖與自拍。同一個人自己模板之間的相似度中位數只有零點二二一，不同人之間最高是零點四五零，而門檻是零點五五。名單失去了可分性，這是模板的問題，不是辨識器準確率的問題。",
+    "接著量測：十三筆確實有可用人臉的真實事件全部被判為陌生人；雲端事件照片的臉寬中位數是四十三像素，低於系統要求的四十八像素。"
+   ],
+   "en": [
+    "Then I applied the same method to a second problem: why face recognition did not recognise anyone.",
+    "The old watchlist came from social media screenshots and selfies. Within one person's own templates the median similarity was zero point two two one, and the highest similarity between two different people was zero point four five zero against a threshold of zero point five five. The list had lost its separability, so this was a question about templates, not accuracy.",
+    "Then the measurement: thirteen real events that did contain a usable face were all judged as strangers, and the median face width in the cloud photos was forty three pixels against a required forty eight."
+   ],
+   "visual": {
+    "kind": "metrics",
+    "data": {},
+    "zh": {
+     "title": "名單失去可分性",
+     "items": [
+      {
+       "value": "0.221",
+       "label": "同一人自己模板的相似度中位數",
+       "detail": "最低 −0.106，舊名單"
+      },
+      {
+       "value": "0.450",
+       "label": "不同人之間的最高相似度",
+       "detail": "門檻 0.55，兩者幾乎重疊"
+      },
+      {
+       "value": "13 / 13",
+       "label": "有可用臉的事件全被判陌生人",
+       "detail": "舊名單載入時的實測"
+      }
+     ],
+     "caption": "可分的間隙不見了，這才是根本原因"
+    },
+    "en": {
+     "title": "The watchlist lost its separability",
+     "items": [
+      {
+       "value": "0.221",
+       "label": "Median similarity within one person's own templates",
+       "detail": "Minimum −0.106, old watchlist"
+      },
+      {
+       "value": "0.450",
+       "label": "Highest similarity between two different people",
+       "detail": "Threshold 0.55, so the two overlap"
+      },
+      {
+       "value": "13 / 13",
+       "label": "Usable-face events judged as strangers",
+       "detail": "Observed with the old watchlist loaded"
+      }
+     ],
+     "caption": "The gap that made people separable was gone, and that was the root cause"
+    }
+   }
+  },
+  {
+   "sid": "recovery",
+   "chapter": {
+    "zh": "修正與限制",
+    "en": "The fix and its limit"
+   },
+   "zh": [
+    "假說接著變成：如果把樣本來源換成門口實拍呢？",
+    "我沿著這條路走得很深：從雲端照片的時間點，回頭去記憶卡挖高畫質人臉，整段下載，再抽格比對。它技術上可行，我取回一張兩百六十九像素寬、清晰、沒有戴口罩的臉。",
+    "但同一個量測顯示：兩千兩百五十個抽樣畫格裡未戴口罩的樣本大約兩張，完整段下載成功率約六分之一，所以不適合當主要建庫方案。",
+    "目前建議改成在門口當場取樣，而改善後的真人辨識率還沒有量測。"
+   ],
+   "en": [
+    "The hypothesis then became: what if the sample source were the door itself?",
+    "I followed that a long way: from a cloud photo's timestamp back into the memory card recordings. It is technically possible; I retrieved one face two hundred and sixty nine pixels wide, sharp and unmasked.",
+    "But the same measurement showed about two unmasked samples across two thousand two hundred and fifty frames, and a complete segment downloaded about one time in six, so it is not suitable as the main enrolment method.",
+    "The recommendation is now to sample at the door, and the improved recognition rate for real people has not been measured."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "可行，但不划算",
+     "left": {
+      "tag": "技術上可行",
+      "head": "可以取到好樣本",
+      "mock": "269 px，清晰",
+      "body": "比門口事件照片大得多，而且沒有遮蔽。"
+     },
+     "right": {
+      "tag": "不能當結論",
+      "head": "成本與成功率不支持",
+      "mock": "2,250 幀約 2 張",
+      "body": "六分之一的下載成功率；改善幅度未量測。"
+     }
+    },
+    "en": {
+     "title": "Workable, but not worth it",
+     "left": {
+      "tag": "Technically workable",
+      "head": "A good sample can be retrieved",
+      "mock": "269 px, sharp",
+      "body": "Much larger than the event photo, and unobstructed."
+     },
+     "right": {
+      "tag": "Not a conclusion",
+      "head": "Cost and yield do not support it",
+      "mock": "About 2 in 2,250 frames",
+      "body": "One complete segment in six; the improvement is unmeasured."
+     }
+    }
+   }
+  },
+  {
+   "sid": "limits",
+   "chapter": {
+    "zh": "還沒成立的事",
+    "en": "What is not established"
+   },
+   "zh": [
+    "接下來把「還沒成立」講清楚，它們比成果更能界定這份研究的範圍。",
+    "第一，事件片段重判有一百三十六項通過的檢查，但從來沒有對真相機執行過。",
+    "第二，距離尺度掃描是合成實驗，建立的是上限，不是實地準確率。第三，時刻對應性還沒量測。第四，主機穩定性仍有缺口。"
+   ],
+   "en": [
+    "Now the part that is not established; it defines the scope of this work better than the results do.",
+    "First, the event clip recheck passes one hundred and thirty six checks but has never run against the real camera.",
+    "Second, the distance sweep is a synthetic experiment: an upper bound, not field accuracy. Third, the timing correspondence has not been measured. Fourth, the stability of the host still has gaps."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "四件還沒成立的事",
+     "items": [
+      "事件片段重判：已實作、136 項檢查通過，但未對真相機執行。",
+      "距離尺度掃描：合成縮放的上限實驗，不是實地準確率。",
+      "時刻對應性：我的觸發與相機的移動偵測是否同一刻，未量測。",
+      "主機穩定性與部分功能的實機驗收仍有缺口。"
+     ],
+     "highlight": "未成立的部分要主動說，否則整份研究的範圍會被誤讀"
+    },
+    "en": {
+     "title": "Four things that are not established",
+     "items": [
+      "Event-clip recheck: implemented, 136 checks pass, never run against the real camera.",
+      "Distance sweep: a synthetic scaling experiment giving an upper bound, not field accuracy.",
+      "Timing correspondence: whether our trigger and the camera's motion detection agree, unmeasured.",
+      "Host stability and the on-device acceptance of some features still have gaps."
+     ],
+     "highlight": "Say what is not established, or the scope of the whole study gets misread"
+    }
+   }
+  },
+  {
+   "sid": "decisions",
+   "chapter": {
+    "zh": "人與 AI 的分工",
+    "en": "Who decided what"
+   },
+   "zh": [
+    "這份研究的做法本身也是結果的一部分。",
+    "有紀錄可查、由我決定的：先做「把樣本來源換成門口實拍」的可行性研究；清空舊名單，因為那些照片不符合需求；候選縮圖只取臉寬七十五像素以上且通過品質閘門的；以及把「看起來成功」從驗收條件裡刪掉。",
+    "由 AI 協助的：搜尋可能的解釋、寫分析與程式、設計並執行測試與量測、整理文件。",
+    "這支影片是事後整理，依 session log 與倉庫產物重建，不是原始對話紀錄，也沒有重現任何 prompt。"
+   ],
+   "en": [
+    "How the work was done is itself part of the result.",
+    "Documented decisions that were mine: study the feasibility of moving the sample source to the door first; clear the old watchlist because those photos did not meet the requirement; keep only candidate crops with a face at least seventy-five pixels wide that passed the quality gate; and delete “looks successful” from the acceptance criteria.",
+    "Assisted by AI: searching for explanations, writing the analysis and the code, running tests and measurements, and writing the documents.",
+    "This account is a reconstruction from session logs and repository artefacts, not an original dialogue record, and no prompt text is reproduced."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "分工的邊界",
+     "left": {
+      "tag": "人決定",
+      "head": "問題、證據與驗收",
+      "mock": "決定：驗收標準",
+      "body": "查什麼、刪掉哪個假條件、哪條路要放棄、什麼還不能說。"
+     },
+     "right": {
+      "tag": "AI 協助",
+      "head": "搜尋、分析、實作、測試",
+      "mock": "協作：分析與實作",
+      "body": "替代解釋、分析與程式、測試與量測、文件整理。"
+     }
+    },
+    "en": {
+     "title": "Where the split runs",
+     "left": {
+      "tag": "Decided by the person",
+      "head": "Questions, evidence, acceptance",
+      "mock": "Decision: the criterion",
+      "body": "What to check, which false criterion to delete, which route to abandon."
+     },
+     "right": {
+      "tag": "Assisted by AI",
+      "head": "Search, analysis, implementation, tests",
+      "mock": "Together: analysis and code",
+      "body": "Alternative explanations, analysis and code, tests and measurements."
+     }
+    }
+   }
+  },
+  {
+   "sid": "security",
+   "chapter": {
+    "zh": "資安觀察",
+    "en": "Security observation"
+   },
+   "zh": [
+    "資安面的觀察，我只講範圍、證據層級與影響。",
+    "在我自有的這一台受測相機上，我取得了最高權限，而且沒有燒錄任何分割區：改動只存在記憶體，重新開機就消失。",
+    "讓它成立的不是記憶體漏洞，而是原廠自己的除錯介面，它會把呼叫者提供的參數交給一個特權行程執行。",
+    "影響要誠實地講：那個介面需要相機自己的連線憑證，而同一份雲端 API 會把該憑證以明文交還給持有帳號權杖的人。我不會展示任何可直接操作的路徑、參數或位址。"
+   ],
+   "en": [
+    "On the security side I will cover scope, evidence level and impact, and nothing operational.",
+    "On this one owned test camera I obtained the highest privilege available without flashing any partition. The change lives in memory and disappears on reboot.",
+    "What made it possible was not a memory corruption bug. It was the vendor's own debug interface, which hands a caller-supplied parameter to a privileged process.",
+    "The impact stated honestly: that interface requires the camera's own credential, and the same cloud API returns it in clear text to any holder of an account token. I will not show any operable path, parameter or address."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "資安觀察的範圍",
+     "items": [
+      "範圍：一台自有受測相機，未燒錄任何分割區，改動只存在記憶體。",
+      "層級：原廠自己的除錯介面把參數交給特權行程；不是記憶體漏洞。",
+      "前提：需要相機自己的連線憑證，而雲端 API 會把它明文交還給帳號權杖持有者。",
+      "本片不展示任何可直接操作的路徑、參數、位址或憑證。"
+     ],
+     "highlight": "不宣稱所有機型、所有韌體，或未持有憑證的人都能做到"
+    },
+    "en": {
+     "title": "The scope of the security observations",
+     "items": [
+      "Scope: one owned test camera, no partition flashed, the change lives in memory.",
+      "Level: the vendor's own debug interface hands a parameter to a privileged process; not a memory bug.",
+      "Precondition: it needs the camera's own credential, and the cloud API returns that credential in clear text.",
+      "This film shows no operable path, parameter, address or credential."
+     ],
+     "highlight": "No claim that other models, other firmware, or someone without the credential can do it"
+    }
+   }
+  },
+  {
+   "sid": "followup",
+   "chapter": {
+    "zh": "後續研究",
+    "en": "Follow-up"
+   },
+   "zh": [
+    "最後是後續問題，我刻意把它們縮到很小。",
+    "第一個：在單一受測裝置上，能不能把「畫面內烙印時間與指定檔案相符」變成一條可重複執行的內容驗證檢查。",
+    "第二個：在門口現場量測入庫來源對誤判的影響，用自拍、社群照片、門口實拍三組對照。兩者都可以被否證。"
+   ],
+   "en": [
+    "Finally, the follow-up questions; I deliberately made them small.",
+    "First: on a single test device, can the rule that the burned-in time must match the requested file become a repeatable content-verification check?",
+    "Second: at the door, measure how the enrolment source affects false matches, comparing selfies, social media photos and door-side samples. Both can be falsified."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "兩個狹窄、可測的後續問題",
+     "items": [
+      "在單一受測裝置上，建立專有 P2P 回放的內容驗證方法（可重複執行的檢查）。",
+      "在門口現場量測入庫來源對誤判的影響（自拍／社群／門口實拍三組對照）。",
+      "兩者都不需要新硬體，都需要自願參與者，而且都可以被否證。"
+     ],
+     "highlight": "不宣稱已有普遍化研究成果；這兩個是下一步，不是結論"
+    },
+    "en": {
+     "title": "Two narrow, testable follow-up questions",
+     "items": [
+      "On a single test device, build a content-verification method for proprietary P2P replay.",
+      "At the door, measure how the enrolment source affects false matches, across three sources.",
+      "Neither needs new hardware, both need willing participants, and both can be falsified."
+     ],
+     "highlight": "No claim of a generalisable result; these are the next step, not a conclusion"
+    }
+   }
+  },
+  {
+   "sid": "close",
+   "chapter": {
+    "zh": "結語",
+    "en": "Closing"
+   },
+   "zh": [
+    "在逆向工程裡，最貴的成本不是取得資料，而是相信了一份看起來成功的結果。",
+    "我把「看起來成功」從驗收條件裡刪掉，換成內容本身。受測範圍是一台自有門鈴、一支手機、一個雲端帳號。"
+   ],
+   "en": [
+    "In reverse engineering, the most expensive cost is not obtaining the data. It is believing a result because it looked successful.",
+    "I removed the appearance of success from the acceptance criteria and replaced it with the content itself. The scope is one owned doorbell, one phone and one cloud account."
+   ],
+   "visual": {
+    "kind": "statement",
+    "data": {},
+    "zh": {
+     "kicker": "一句話",
+     "text": "最貴的成本不是取得資料，而是相信了一份看起來成功的結果。",
+     "sub": "方法：把「看起來成功」從驗收條件裡刪掉，改用內容本身驗收。"
+    },
+    "en": {
+     "kicker": "In one sentence",
+     "text": "The most expensive cost is not obtaining the data, but believing a result that looked successful.",
+     "sub": "Method: delete “looks successful” from the acceptance criteria and accept on content alone."
+    }
+   }
+  }
+ ],
+ "youtube": {
+  "zh": {
+   "title": "回報成功，不代表內容正確：一台自有門鈴的逆向研究（附證據鏈與未成立清單）",
+   "hook": "一台自有的消費級門鈴，一條專有 P2P 協定，一個看起來完全正常的「成功」——而畫面的內容是錯的。",
+   "paragraphs": [
+    "這支影片面向教授與資安逆向／Red Team 面試官，說明一個研究問題：在專有協定上，當對方回報成功時，如何證明你拿到的內容就是你指定的那一份。",
+    "片中走完兩條完整的證據鏈。主案例是「歷史回放假成功」：指令回報成功、通道上有真實影像，但少了必要參數時相機會靜默轉發即時畫面；能拆穿它的只有解碼畫面裡烙印的時間戳。第二案例是人臉入庫的假說：舊名單的可分性已經消失（同人模板相似度中位數 0.221、跨人最高 0.450、門檻 0.55），而雲端事件照片的臉寬中位數 43 px 低於 48 px 入庫門檻。",
+    "影片也說明分工：由人提出問題、刪除「看起來成功」這個假驗收條件、親眼核對證據、並在量測不支持時放棄已投入的研究路線；AI 協助搜尋替代解釋、撰寫分析與程式、執行測試與量測、整理文件。",
+    "最後提出兩個狹窄、可測的後續問題，並明列尚未成立的四件事——包括事件片段重判從未對真相機執行、距離尺度掃描是合成上限實驗、以及改善後的真人辨識率尚未量測。"
+   ],
+   "chapters_intro": "章節：",
+   "tags_line": "關鍵詞：逆向工程、P2P、內容驗證、證據鏈、HEVC、邊緣裝置、研究倫理",
+   "hashtags": [
+    "逆向工程",
+    "資訊安全",
+    "證據驗證",
+    "ReverseEngineering"
+   ]
+  },
+  "en": {
+   "title": "Success is not proof: reverse-engineering one owned doorbell camera (evidence chains included)",
+   "hook": "One owned consumer doorbell, one proprietary P2P transport, one completely normal looking success — and the content was wrong.",
+   "paragraphs": [
+    "This video is for professors and security / red team interviewers. It answers one research question: on a proprietary protocol, when the other side reports success, how do you prove the content you received is the content you asked for?",
+    "It walks two complete evidence chains. The main case is a false-successful historical replay: the request reported success and real picture data arrived, but with one required parameter missing the camera silently relays the live picture — and only the timestamp burned into the decoded frame can expose it. The second case is the enrolment hypothesis: the old watchlist had lost its separability (median within-person template similarity 0.221, highest cross-person 0.450, threshold 0.55), and the median face width in cloud event photos was 43 px against a 48 px enrolment gate.",
+    "It also states the division of work: the human set the questions, deleted the false acceptance criterion, read the evidence first-hand and abandoned a heavily invested route when the measurement did not support it; AI assisted with searching for explanations, writing the analysis and code, running tests and measurements, and writing the documents.",
+    "It closes with two narrow, testable follow-ups and an explicit list of four things that are not established — including that the event clip recheck has never run against the real camera, that the distance sweep is a synthetic upper bound, and that the improved real-person recognition rate has not been measured."
+   ],
+   "chapters_intro": "Chapters:",
+   "tags_line": "Keywords: reverse engineering, P2P, content verification, evidence chain, HEVC, embedded device, research ethics",
+   "hashtags": [
+    "ReverseEngineering",
+    "InfoSec",
+    "Evidence",
+    "EmbeddedSecurity"
+   ]
+  }
+ },
+ "opening_label": {
+  "zh": "研究問題",
+  "en": "The question"
+ }
+}

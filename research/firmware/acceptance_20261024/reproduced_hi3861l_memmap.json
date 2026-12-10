@@ -1,0 +1,312 @@
+{
+  "source": "/tmp/hi3861-acceptance-y_o9uljj/research/firmware/analysis/hi3861_code.bin",
+  "image_size": 613008,
+  "default_base": 4248512,
+  "coordinates": {
+    "image_to_nested": "image_offset + 0x3c0",
+    "image_to_body": "image_offset + 0x140",
+    "image_to_runtime": "load_base + image_offset",
+    "note": "decompressed image offset is not a raw-firmware file offset; the compressed payload is at file 0x6f2428 and is not linearly mappable"
+  },
+  "ram": {
+    "start": 884736,
+    "end": 1171456,
+    "source": "Hi3861 public memory map (RAM 0xD8000, 280K); independent of MCU image"
+  },
+  "chosen": {
+    "base": 4248512,
+    "gp": 1157568,
+    "sp": 1152448,
+    "mtvec": 902149,
+    "bss_clears": [
+      {
+        "image_offset": 319850,
+        "start": 1157568,
+        "end": 1169332,
+        "size": 11764
+      },
+      {
+        "image_offset": 319878,
+        "start": 1171168,
+        "end": 1171376,
+        "size": 208
+      },
+      {
+        "image_offset": 319944,
+        "start": 901120,
+        "end": 902144,
+        "size": 1024
+      },
+      {
+        "image_offset": 319972,
+        "start": 920768,
+        "end": 973216,
+        "size": 52448
+      }
+    ],
+    "data_copies": [
+      {
+        "label": "copy1",
+        "at": 319910,
+        "dest": 1169376,
+        "src": 4855648,
+        "end": 4857416,
+        "size": 1768,
+        "signed_size": 1768,
+        "iterations": 442,
+        "at_least_one_iteration": true,
+        "src_in_image": true,
+        "executed_under_linear_startup": true
+      },
+      {
+        "label": "copy2",
+        "at": 320004,
+        "dest": 1169344,
+        "src": 4184032,
+        "end": 4184040,
+        "size": 8,
+        "signed_size": 8,
+        "iterations": 2,
+        "at_least_one_iteration": true,
+        "src_in_image": false,
+        "executed_under_linear_startup": true
+      },
+      {
+        "label": "copy3",
+        "at": 320046,
+        "dest": 902144,
+        "src": 4837024,
+        "end": 4851968,
+        "size": 14944,
+        "signed_size": 14944,
+        "iterations": 3736,
+        "at_least_one_iteration": true,
+        "src_in_image": true,
+        "executed_under_linear_startup": true
+      },
+      {
+        "label": "copy4",
+        "at": 320088,
+        "dest": 917088,
+        "src": 4851968,
+        "end": 4855648,
+        "size": 3680,
+        "signed_size": 3680,
+        "iterations": 920,
+        "at_least_one_iteration": true,
+        "src_in_image": true,
+        "executed_under_linear_startup": true
+      }
+    ]
+  },
+  "chosen_summary": {
+    "base": 4248512,
+    "gp": 1157568,
+    "sp": 1152448,
+    "mtvec": 902149,
+    "gp_in_ram": true,
+    "sp_in_ram": true,
+    "mtvec_in_ram": true,
+    "copies_ram_ok": true,
+    "bss_ram_ok": true,
+    "sources_in_image": true,
+    "copy3_copy4_positive": true,
+    "copy3_size": 14944,
+    "copy4_size": 3680,
+    "copy1_dest": 1169376,
+    "copy1_end": 1171144,
+    "bss1": {
+      "image_offset": 319850,
+      "start": 1157568,
+      "end": 1169332,
+      "size": 11764
+    },
+    "bss4": {
+      "image_offset": 319972,
+      "start": 920768,
+      "end": 973216,
+      "size": 52448
+    },
+    "accepted": true
+  },
+  "candidates": [
+    {
+      "base": 0,
+      "gp": 4291876352,
+      "sp": 4291871232,
+      "mtvec": 4291620933,
+      "gp_in_ram": false,
+      "sp_in_ram": false,
+      "mtvec_in_ram": false,
+      "copies_ram_ok": false,
+      "bss_ram_ok": false,
+      "sources_in_image": true,
+      "copy3_copy4_positive": false,
+      "copy3_size": -4233568,
+      "copy4_size": -4244832,
+      "copy1_dest": 4291888160,
+      "copy1_end": 4291889928,
+      "bss1": {
+        "image_offset": 319850,
+        "start": 4291876352,
+        "end": 4291888116,
+        "size": 11764
+      },
+      "bss4": {
+        "image_offset": 319972,
+        "start": 4291639552,
+        "end": 4291692000,
+        "size": 52448
+      },
+      "accepted": false,
+      "checks": {
+        "gp_in_ram": false,
+        "sp_in_ram": false,
+        "mtvec_in_ram": false,
+        "copies_ram_ok": false,
+        "bss_ram_ok": false,
+        "sources_in_image": true,
+        "copy3_copy4_positive": false,
+        "accepted": false
+      }
+    },
+    {
+      "base": 4194304,
+      "gp": 1103360,
+      "sp": 1098240,
+      "mtvec": 847941,
+      "gp_in_ram": true,
+      "sp_in_ram": true,
+      "mtvec_in_ram": false,
+      "copies_ram_ok": false,
+      "bss_ram_ok": false,
+      "sources_in_image": true,
+      "copy3_copy4_positive": false,
+      "copy3_size": -39264,
+      "copy4_size": -50528,
+      "copy1_dest": 1115168,
+      "copy1_end": 1116936,
+      "bss1": {
+        "image_offset": 319850,
+        "start": 1103360,
+        "end": 1115124,
+        "size": 11764
+      },
+      "bss4": {
+        "image_offset": 319972,
+        "start": 866560,
+        "end": 919008,
+        "size": 52448
+      },
+      "accepted": false,
+      "checks": {
+        "gp_in_ram": true,
+        "sp_in_ram": true,
+        "mtvec_in_ram": false,
+        "copies_ram_ok": false,
+        "bss_ram_ok": false,
+        "sources_in_image": true,
+        "copy3_copy4_positive": false,
+        "accepted": false
+      }
+    },
+    {
+      "base": 4259840,
+      "gp": 1168896,
+      "sp": 1163776,
+      "mtvec": 913477,
+      "gp_in_ram": true,
+      "sp_in_ram": true,
+      "mtvec_in_ram": true,
+      "copies_ram_ok": false,
+      "bss_ram_ok": false,
+      "sources_in_image": true,
+      "copy3_copy4_positive": true,
+      "copy3_size": 26272,
+      "copy4_size": 15008,
+      "copy1_dest": 1180704,
+      "copy1_end": 1182472,
+      "bss1": {
+        "image_offset": 319850,
+        "start": 1168896,
+        "end": 1180660,
+        "size": 11764
+      },
+      "bss4": {
+        "image_offset": 319972,
+        "start": 932096,
+        "end": 984544,
+        "size": 52448
+      },
+      "accepted": false,
+      "checks": {
+        "gp_in_ram": true,
+        "sp_in_ram": true,
+        "mtvec_in_ram": true,
+        "copies_ram_ok": false,
+        "bss_ram_ok": false,
+        "sources_in_image": true,
+        "copy3_copy4_positive": true,
+        "accepted": false
+      }
+    },
+    {
+      "base": 4248512,
+      "gp": 1157568,
+      "sp": 1152448,
+      "mtvec": 902149,
+      "gp_in_ram": true,
+      "sp_in_ram": true,
+      "mtvec_in_ram": true,
+      "copies_ram_ok": true,
+      "bss_ram_ok": true,
+      "sources_in_image": true,
+      "copy3_copy4_positive": true,
+      "copy3_size": 14944,
+      "copy4_size": 3680,
+      "copy1_dest": 1169376,
+      "copy1_end": 1171144,
+      "bss1": {
+        "image_offset": 319850,
+        "start": 1157568,
+        "end": 1169332,
+        "size": 11764
+      },
+      "bss4": {
+        "image_offset": 319972,
+        "start": 920768,
+        "end": 973216,
+        "size": 52448
+      },
+      "accepted": true,
+      "checks": {
+        "gp_in_ram": true,
+        "sp_in_ram": true,
+        "mtvec_in_ram": true,
+        "copies_ram_ok": true,
+        "bss_ram_ok": true,
+        "sources_in_image": true,
+        "copy3_copy4_positive": true,
+        "accepted": true
+      }
+    }
+  ],
+  "checks": {
+    "copy3_copy4_at_least_one": true,
+    "copy3_copy4_bss4_contiguous": true,
+    "base_0x40d3c0": true,
+    "gp_in_ram": true,
+    "sp_in_ram": true,
+    "copy1_bss_in_ram": true,
+    "copy3_copy4_positive": true,
+    "sources_in_image": true,
+    "candidate_0x400000_rejected": true,
+    "candidate_0x410000_rejected": true,
+    "candidate_0_rejected": true
+  },
+  "limitations": [
+    "targeted startup trace; loads are unknown, branches not followed",
+    "copy loop executes at least one lw/sw before its tail compare; iterations are inferred from the signed delta",
+    "copy2 source is external to the image; only copy1/copy3/copy4 are checked against the image"
+  ]
+}

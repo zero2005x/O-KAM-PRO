@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  secret-scan:
+    name: Secret & Privacy Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run secret-scan self-tests
+        run: python3 tools/secret-scan/okam-secret-scan.py --self-test
+      - name: Scan all tracked files
+        run: python3 tools/secret-scan/okam-secret-scan.py --all
+
+  python-tests:
+    name: Python Tooling Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r tools/okam-hub/requirements.txt pytest httpx numpy opencv-python-headless qrcode
+      - name: Run okam-hub unit tests
+        working-directory: tools/okam-hub
+        run: pytest -q -k "not test_e2e_rtsp"
+      - name: Run okam-watch unit tests
+        working-directory: tools/okam-watch
+        run: |
+          set -euo pipefail
+          for f in tests/test_*.py; do
+            echo "==> $f"
+            python3 "$f"
+          done
+
+  android-jvm-tests:
+    name: Android JVM Unit Tests (no vendor .so)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run JVM unit tests without proprietary .so blobs
+        working-directory: android-project
+        env:
+          OKAM_WAKE_ACCESS_KEY: ci-placeholder-access-key
+          OKAM_WAKE_SECRET_KEY: ci-placeholder-secret-key
+        run: ./gradlew testDebugUnitTest --no-daemon

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Full backup was already off (android:allowBackup="false"), and this states
+  what that means rather than leaving it to a deprecated flag.
+
+  Everything is excluded, because nothing here is user data that would be
+  missed: the app's whole state is a camera session that is re-established by
+  logging in again. What must not travel is the credential store.
+  okam_credentials is encrypted with a Keystore key that does not leave the
+  device, but okam_prefs is the plaintext fallback used when the encrypted
+  store is unavailable, and it holds the same password in the clear.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="external" path="." />
+    <exclude domain="root" path="." />
+</full-backup-content>

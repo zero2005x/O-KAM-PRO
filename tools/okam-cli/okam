@@ -1,0 +1,524 @@
+#!/usr/bin/env python3
+"""okam — O-KAM Pro 門鈴終端機工具(CLI)。
+
+子命令:
+  wake                只喚醒相機
+  status              裝置狀態與參數(機密欄位自動遮蔽)
+  cgi <cgi>           送任意 CGI 並印出回應(--no-redact 關閉遮蔽)
+  snapshot [--out F]  立即抓 JPEG(相機端 snapshot.cgi,免 ffmpeg)
+  live                看主碼流統計/存原始 HEVC/錄 MP4
+  listen [--out F]    收聽相機麥克風(ch2 G.711 -> WAV 8kHz)
+  talk --file F|--beep 對相機說話(ch3,G.711)
+  firmware            查最新韌體(與目前版本比對),--upgrade 觸發升級
+  download <path>     P2P download.cgi(0x55BB/0x55AA 串流重組)
+
+憑證:OKAM_CREDS 環境變數指定 JSON {"uid","pwd"},否則用專案內
+research/analysis/.okam_test_creds.json。
+橋接庫:OKAM_BRIDGE_SRC 指定 okam-ha-native/src,否則自動找專案內路徑。
+ffmpeg(僅 live --record 需要):OKAM_FFMPEG 或 PATH 或 Windows 常見路徑。
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import math
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+
+# ---- bridge import -----------------------------------------------------
+BRIDGE_SRC = os.environ.get(
+    "OKAM_BRIDGE_SRC",
+    os.path.join(REPO, "research", "reference", "okam-ha-native", "src"),
+)
+if BRIDGE_SRC not in sys.path:
+    sys.path.insert(0, BRIDGE_SRC)
+
+# Shared tool helpers (tools/lib). They know how to find the vendor SDK wake
+# constants without this file hardcoding them.
+TOOLS_LIB = os.path.join(REPO, "tools")
+if TOOLS_LIB not in sys.path:
+    sys.path.insert(0, TOOLS_LIB)
+
+from okam_native.cs2 import (  # noqa: E402
+    CS2Session,
+    CS2Timeout,
+    authenticate_camera,
+    make_cgi_request,
+    read_command,
+    write_command,
+)
+from lib.wake_credentials import lazy_wake_credentials  # noqa: E402
+from okam_native.p2p import get_service_parameter, resolve_client_id  # noqa: E402
+from okam_native.wakeup import wake_camera  # noqa: E402
+
+# Resolved on first use, not at import: a missing configuration should not turn
+# `--help` into an import error. See tools/lib/wake_credentials.py.
+WAKE = lazy_wake_credentials()
+
+FIRMWARE_CHECK = "http://api4.eye4.cn:808/firmware/{ver}/cn"
+SNAPSHOT_CGI = "snapshot.cgi?res=1&"
+AUDIO_CGI = "audiostream.cgi?streamid=1&adpcm_ver=1&"
+CH_LISTEN = 2
+CH_TALK = 3
+
+
+def log(msg: str) -> None:
+    print(f"[okam] {msg}", flush=True)
+
+
+def load_creds() -> tuple[str, str]:
+    path = os.environ.get("OKAM_CREDS") or os.path.join(
+        REPO, "research", "analysis", ".okam_test_creds.json"
+    )
+    with open(path, encoding="utf-8") as fh:
+        creds = json.load(fh)
+    return creds["uid"], creds["pwd"]
+
+
+def wake(vid: str) -> None:
+    result = asyncio.run(wake_camera(vid, WAKE, timeout=12.0))
+    log(f"wake: requested={result.requested} states={result.states}")
+
+
+def open_session(vid: str, pwd: str) -> CS2Session:
+    wake(vid)
+    log("resolving transport id…")
+    transport = resolve_client_id(vid)
+    log("fetching service parameter…")
+    service = get_service_parameter(transport)
+    last: Exception | None = None
+    for attempt in range(1, 5):
+        log(f"connecting (CS2 UDP) {attempt}/4…")
+        session = CS2Session(transport, service, prefer_relay=False)
+        try:
+            session.connect(timeout=55.0)
+            log(f"connected ({session.connect_path})")
+            login = authenticate_camera(session, pwd)
+            log(f"login ok (candidate={login.candidate}, result={login.result})")
+            return session
+        except Exception as error:  # noqa: BLE001
+            last = error
+            log(f"attempt {attempt} failed: {error}")
+            session.close()
+            time.sleep(20)
+    raise SystemExit(f"P2P session never established: {last}")
+
+
+def cgi(session: CS2Session, user: str, pwd: str, path: str, timeout: float = 8.0) -> bytes:
+    write_command(session, make_cgi_request(path, user, pwd))
+    _, payload = read_command(session, timeout=timeout)
+    return payload
+
+
+def cgi_text(payload: bytes) -> str:
+    return payload.decode("latin1", "replace")
+
+
+# ---- redaction ----------------------------------------------------------
+def redact(text: str) -> str:
+    import re
+
+    out = text
+    for field in (
+        r'wpa_psk\s*=\s*"[^"]*"',
+        r'wifi_wpa_psk\s*=\s*"[^"]*"',
+        r'apwifi_key\s*=\s*"[^"]*"',
+        r'rtsppwd\s*=\s*"[^"]*"',
+        r'factory_passwd\s*=\s*"[^"]*"',
+        r'pwd\d*\s*=\s*"[^"]*"',
+        r'loginpas\s*=\s*[^&\s;]+',
+    ):
+        out = re.sub(field, lambda m: m.group(0).split("=")[0] + '="***"', out)
+    out = re.sub(r'(deviceid\s*=\s*)"([^"]{6})[^"]*"', r'\1"\2-****"', out)
+    return out
+
+
+# ---- G.711 u-law ---------------------------------------------------------
+def ulaw_encode(pcm16: bytes) -> bytes:
+    out = bytearray(len(pcm16) // 2)
+    for i in range(0, len(pcm16) - 1, 2):
+        sample = struct.unpack("<h", pcm16[i : i + 2])[0]
+        sign = (sample >> 8) & 0x80
+        if sign:
+            sample = -sample
+        sample = min(sample + 33, 32767)
+        exponent = 7
+        for exp in range(7, 0, -1):
+            if sample >= (0x20 << exp):
+                exponent = exp
+                break
+        mantissa = (sample >> (exponent + 3)) & 0x0F
+        out[i // 2] = ~(sign | (exponent << 4) | mantissa) & 0xFF
+    return bytes(out)
+
+
+def ulaw_decode(ulaw: bytes) -> bytes:
+    EXP = [0, 132, 396, 924, 1980, 4092, 8316, 16764]
+    out = bytearray(len(ulaw) * 2)
+    for i, b in enumerate(ulaw):
+        b = ~b & 0xFF
+        sign = -1 if b & 0x80 else 1
+        exp = (b >> 4) & 0x07
+        mant = b & 0x0F
+        sample = sign * ((mant << 3) + EXP[exp] - 0x84)
+        struct.pack_into("<h", out, i * 2, max(-32768, min(32767, sample)))
+    return bytes(out)
+
+
+# ---- WAV -----------------------------------------------------------------
+def write_wav(path: str, pcm16: bytes, rate: int = 8000) -> None:
+    header = (
+        b"RIFF"
+        + struct.pack("<I", 36 + len(pcm16))
+        + b"WAVEfmt "
+        + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+        + b"data"
+        + struct.pack("<I", len(pcm16))
+    )
+    with open(path, "wb") as fh:
+        fh.write(header + pcm16)
+
+
+def read_wav(path: str) -> tuple[int, bytes]:
+    with open(path, "rb") as fh:
+        data = fh.read()
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise SystemExit(f"{path}: not a WAV file")
+    pos = 12
+    rate, pcm = None, None
+    while pos + 8 <= len(data):
+        chunk, size = data[pos : pos + 4], struct.unpack("<I", data[pos + 4 : pos + 8])[0]
+        if chunk == b"fmt ":
+            fmt = struct.unpack("<HHIIHH", data[pos + 8 : pos + 24])
+            rate = fmt[2]
+        elif chunk == b"data":
+            pcm = data[pos + 8 : pos + 8 + size]
+        pos += 8 + size + (size & 1)
+    if rate is None or pcm is None:
+        raise SystemExit(f"{path}: WAV without fmt/data chunks")
+    if rate != 8000:
+        raise SystemExit(f"{path}: sample rate {rate} Hz — need 8 kHz mono 16-bit (resample first)")
+    return rate, pcm
+
+
+# ---- ffmpeg --------------------------------------------------------------
+def find_ffmpeg() -> str:
+    for candidate in (
+        os.environ.get("OKAM_FFMPEG"),
+        shutil.which("ffmpeg"),
+        "/mnt/c/ffmpeg/bin/ffmpeg.exe",
+        "C:\\ffmpeg\\bin\\ffmpeg.exe",
+    ):
+        if candidate and (os.path.exists(candidate) or shutil.which(candidate or "")):
+            return candidate
+    raise SystemExit("ffmpeg 找不到:設 OKAM_FFMPEG 或安裝 ffmpeg(此功能需要)")
+
+
+def win_path(path: str) -> str:
+    """WSL /mnt/c/... -> C:\\... for Windows binaries (ffmpeg.exe via interop)."""
+    if path.startswith("/mnt/"):
+        return path[5].upper() + ":" + path[6:].replace("/", "\\")
+    return path
+
+
+# ---- commands ------------------------------------------------------------
+def cmd_wake(args: argparse.Namespace) -> None:
+    vid, _ = load_creds()
+    wake(vid)
+
+
+def cmd_status(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    login_user, login_pwd = "admin", pwd
+    for path in ("get_status.cgi?", "get_params.cgi?"):
+        payload = cgi(s, login_user, login_pwd, path)
+        print(f"== {path} ==")
+        for line in redact(cgi_text(payload)).splitlines():
+            if line.strip():
+                print("  " + line[:160])
+        print()
+    s.close()
+
+
+def cmd_cgi(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    payload = cgi(s, "admin", pwd, args.cgi, timeout=args.timeout)
+    text = cgi_text(payload)
+    print(redact(text) if not args.no_redact else text)
+    s.close()
+
+
+def cmd_snapshot(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    payload = cgi(s, "admin", pwd, SNAPSHOT_CGI, timeout=15.0)
+    if not payload.startswith(b"\xff\xd8"):
+        raise SystemExit(f"snapshot.cgi returned non-JPEG ({len(payload)}B): {payload[:60]!r}")
+    out = args.out or time.strftime("snapshot_%Y%m%d_%H%M%S.jpg")
+    with open(out, "wb") as fh:
+        fh.write(payload)
+    log(f"snapshot saved: {out} ({len(payload)} bytes)")
+    s.close()
+
+
+def cmd_live(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    cgi(s, "admin", pwd, f"livestream.cgi?streamid=10&substream={args.substream}&")
+    log(f"streaming substream={args.substream} …")
+
+    ffmpeg = None
+    if args.record:
+        ffmpeg = find_ffmpeg()
+        out_arg = win_path(os.path.abspath(args.record)) if ffmpeg.endswith(".exe") else args.record
+        proc = subprocess.Popen(
+            [ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "hevc", "-i", "-", "-c", "copy", "-y", out_arg],
+            stdin=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+    else:
+        proc = None
+
+    out_raw = open(args.raw, "wb") if args.raw else None
+    start = time.time()
+    frames = 0
+    types: dict[int, int] = {}
+    limit = args.frames or 0
+    while True:
+        if limit and frames >= limit:
+            break
+        if args.seconds and time.time() - start >= args.seconds:
+            break
+        try:
+            payload, ftype = read_video(s, timeout=3.0)
+        except CS2Timeout:
+            continue
+        except Exception as error:  # noqa: BLE001
+            log(f"stream ended: {error}")
+            break
+        frames += 1
+        types[ftype] = types.get(ftype, 0) + 1
+        if proc:
+            try:
+                proc.stdin.write(payload)
+            except BrokenPipeError:
+                log(f"ffmpeg exited early: {(proc.stderr.read().decode('utf-8', 'replace').strip())[-300:]}")
+                break
+        if out_raw:
+            out_raw.write(b"\x00\x00\x00\x01" + payload)
+        if frames % 15 == 0:
+            log(f"{frames} frames, {frames / (time.time() - start):.1f} fps")
+
+    if proc:
+        proc.stdin.close()
+        proc.wait()
+        log(f"recorded -> {args.record}")
+    if out_raw:
+        out_raw.close()
+        log(f"raw hevc -> {args.raw}")
+    log(f"done: {frames} frames in {time.time() - start:.1f}s, types={types}")
+    cgi(s, "admin", pwd, "livestream.cgi?streamid=16&substream=0&", timeout=5.0)
+    s.close()
+
+
+def start_audio(s: CS2Session, pwd: str) -> None:
+    """門鈴的語音通道需在直播會話中啟用(與官方 App 相同)。"""
+    cgi(s, "admin", pwd, "livestream.cgi?streamid=10&substream=2&", timeout=8.0)
+    for attempt in range(3):
+        payload = cgi(s, "admin", pwd, AUDIO_CGI, timeout=8.0)
+        log(f"audio activate: {cgi_text(payload).strip()!r}")
+        if b"result= 0" in payload:
+            return
+        time.sleep(0.4)
+    raise SystemExit("audio activation failed")
+
+
+def cmd_listen(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    start_audio(s, pwd)
+    log(f"listening on channel {CH_LISTEN} …")
+    seconds = args.seconds or 10
+    deadline = time.time() + seconds
+    pcm = bytearray()
+    while time.time() < deadline:
+        try:
+            chunk = s.read_exact(CH_LISTEN, 320, timeout=1.0)
+        except CS2Timeout:
+            continue
+        except Exception as error:  # noqa: BLE001
+            log(f"listen ended: {error}")
+            break
+        pcm += ulaw_decode(chunk)
+    out = args.out or time.strftime("listen_%Y%m%d_%H%M%S.wav")
+    write_wav(out, bytes(pcm))
+    log(f"saved {len(pcm) // 2} samples ({len(pcm) / 16000:.1f}s) -> {out}")
+    cgi(s, "admin", pwd, "livestream.cgi?streamid=16&substream=0&", timeout=5.0)
+    s.close()
+
+
+def cmd_talk(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    start_audio(s, pwd)
+    if args.beep:
+        rate = 8000
+        dur = args.seconds or 2
+        pcm = bytearray()
+        for i in range(rate * dur):
+            sample = int(math.sin(2 * math.pi * 880 * i / rate) * 6000)
+            pcm += struct.pack("<h", sample)
+    else:
+        _, pcm = read_wav(args.file)
+    log(f"talking on channel {CH_TALK} ({len(pcm) / 16000:.1f}s) …")
+    for off in range(0, len(pcm), 320 * 2):
+        chunk = pcm[off : off + 640]
+        s.write(CH_TALK, ulaw_encode(chunk))
+        time.sleep(0.04)
+    log("talk done")
+    cgi(s, "admin", pwd, "livestream.cgi?streamid=16&substream=0&", timeout=5.0)
+    s.close()
+
+
+def cmd_firmware(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    status = cgi_text(cgi(s, "admin", pwd, "get_status.cgi?"))
+    import re
+
+    m = re.search(r'sys_ver="([^"]+)"', status)
+    current = m.group(1) if m else None
+    s.close()
+    if not current:
+        raise SystemExit("cannot read sys_ver")
+    log(f"current firmware: {current}")
+    url = FIRMWARE_CHECK.format(ver=current)
+    with urllib.request.urlopen(url, timeout=15) as resp:
+        info = json.loads(resp.read().decode())
+    if "msg" in info:
+        log(f"check endpoint: {info}")
+        return
+    log(
+        f"latest: {info['name']}  size={int(info['Size']):,}B  "
+        f"md5={info['MD5']}"
+    )
+    log(f"download: http://{info['download_server']}{info['download_file']}")
+    if info["name"] == current:
+        log("已是最新版本")
+        return
+    log(f"發現新版本: {current} -> {info['name']}")
+    if args.upgrade:
+        vid2, pwd2 = load_creds()
+        s2 = open_session(vid2, pwd2)
+        cgi_url = (
+            f"auto_download_file.cgi?server={info['download_server']}"
+            f"&file={info['download_file']}&type=2&"
+        )
+        payload = cgi(s2, "admin", pwd2, cgi_url, timeout=10.0)
+        log(f"upgrade triggered: {cgi_text(payload)[:80]!r}")
+        log("相機將自行下載並燒錄,期間會離線(升級約 5-10 分鐘)")
+        s2.close()
+
+
+def cmd_download(args: argparse.Namespace) -> None:
+    vid, pwd = load_creds()
+    s = open_session(vid, pwd)
+    cgi(s, "admin", pwd, f"download.cgi?path={args.path}&offset=0&", timeout=10.0)
+    log(f"sent download.cgi path={args.path}")
+    log("注意:P2P 路徑為 blind-ack(相機不串流檔案),通常只收到 result=0;")
+    log("完整取得需 AP 模式 HTTP(見 docs/FIRMWARE_ANALYSIS.md §6)")
+    out = bytearray()
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        try:
+            header = s.read_exact(0, 8, timeout=1.5)
+        except CS2Timeout:
+            continue
+        except Exception as error:  # noqa: BLE001
+            log(f"read ended: {error}")
+            break
+        magic, cmd, length, _ = struct.unpack("<HHHH", header)
+        if magic != 0x0A01:
+            continue
+        payload = s.read_exact(0, length, timeout=5.0)
+        out += header + payload
+        log(f"ch0 cmd=0x{cmd:04x} len={length}: {payload[:60]!r}")
+        break
+    dest = args.out or "download_out.bin"
+    if out:
+        with open(dest, "wb") as fh:
+            fh.write(out)
+        log(f"saved {len(out)}B -> {dest}")
+    s.close()
+
+
+def read_video(session: CS2Session, timeout: float) -> tuple[bytes, int]:
+    header = session.read_exact(1, 32, timeout=timeout)
+    if header[:4] != b"\x55\xaa\x15\xa8":
+        raise RuntimeError("video framing invalid")
+    length = int.from_bytes(header[16:20], "little")
+    return session.read_exact(1, length, timeout=timeout), header[4]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="okam", description="O-KAM Pro 門鈴 CLI")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("wake", help="只喚醒相機").set_defaults(func=cmd_wake)
+    sub.add_parser("status", help="狀態與參數(遮蔽機密)").set_defaults(func=cmd_status)
+
+    p = sub.add_parser("cgi", help="送任意 CGI")
+    p.add_argument("cgi")
+    p.add_argument("--timeout", type=float, default=8.0)
+    p.add_argument("--no-redact", action="store_true")
+    p.set_defaults(func=cmd_cgi)
+
+    p = sub.add_parser("snapshot", help="抓 JPEG 快照")
+    p.add_argument("--out")
+    p.set_defaults(func=cmd_snapshot)
+
+    p = sub.add_parser("live", help="看主碼流 / 錄影")
+    p.add_argument("--substream", type=int, default=0, choices=(0, 1, 2))
+    p.add_argument("--record", help="ffmpeg 封裝成 MP4(需 ffmpeg)")
+    p.add_argument("--raw", help="存原始 Annex-B HEVC 檔")
+    p.add_argument("--seconds", type=int, default=0)
+    p.add_argument("--frames", type=int, default=0)
+    p.set_defaults(func=cmd_live)
+
+    p = sub.add_parser("listen", help="聽相機麥克風 -> WAV")
+    p.add_argument("--out")
+    p.add_argument("--seconds", type=int, default=10)
+    p.set_defaults(func=cmd_listen)
+
+    p = sub.add_parser("talk", help="對相機說話")
+    p.add_argument("--file", help="WAV(8kHz mono 16-bit)")
+    p.add_argument("--beep", action="store_true", help="送測試音")
+    p.add_argument("--seconds", type=int, default=2)
+    p.set_defaults(func=cmd_talk)
+
+    p = sub.add_parser("firmware", help="查/升級韌體")
+    p.add_argument("--upgrade", action="store_true")
+    p.set_defaults(func=cmd_firmware)
+
+    p = sub.add_parser("download", help="P2P download.cgi(實驗性)")
+    p.add_argument("path")
+    p.add_argument("--out")
+    p.set_defaults(func=cmd_download)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

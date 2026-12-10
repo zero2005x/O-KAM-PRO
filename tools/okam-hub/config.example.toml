@@ -1,0 +1,60 @@
+# okam-hub configuration.
+# Copy to config.toml (gitignored, chmod 600) and edit. Secrets can also come
+# from the environment: OKAM_HUB_TOKEN, OKAM_HUB_S3_ACCESS_KEY,
+# OKAM_HUB_S3_SECRET_KEY, OKAM_HUB_QUOTA_GB, OKAM_HUB_MAX_CLIP_BYTES, ...
+
+[hub]
+data_dir = "state"                 # relative to this file
+api_token = "change-me"            # empty disables auth; do not do that on a LAN
+live_base_url = "http://192.0.2.10:8889"   # mediamtx WebRTC/HLS base
+live_publish_base = "rtsp://127.0.0.1:8554"   # hub republishes the camera here
+public_base_url = "https://pi-hub.example.ts.net"
+
+# --- recording -------------------------------------------------------------
+clip_seconds = 15                  # requested minimum (acceptance: pre 5 s + post 10 s)
+segment_seconds = 60               # continuous segmenter (only when ingest=false)
+ingest = true                      # pull the camera exactly once: ring + live
+ring_segment_seconds = 2           # ring granularity (also clip granularity)
+ring_seconds = 90                  # transient pre-roll buffer (time)
+ring_max_bytes = 268435456         # transient pre-roll buffer (bytes; newest 2 kept)
+pre_seconds = 5                    # footage before the trigger
+post_seconds = 10                  # footage after the trigger
+
+# --- quota / disk ----------------------------------------------------------
+# quota_gb covers RETAINED data: clips + snapshots + segments + database.
+# The ring is transient and has its own cap; assembly temp files are bounded by
+# clip_reserve_bytes. Refusals never delete unexpired data.
+retention_days = 7
+quota_gb = 6.0                     # 0 = unlimited
+max_clip_bytes = 67108864          # 64 MiB hard cap per clip (ffmpeg -fs)
+clip_reserve_bytes = 67108864      # reservation per event; >= max_clip_bytes
+min_free_bytes = 536870912         # 512 MiB filesystem reserve; refuse below
+sweep_interval = 60                # seconds between retention sweeps
+debug = false
+
+# --- motion trigger (generic fallback; camera events use POST /events) ------
+# Warning: a 30 s cooldown allows up to 2,880 events/day. At 2.5 Mbps / 20 s
+# that is ~17 GiB/day, far past a 6 GB quota. Prefer camera-native events or
+# longer cooldowns and check `hub capacity --quota-gb 6`.
+motion_enabled = true
+motion_threshold = 6.0             # mean abs diff, 160x90 grey @2fps (0-255)
+motion_cooldown = 30
+detect_interval = 2.0
+
+[[cameras]]
+id = "door"
+# reCamera 2002W on the community Linux 7.2 image exposes RTSP on :554.
+# Keep the camera on an isolated VLAN without WAN; replace the placeholder.
+rtsp_url = "rtsp://recamera:CHANGE-ME@192.0.2.50:554/live"
+enabled = false                    # turn on once the camera answers ffprobe
+
+[s3]
+# MinIO: http://127.0.0.1:9000 ; R2/B2: leave endpoint empty if the provider's
+# default endpoint is correct, otherwise set it explicitly.
+# Uploads are queued in the background; an unreachable S3 never blocks events.
+endpoint = ""
+bucket = ""
+access_key = ""
+secret_key = ""
+region = "us-east-1"
+prefix = "okam"

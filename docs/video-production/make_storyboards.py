@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Storyboard / edit sheet generator.
+
+One file per film and language, built from the same manifest that produced the
+video: the timecodes are the published ones, so a storyboard cannot drift from
+the film it describes.
+
+    python3 make_storyboards.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib import config as C
+
+OUT = C.ART / "storyboards"
+
+KIND_NOTE = {
+    "title": "Title card, no narration",
+    "statement": "One large sentence, optional supporting line",
+    "bullets": "Point list with a highlighted conclusion",
+    "flow": "Left-to-right pipeline with arrows",
+    "chain": "Vertical evidence loop, one step per row",
+    "timeline": "Dated events on a horizontal axis",
+    "metrics": "Large numbers in cards, each with its condition",
+    "compare": "Two panels: what it looks like vs what it is",
+    "code": "A few lines of source with an opaque redaction bar",
+    "quiz": "Synthetic record card, then the reveal",
+    "quote": "Framed sentence with its source line",
+    "end": "Closing card",
+}
+
+
+def ts(seconds: float) -> str:
+    m, s = divmod(seconds, 60)
+    return f"{int(m):02d}:{s:05.2f}"
+
+
+def visual_summary(v: dict) -> list[str]:
+    out = []
+    kind = v.get("kind", "?")
+    out.append(f"- Layout: `{kind}` — {KIND_NOTE.get(kind, 'see lib/render.py')}")
+    if v.get("kicker"):
+        out.append(f"- Kicker: {v['kicker']}")
+    if v.get("title"):
+        out.append(f"- Title on screen: {v['title']}")
+    if v.get("subtitle"):
+        out.append(f"- Subtitle on screen: {v['subtitle']}")
+    if v.get("text"):
+        out.append(f"- Statement: {v['text']}")
+    if v.get("sub"):
+        out.append(f"- Supporting line: {v['sub']}")
+    if v.get("items"):
+        out.append("- Points:")
+        out += [f"  {i + 1}. {x}" if isinstance(x, str) else
+                f"  {i + 1}. {x.get('value', '')} — {x.get('label', '')} "
+                f"({x.get('detail', '')})"
+                for i, x in enumerate(v["items"])]
+    if v.get("highlight"):
+        out.append(f"- Highlighted line: {v['highlight']}")
+    if v.get("stages"):
+        out.append("- Pipeline: " + " → ".join(
+            f"{s['label']} ({s.get('detail', '')})" for s in v["stages"]))
+    if v.get("steps"):
+        out.append("- Chain:")
+        out += [f"  {i + 1}. {s['label']} — {s.get('detail', '')}"
+                for i, s in enumerate(v["steps"])]
+    if v.get("events"):
+        out.append("- Timeline: " + " | ".join(
+            f"{e['date']}: {e['label']}" for e in v["events"]))
+    if v.get("left") or v.get("right"):
+        for side, lab in ((v.get("left", {}), "Left"), (v.get("right", {}), "Right")):
+            if side:
+                out.append(f"- {lab} panel: [{side.get('tag', '')}] "
+                           f"{side.get('head', '')} — screen shows a redrawn "
+                           f"sketch labelled “{side.get('mock', '')}”; "
+                           f"body: {side.get('body', '')}")
+    if v.get("lines"):
+        out.append("- Code block:")
+        out += [f"  {i + 1}. `{l.get('text', '')}`"
+                + ("  ← value replaced by an opaque redaction bar"
+                   if l.get("redact") else "")
+                for i, l in enumerate(v["lines"])]
+    if v.get("record"):
+        out.append(f"- Synthetic record card ({v.get('record_title', '')}):")
+        out += [f"  - `{r}`" for r in v["record"]]
+        if v.get("record_note"):
+            out.append(f"  - note: {v['record_note']}")
+    if v.get("reveal"):
+        out += [f"- Reveal {i + 1}: {r['label']} — {r['detail']}"
+                for i, r in enumerate(v["reveal"])]
+    if v.get("source"):
+        out.append(f"- Attribution line: {v['source']}")
+    if v.get("note"):
+        out.append(f"- Note box: {v['note']}")
+    if v.get("caption"):
+        out.append(f"- Caption under the graphic: {v['caption']}")
+    if v.get("file"):
+        out.append(f"- Code block caption: {v['file']}")
+    return out
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for f in sorted(C.SCENES.glob("*.json")):
+        meta = json.loads(f.read_text(encoding="utf-8"))
+        vid = meta["vid"]
+        for lang in ("zh", "en"):
+            man_p = C.BUILD / vid / lang / "manifest.json"
+            if not man_p.exists():
+                print(f"skip {vid}/{lang}: no manifest")
+                continue
+            man = json.loads(man_p.read_text(encoding="utf-8"))
+            lines = [
+                f"# Storyboard / edit sheet — `{vid}.{lang}.mp4`",
+                "",
+                f"**Title:** {meta['youtube'][lang]['title']}",
+                "",
+                f"**Length:** {ts(man['total'])} ({man['total_frames']:,} frames, "
+                f"30 fps, 1920×1080) · **Scenes:** {len(man['scenes'])} · "
+                f"**Language:** {'繁體中文' if lang == 'zh' else 'English'}",
+                "",
+                "> Generated by `make_storyboards.py` from the same manifest that "
+                "rendered the film, so every timecode below is the published one. "
+                "The narration column is the exact text that was synthesised; the "
+                "subtitle column is where each sentence's cues land.",
+                "",
+                "**Every visual is drawn by `lib/render.py`.** No photograph, no "
+                "screen capture, no real interface. See `qa/privacy-qa.md`.",
+                "",
+                "---",
+                "",
+            ]
+            for i, sc in enumerate(man["scenes"]):
+                end = sc["start"] + sc["dur"]
+                kind = (sc.get("visual") or {}).get("kind", "?")
+                lines.append(f"## {i:02d} · {ts(sc['start'])}–{ts(end)} · "
+                             f"{sc['chapter']} · `{sc['sid']}`")
+                lines.append("")
+                lines.append(f"| | |")
+                lines.append(f"| --- | --- |")
+                lines.append(f"| In | {ts(sc['start'])} |")
+                lines.append(f"| Out | {ts(end)} |")
+                lines.append(f"| Duration | {sc['dur']:.2f} s ({sc['frames']} frames) |")
+                lines.append(f"| Chapter mark | {sc['chapter']} |")
+                lines.append(f"| Layout | `{kind}` |")
+                lines.append(f"| Still | `build/{vid}/{lang}/{sc['sid']}.png` |")
+                lines.append("")
+                if sc.get("narration"):
+                    lines.append("**Narration (spoken):**")
+                    lines.append("")
+                    for j, sent in enumerate(sc["narration"], 1):
+                        lines.append(f"{j}. {sent}")
+                    lines.append("")
+                else:
+                    lines.append("**Narration:** none — this card is silent.")
+                    lines.append("")
+                if sc.get("spoken"):
+                    lines.append("**Subtitle windows:**")
+                    lines.append("")
+                    for sp in sc["spoken"]:
+                        a = sc["start"] + sp["start"]
+                        b = a + sp["duration"]
+                        lines.append(f"- {ts(a)}–{ts(b)}  {sp['text']}")
+                    lines.append("")
+                lines.append("**Picture:**")
+                lines.append("")
+                lines += visual_summary(sc.get("visual") or {})
+                lines.append("")
+                lines.append("**Evidence:** every figure on this scene is listed in "
+                             "`evidence-matrix.md`; the film's script is not allowed "
+                             "to state anything that file does not license.")
+                if sc.get("note"):
+                    lines.append(f"\n**Production note:** {sc['note']}")
+                lines.append("")
+                lines.append("---")
+                lines.append("")
+            out = OUT / f"{vid}.{lang}.md"
+            out.write_text("\n".join(lines), encoding="utf-8")
+            print(f"wrote {out.name}: {len(man['scenes'])} scenes, {ts(man['total'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

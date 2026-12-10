@@ -1,0 +1,325 @@
+# Hi3861L host SDIO extend consumer（hichannel.ko）
+
+> TARGET：T4 `hichannel.ko` + T5 code slice  
+> `hichannel.ko` SHA-256：`49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441`  
+> `hi3861_code.bin` SHA-256：`e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7`  
+> MODE：static；只讀 binaries；沒有連裝置、沒有送 SDIO/CGI/P2P/netlink、沒有 dump ROM/partition、沒有執行 target code  
+> 機器證據：[`sdio_host_consumer_evidence.json`](../research/firmware/sdio_host_consumer_evidence.json)  
+> 解析器：[`hi3861l_sdio_host_consumer.py`](../research/firmware/hi3861l_sdio_host_consumer.py)  
+> 驗收：[`acceptance_host_sdio/validation.json`](../research/firmware/acceptance_host_sdio/validation.json)
+
+---
+
+## 0. 結論
+
+**Host 確實在 `oal_sdio_do_isr` 讀取涵蓋 MCU FUN1 extend block 的 0x50-byte block，但不是用 `sdio_readl(0x140)` 直接讀；它讀 function-relative `0x30`，長度 `0x50`。**
+
+以 `+0x100` 的 FUN1 offset 對照：
+
+```text
+host 0x30..0x7f  = CPU 0x40340130..0x4034017f
+host 0x3c        = CPU 0x4034013c  credit_info
+host 0x40        = CPU 0x40340140  comm_reg[0]
+```
+
+`oal_sdio_build_rx_list` 對 block 的解碼是：
+
+```text
+for i in 0..63:
+    b = block[0x10 + i]       # CPU 0x40340140 + i == comm_reg[i]
+    if b == 0: break          # zero terminator
+    span = b << 5             # 32-byte unit
+    total += span
+aligned = align4(total) if total < 0x200 else align512(total)
+compare aligned with u32le(block[0x8])
+```
+
+因此 host bytes **可以**獨立核對：
+
+- `comm_reg[i]` 是 `u8(span>>5)` 的 **32-byte 單位**；
+- 非零 entry 的長度總和；
+- `total <0x200` 時 align4，否則 align512 的 padding 規則；
+- **zero byte 終止**（不是 count byte）；
+- host 最多接受 64 個 entry（target 目前最多 32）。
+
+但 host bytes **不能**單獨完成以下三件事：
+
+1. **不能證明 `block+0x8` 就是 MCU 的 total field。**  
+   host 用 `block+0x8`（CPU `0x138`）比對；MCU `hi_sdio_write_extendinfo` 是把 total 寫到 `g_sdio_info+0x30`（RAM），本輪沒有看到它寫 CPU `0x138` 的路徑。因此「host 驗證 total」是 **有條件**：若 `+0x8` 確實是 MCU total，則驗證成立；否則只驗證 host 自己的 block field。
+
+2. **不能驗證 raw span 20/40/60/80。**  
+   MCU 只保存 `u8(span>>5)`；`20>>5=0`，在 host 端等於 zero terminator；`40/60` 都變成 `1`（32），`80` 變成 `2`（64）。所以這組 raw span **不可表示**，host 會解成空列表。只有 32-byte 對齊的 span 才能被 host 還原。
+
+3. **不能從 comm_reg span 直接得到 application payload 邊界。**  
+   span 是 transport netbuf 長度；`hcc_adapt_rx_data_process` 另外解析 HCC header，將 data pointer 加 `header_len`，再以 header 的 12-bit `payload_len` 設定長度。type1 user payload 的邊界是 `data+header_len`、長度 `payload_len`；type0 走 WLAN data sink。application payload 不是 `span` 本身，且 MCU 端寫入這 4-byte header 的路徑不在本 module。
+
+---
+
+## 1. 輸入與 ET_REL 座標
+
+`hichannel.ko`：
+
+```text
+ELF 32-bit LSB relocatable, MIPS, MIPS32, noreorder, o32
+.text file offset = 0x60
+oal_sdio_do_isr module addr = 0xafb0
+oal_sdio_do_isr file offset = 0x60 + 0xafb0 = 0xb010
+```
+
+ET_REL 的 `st_value` 是 section-relative offset，不是 runtime VA，也不是 file offset；本報告所有 host 位址都是 **module-relative**：
+
+| function | module addr | file offset | size |
+|---|---:|---:|---:|
+| `oal_sdio_do_isr` | `0xafb0` | `0xb010` | `0x258` |
+| `oal_sdio_build_rx_list` | `0x9818` | `0x9878` | `0x448` |
+| `oal_sdio_get_credit` | `0xad50` | `0xadb0` | `0x78` |
+| `oal_sdio_msg_irq` | `0xa9e4` | `0xaa44` | `0x36c` |
+| `oal_sdio_send_msg` | `0x8090` | `0x80f0` | `0x224` |
+| `hcc_adapt_rx_data_process` | `0x5da4` | `0x5e04` | `0x4e8` |
+| `hcc_transfer_rx_data_handler` | `0x352c` | `0x358c` | `0x65c` |
+
+MIPS 解析保留 branch delay slot 與 HI16/LO16：
+
+- `oal_sdio_do_isr` 的 `sdio_memcpy_fromio`：
+  - `0xb070` `lui $2,%hi(sdio_memcpy_fromio)`
+  - `0xb078` `addiu $2,$2,%lo(sdio_memcpy_fromio)`
+  - `0xb07c` `jalr $2`
+  - `0xb080` delay slot `addiu $7,$0,0x50`（a3）
+- `R_MIPS_HI16` / `R_MIPS_LO16` 的 symbol 都是 `sdio_memcpy_fromio`。
+
+---
+
+## 2. Host 讀取站點
+
+### 2.1 `oal_sdio_do_isr`：block read
+
+```asm
+b068  lw  $5, 0x348($16)     ; destination buffer
+b06c  lw  $4, 0x4($4)        ; sdio func
+b070  lui $2, %hi(sdio_memcpy_fromio)
+b074  addiu $6, $0, 0x30     ; function-relative addr
+b078  addiu $2, $2, %lo(sdio_memcpy_fromio)
+b07c  jalr $2
+b080  addiu $7, $0, 0x50     ; length, delay slot
+```
+
+- site `0xb07c`；`a2=0x30`、`a3=0x50`。
+- destination 是 `0x348($16)` buffer；同一個 buffer 在 `oal_sdio_build_rx_list` 的 `0x348($18)` 被解碼。
+- 失敗字串 `sdio read extend_buf fail!`（`$LC57`）也在 `oal_sdio_do_isr` 的錯誤路徑。
+
+`0x30..0x7f` 對應 CPU `0x130..0x17f`，所以這個 block **涵蓋** credit 與 64-byte comm_reg。
+
+### 2.2 `oal_sdio_build_rx_list`：comm_reg 解碼
+
+```asm
+9888  lw   $8, 0x348($18)    ; block base
+9890  addu $2, $8, $23      ; base + index
+9894  lbu  $2, 0x10($2)      ; comm_reg[i]
+989c  sll  $7, $2, 5         ; span = byte << 5
+98a0  beqz $2, 0x992c        ; zero terminator
+98b4  addu $19, $19, $7      ; total += span
+...
+9884  addiu $21, $0, 0x40    ; max 64 entries
+...
+992c  sltiu $16, $19, 0x200
+9934  addiu $4, $19, 3
+9938  addiu $4, $19, 0x1ff
+993c  addiu $2, $0, -0x200
+9940  and   $4, $4, $2
+9944  lw    $2, 8($8)        ; block+0x8 total
+9948  bne   $4, $2, error
+```
+
+Host 行為：
+
+- `comm_reg` 起點是 block `+0x10`；以 `0x30` base 計，就是 CPU `0x40340140`。
+- 每個 byte 代表 `span = byte << 5`；不是 bitmask、不是 16-bit word。
+- `zero` 直接 break；**沒有 count field**。
+- loop 上限 `0x40` = 64；target 目前最多 32，host 較寬。
+- total 是 span 總和；`<0x200` align4，否則 align512；和 block `+0x8` 比較。
+- 只驗證 entry 的 span；不驗證 `commreg_isvalid`、credit flag、header 內容。
+
+### 2.3 `oal_sdio_get_credit`：credit field
+
+```asm
+ad7c  lui $2, %hi(sdio_memcpy_fromio)
+ad80  addiu $6, $0, 0x3c
+ad84  addiu $2, $2, %lo(sdio_memcpy_fromio)
+ad88  jalr $2
+ad8c  addiu $7, $0, 4       ; delay slot
+```
+
+- 讀 function-relative `0x3c`，4 bytes → CPU `0x4034013c` `credit_info`。
+- caller `hcc_host_proc_tx_queue`（call site `0x27ac`）把 4-byte 結果解成 credit bytes（`0x340/0x341` 欄位），不是 per-packet 長度。
+- 這是 credit 路徑，與 `oal_sdio_build_rx_list` 的 comm_reg 路徑分開。
+
+### 2.4 其他 register
+
+| host site | API | function offset | CPU offset | 用途 |
+|---|---|---:|---:|---|
+| `0xaa24` | `sdio_readl` | `0x28` | `0x128` | host message register |
+| `0x810c` | `sdio_writel` | `0x24` | `0x124` | host message write |
+| `0xa28c` / `0xa564` | `sdio_readl` | `0x0c` | `0x10c` | AHB/xfer count-like |
+| `0xaea4` | `sdio_readl` | `0x0c` | `0x10c` | data SG IRQ status |
+| `0xb07c` | `sdio_memcpy_fromio` | `0x30` len `0x50` | `0x130..0x17f` | extend block |
+| `0xad88` | `sdio_memcpy_fromio` | `0x3c` len4 | `0x13c` | credit |
+
+**Negative scan：** 所有 reviewed `sdio_readl/readsb/memcpy_fromio` callsite 都沒有直接 `0x140` 或 `0x13c`；`direct_extend_hits=[]`。  
+但這不是「沒有讀 extend block」：host 用 `0x30` 的 0x50-byte block read 涵蓋它。只看 direct offset 會得到假否定。
+
+---
+
+## 3. Host 解碼數學（可重跑）
+
+`decode_comm_reg(regs,total_field)` 的模型與 host 指令一致：
+
+```text
+count=0; total=0
+for i in 0..63:
+    b=regs[i]
+    if b==0: zero_terminated=True; break
+    span=b<<5
+    total+=span
+    count+=1
+aligned = align4(total) if total<0x200 else align512(total)
+accept = (aligned == total_field)
+```
+
+重要案例：
+
+| case | `comm_reg` bytes | host count | total | aligned | total field | accept |
+|---|---:|---:|---:|---:|---:|---|
+| N=1，span `0x60` | `03 00…` | 1 | `0x60` | `0x60` | `0x60` | yes |
+| N=4，span `0x60` | `03 03 03 03 00…` | 4 | `0x180` | `0x180` | `0x180` | yes |
+| N=31，span `0x60` | 31×`03` + `00` | 31 | `0xba0` | `0xc00` | `0xc00` | yes |
+| N=32，span `0x60` | 32×`03` + `00` | 32 | `0xc00` | `0xc00` | `0xc00` | yes |
+| aligned mixed `[0x20,0x40,0x60,0x80]` | `01 02 03 04 00…` | 4 | `0x140` | `0x140` | `0x140` | yes |
+| zero | all `00` | 0 | 0 | 0 | 0 | yes |
+| 64 nonzero | 64×`01` | 64 | `0x800` | `0x800` | `0x800` | yes；`truncated_at_limit` |
+| N=1 + wrong total | `03 00…` | 1 | `0x60` | `0x60` | `0x40` | **no** |
+| raw `[20,40,60,80]` | `00 01 01 02…` | 0 | 0 | 0 | 0 | yes（空列表；raw span 不可表示） |
+
+**Padding boundary：**
+
+- Host：`total <0x200` → align4；`total >=0x200` → align512。
+- SDK/MCU `hi_sdio_padding_xfercnt`：`len <=0x200` → align4；`len >0x200` → align512。
+- 在 `0x200` 這個點，兩者數值相同（`0x200` 已是 512 對齊）；其他值一致。
+
+**Host 不會做的檢查：**
+
+- 不讀 count byte；count 由 zero 終止推得。
+- 不檢查 `commreg_isvalid` / credit flag。
+- 不驗證 `span` 是否由 MCU `align_up(...,32)` 產生；只看到 `byte<<5`。
+- 不拒絕 zero 後的 trailing nonzero；zero 後直接停。
+- 不拒絕 64 個全非零；它會在 64 停止（`truncated_at_limit`），不是報錯。
+
+---
+
+## 4. Application payload 邊界
+
+`hcc_transfer_rx_data_handler` 先用 `oal_sdio_build_rx_list` 建 netbuf list，再用 `oal_sdio_transfer_list` 讀資料；之後 `hcc_adapt_rx_data_process` 解 HCC header。
+
+Header 解析（module `0x5da4`）：
+
+```asm
+5e1c  lbu  $3, 1($2)
+5e24  srl  $3, $3, 5
+5e28  andi $3, $3, 3
+5e2c  addiu $3, $3, 0x40     ; header_len = 0x40..0x43
+
+5e3c  lbu  $3, 2($2)
+5e40  lbu  $5, 3($2)
+5e44  srl  $3, $3, 4
+5e48  sll  $5, $5, 4
+5e4c  or   $5, $5, $3        ; 12-bit field
+5e50  sw   $5, 0x50($17)
+
+5ef0  lw   $5, 0xa4($17)     ; data pointer
+5ef4  subu $4, $4, $3
+5ef8  addu $3, $5, $3        ; data += header_len
+5efc  sw   $4, 0x50($17)
+5f00  sw   $3, 0xa4($17)
+```
+
+判讀：
+
+- `type = (byte0>>4)&7`。
+- `header_len = 0x40 + ((byte1>>5)&3)`，即 `0x40..0x43`。
+- bytes2/3 合成 12-bit field；host 把它寫入 netbuf length 欄位，並把 data pointer 加上 `header_len`。
+- type0 走 `wal_rx_data_proc(netbuf)`；type1/2/其他有不同 sink。
+- **application payload 起點 = netbuf data + header_len**（type1 host 路徑），不是 `comm_reg span` 的起點。
+- 12-bit field 是既有 kernel bridge 文件已描述的 `payload_len`（`(b2>>4)|(b3<<4)`）；本輪 host bytes 也直接支持這個欄位被寫入 netbuf length。
+- **type1**：`oal_send_user_msg(data+header_len, payload_len)`，所以 user payload 邊界是 `header_len + payload_len`。
+- **type0**：走 `wal_rx_data_proc` 的 WLAN data sink，不能把 type1 的 user payload 語義直接套到 type0。
+- 因此 host 的 `span` 只證 transport buffer；application payload 邊界由 HCC header 決定，span 不是 payload length；MCU 端 header 寫入者不在本 module。
+
+以目前 `span=0x60` 為例：header 0x40..0x43，transport buffer 扣掉 header 後最多約 0x1d..0x20 bytes；這與 L4 version 4 bytes 或 L2 dynamic 欄位 **不衝突**，但不能反推應用內容。
+
+---
+
+## 5. 證據等級
+
+| 項目 | 等級 |
+|---|---|
+| `oal_sdio_do_isr` 讀 `0x30/0x50` | L2 static（reloc + delay slot） |
+| `oal_sdio_build_rx_list` 的 byte+0x10、shift5、zero、loop64 | L2 static |
+| `oal_sdio_build_rx_list` 的 align4/512、block+8 compare | L2 static |
+| `oal_sdio_get_credit` 讀 `0x3c/4` | L2 static |
+| host `0x3c→CPU0x13c`、`0x40→CPU0x140` | L2 static（+0x100 與 source constants 交叉） |
+| host `block+0x10 = comm_reg` | strong，但仍非 runtime |
+| host `block+0x8 = MCU total` | **candidate/unknown**；MCU 寫 `g_sdio_info+0x30`，未見 0x138 write |
+| host validation of MCU count field | **不存在**；host 用 zero terminator |
+| application payload 邊界 | type1 header-strip L2（host bytes + 既有 kernel bridge 文件）；MCU producer 未證 |
+| runtime/wire | **空** |
+
+---
+
+## 6. 未解與最小物證
+
+未解：
+
+- `block+0x8`（CPU `0x138`）的寫入者；是否就是 MCU `g_sdio_info+0x30` total 的鏡像。
+- `commreg_isvalid` 與 `credit_isvalid` 是否被 host 其他地方讀取；本路徑沒有。
+- host 是否在其他未掃描函式用 direct `0x140` 或 alias 讀取；本輪只覆蓋 reloc-resolved callsites。
+- MCU 端 HCC header 寫入者；type0/其他 sink 與 type1 的 user payload 邊界不能互相套用。
+- zero word 的硬體語義；host 只把它當終止符。
+- runtime 的 `block+0x10` 是否真為 MCU `comm_reg`（需要 wire/RAM snapshot）。
+- target 的 raw span 是否可能非 32 對齊；目前合法 producer 是 align_up32。
+
+最小物證（本輪不採集）：
+
+1. 在 host `0xafb0`/`0x9818` 或 MCU `0x48d296` 取 runtime block bytes（含 `+0x8`/`+0x10`）。
+2. 確認 CPU `0x138` 的 writer（ROM/其他 module）。
+3. 取得 HCC header 定義或 SDK source，確認 12-bit field。
+4. 用一筆 L4 version 封包比對 `comm_reg` span、HCC header_len、payload bytes。
+5. 若要 L3：同時抓 host SDIO block 與 wire/Netlink，沒有就不宣稱 L3。
+
+---
+
+## 7. 變更與測試
+
+新增：
+
+- [HI3861L_SDIO_HOST_CONSUMER.md](HI3861L_SDIO_HOST_CONSUMER.md)
+- [sdio_host_consumer_evidence.json](../research/firmware/sdio_host_consumer_evidence.json)
+- [hi3861l_sdio_host_consumer.py](../research/firmware/hi3861l_sdio_host_consumer.py)
+- [test_hi3861l_sdio_host_consumer.py](../research/firmware/tests/test_hi3861l_sdio_host_consumer.py)
+
+更新：
+
+- `validate_hi3861l_acceptance.py` 加入 host analyzer normal/force 路徑。
+- `AGENT_HANDOFF.md`、`HI3861L_PENDING_CONSUMER.md`、`HI3861L_ROM_ABI_ACCEPTANCE_2026-10-25.md`、`HI3861L_KERNEL_BRIDGE.md`。
+
+驗證：
+
+```text
+baseline: 122 tests / OK
+final:    144 tests / OK
+runs:     19
+forced:   8 (all rc=1)
+inputs:   unchanged
+```
+
+- module SHA：`49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441`
+- MCU code SHA：`e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7`
+- 沒有 runtime、沒有 wire、沒有 target code 執行。

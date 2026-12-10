@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="64dp" android:background="@color/ci_bg" app:title="裝置資訊" app:titleTextColor="@color/ci_text" app:subtitleTextColor="@color/ci_muted" app:navigationIcon="@drawable/ic_ci_back" app:navigationContentDescription="返回"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+            <TextView style="@style/CiTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="相機健康狀態"/>
+            <TextView android:id="@+id/tvRefreshStatus" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:layout_marginTop="8dp" android:layout_marginBottom="20dp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:background="@drawable/ci_card" android:orientation="vertical" android:padding="20dp">
+                <TextView style="@style/CiSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="電池"/>
+                <TextView android:id="@+id/tvBattery" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="尚未取得" android:layout_marginTop="12dp"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:background="@drawable/ci_card" android:orientation="vertical" android:padding="20dp">
+                <TextView style="@style/CiSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SD 儲存空間"/>
+                <TextView android:id="@+id/tvStorage" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="尚未取得" android:layout_marginTop="12dp"/>
+                <ProgressBar android:id="@+id/sdStorageBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="16dp" android:max="100" android:progressTint="@color/ci_accent" android:progressBackgroundTint="@color/ci_border"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:background="@drawable/ci_card" android:orientation="vertical" android:padding="20dp">
+                <TextView style="@style/CiSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="裝置詳細資料"/>
+                <TextView android:id="@+id/tvTelemetry" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="尚未取得" android:layout_marginTop="12dp"/>
+                <TextView android:id="@+id/tvLan" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textIsSelectable="true"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:background="@drawable/ci_card" android:orientation="vertical" android:padding="20dp">
+                <TextView style="@style/CiSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_launch_section"/>
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchAutoOpenLiveView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/settings_auto_open_live_view"
+                    android:textColor="@color/ci_text"/>
+                <TextView style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/settings_auto_open_live_view_hint"/>
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnRefresh" style="@style/CiButton.Secondary" android:layout_width="match_parent" android:layout_height="52dp" android:text="重新整理" app:icon="@drawable/ic_ci_refresh" app:iconSize="20dp"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Pull SD segments on a slow schedule, leaving the camera alone between them.
+
+Why this is not `sd-fetch` in a loop
+------------------------------------
+Measured 2026-09-29 on this unit:
+
+* A 5-minute segment either arrives complete (302 s) or cut off at roughly
+  60-130 s. Both outcomes happen; which one you get is not something the
+  caller controls.
+* A failed connect attempt costs **129 s** before it gives up (2 internal
+  rounds), and the camera answers `CameraBusyError` the whole time.
+* After a replay the camera needs **minutes** before it will serve anyone,
+  and a batch that keeps retrying stays locked out for the rest of the run.
+  Three attempts with 240 s pauses between them still ended in six
+  consecutive `CameraBusyError`s.
+
+So the retry loop is the problem, not the solution: every attempt inside the
+recovery window is both wasted and, on the evidence, counter-productive. This
+script therefore treats a failure as "come back later" rather than "try
+harder": it makes **one** attempt per pass, and after a failed pass it stays
+away for a long, growing interval instead of reconnecting.
+
+The coverage philosophy is the other half. A 66 s window of a doorway is
+still 66 s in which somebody may have walked past, and the camera has
+already sent those bytes -- throwing them away to re-fetch the same head is
+paying twice for less. `sd-fetch` keeps such clips now and records their real
+duration; this script does not care whether a clip is complete, only that it
+is new.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+OKAM = Path("/home/pi/okam-watch/okam-watch")
+WORK = Path("/tmp/sd_pilot")
+STATE = Path("/home/pi/okam-watch/state/sd_campaign.json")
+
+
+def log(msg: str) -> None:
+    stamp = datetime.datetime.now().strftime("%H:%M:%S")
+    print(f"[{stamp}] {msg}", flush=True)
+
+
+def probe_span(mp4: Path) -> float:
+    rc = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(mp4)],
+        capture_output=True, text=True)
+    try:
+        return float(rc.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
+def load_queue(path: Path) -> list[dict]:
+    data = json.loads(path.read_text())
+    if isinstance(data, dict):
+        return list(data.get("segments", []))
+    return list(data)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--queue", required=True,
+                    help="JSON list of {name, when, size} chosen by a selector")
+    ap.add_argument("--attempts", type=int, default=1,
+                    help="attempts *per pass*. 1 is the measured-good answer; "
+                         "more just spends the recovery window")
+    ap.add_argument("--budget", type=float, default=900.0)
+    ap.add_argument("--min-pause", type=float, default=420.0,
+                    help="seconds to stay away after a failed pass")
+    ap.add_argument("--max-pause", type=float, default=1800.0)
+    ap.add_argument("--ok-pause", type=float, default=300.0,
+                    help="seconds to stay away after a successful pass")
+    ap.add_argument("--min-seconds", type=float, default=30.0,
+                    help="discard anything shorter than this; it is not a "
+                         "sample of the doorway")
+    ap.add_argument("--max-clips", type=int, default=0,
+                    help="stop after this many kept clips (0 = no limit)")
+    args = ap.parse_args()
+
+    queue = load_queue(Path(args.queue))
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    done: dict[str, dict] = {}
+    if STATE.is_file():
+        try:
+            done = json.loads(STATE.read_text()).get("clips", {})
+        except Exception:  # noqa: BLE001
+            done = {}
+
+    log(f"queue: {len(queue)} segments, {len(done)} already recorded")
+    kept = 0
+    pause = args.min_pause
+    for entry in queue:
+        if args.max_clips and kept >= args.max_clips:
+            log(f"reached --max-clips {args.max_clips}; stopping")
+            break
+        name = entry["name"]
+        clip_id = name.split("_")[0]
+        if clip_id in done:
+            log(f"skip {clip_id} (already have {done[clip_id]['duration_s']}s)")
+            continue
+        # A clip already on disk counts as collected even when this
+        # bookkeeping file does not know about it -- fetched by an earlier
+        # single `sd-fetch`, for instance. Without this check the pass
+        # re-fetches nothing (sd-fetch skips a file that is already there)
+        # but reports it as newly kept, inflating the coverage it claims.
+        on_disk = [p for p in WORK.glob(f"{clip_id[:8]}_*.mp4")
+                   if p.stem.split("_")[1:2] == [clip_id[8:]]]
+        if on_disk:
+            dur = probe_span(on_disk[0])
+            if dur >= args.min_seconds:
+                done[clip_id] = {"duration_s": round(dur, 1),
+                                 "bytes": on_disk[0].stat().st_size,
+                                 "note": "already on disk before this run"}
+                log(f"skip {clip_id} (already on disk, {dur:.0f}s)")
+                continue
+
+        log(f"one pass at {name} ({entry.get('size', 0)/1e6:.2f} MB listed)")
+        cmd = [str(Path.home() / "okam-venv/bin/python"),
+               str(OKAM / "sd-fetch"), "--budget", str(args.budget),
+               "--rounds", str(args.attempts), "--pause", "5", clip_id]
+        result = subprocess.run(cmd, cwd=str(OKAM), capture_output=True,
+                                text=True)
+        tail = [ln for ln in result.stdout.splitlines()
+                if ln.strip() and "WARN" not in ln]
+        for line in tail[-6:]:
+            log("  | " + line.strip())
+
+        mp4 = WORK / f"{clip_id[:8]}_{clip_id[8:]}.mp4"
+        if not mp4.is_file():
+            cands = sorted(WORK.glob(f"{clip_id[:8]}_*.mp4"))
+            mp4 = cands[0] if cands else mp4
+        duration = probe_span(mp4) if mp4.is_file() else 0.0
+
+        if duration >= args.min_seconds:
+            done[clip_id] = {
+                "duration_s": round(duration, 1),
+                "bytes": mp4.stat().st_size,
+                "kept_at": datetime.datetime.now().isoformat(timespec="seconds"),
+            }
+            kept += 1
+            STATE.write_text(json.dumps(
+                {"clips": done,
+                 "note": "campaign bookkeeping only; the corpus lives in "
+                         "state/nonfamily and is built by clipharvest"},
+                ensure_ascii=False, indent=1))
+            log(f"KEPT {clip_id} {duration:.0f}s "
+                f"({duration/300:.0%} of a full segment); {kept} this run, "
+                f"{len(done)} total")
+            pause = args.ok_pause
+        else:
+            if mp4.is_file():
+                log(f"discarded {mp4.name} ({duration:.0f}s < "
+                    f"{args.min_seconds:.0f}s)")
+                mp4.unlink(missing_ok=True)
+            log(f"FAILED {clip_id}; backing off {pause:.0f}s")
+            pause = min(pause * 1.6, args.max_pause)
+
+        log(f"staying away for {pause:.0f}s")
+        time.sleep(pause)
+
+    log(f"campaign finished: {kept} kept this run")
+    log("next: clipharvest, then corpus-far (neither touches the camera)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,15 @@
+{
+  "research/firmware/hi3861l_sdio_host_consumer.py": "afb0bc5114d2abb82e2db15c416ffd0de11ac0b468045e4c4252ff5898420dfd",
+  "research/firmware/tests/test_hi3861l_sdio_host_consumer.py": "e9089b1df94c642f12393d2246a06dd4f6c4d7778b3d51e1079c8820f79b5549",
+  "research/firmware/validate_hi3861l_acceptance.py": "ffbb2ec0566527d441613a540b8d3b916a2a1d8d5bf0dc79c0bd71be271bf013",
+  "research/firmware/sdio_host_consumer_evidence.json": "ed940156d00e23317b810a1ff78deae25acb917307bb539ba32cda6425312ec2",
+  "docs/HI3861L_SDIO_HOST_CONSUMER.md": "9a0bb59c627ea7ceb0399d071ffc4a0ed44f6512f729e8c8d3421dc40da59932",
+  "docs/HI3861L_HOST_ACCEPTANCE_2026-10-26.md": "47ca10344845d33a5c4b82f0d89115dc24c6fad5463e250d8b3f9b9f342ed3a3",
+  "docs/HI3861L_PAYLOAD_ROUNDTRIP_NEXT_PROMPT_2026-10-26.md": "f0743e8fd046346ed6ffb3398f9c9895a6cb7feee6245f84a52dd2aacdcbbc39",
+  "docs/AGENT_HANDOFF.md": "dcec7243b195297fc7730187cdfba64abbe44ec09e7f8b0cb5bb1985915df978",
+  "docs/HI3861L_KERNEL_BRIDGE.md": "bf3376970de635a72fb15e7290357688349e065e52d16e07d9d0285f121445a2",
+  "docs/HI3861L_PENDING_CONSUMER.md": "927214c4d229d2af6ce2aae5cf7250b4cd6e5357258e5b98fec00352d262c811",
+  "docs/HI3861L_PENDING_ACCEPTANCE_2026-10-25.md": "ea7d5e094e5b256462b9fa7dd2600ce932f464dd18dc31e3adc3906a6cebd515",
+  "docs/HI3861L_ROM_ABI_ACCEPTANCE_2026-10-25.md": "ca5d3425f1be48f747e395f3b615c40a3e236af7d1b24fcd9f022db09fc72b2f",
+  "docs/HI3861L_SDIO_HOST_NEXT_PROMPT_2026-10-25.md": "b53b55de69eeee771438b1bede8e11c96ed860f2aa160980a23febb3b64143fa"
+}

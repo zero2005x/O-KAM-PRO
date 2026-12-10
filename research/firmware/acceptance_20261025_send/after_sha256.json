@@ -1,0 +1,11 @@
+{
+  "research/firmware/hi3861l_send_object.py": "95e891926c1ada293ebdfd2e72345039fad546e7247899ba6834587c9ca03de7",
+  "research/firmware/hi3861l_send_arithmetic.py": "fed909ad0b044c358dd92947da9ad3a467ca83b3c94ac5b036aebd65b46f106c",
+  "research/firmware/hi3861l_response.py": "8cd94a4b428775ad4930a563febc47ffb966f2d7e916a6c5086fb9e79b4c778d",
+  "research/firmware/validate_hi3861l_acceptance.py": "88dbaae86fb0b52fc259621cd03a78f160ab691868a5031dbefd29fc92f36c54",
+  "research/firmware/tests/test_hi3861l_send_object.py": "700258f7c4f8a62b909c9520bf7b6406d88f9dd9284048f36cee1da72d5ff781",
+  "research/firmware/send_object_evidence.json": "9189ce1ec57e7857442c53b05fd28ac6e9046fbd5f73d2f75f3247c106075144",
+  "research/firmware/helper_evidence.json": "7d20b85720d5512ef01dd319df551a3fcd968e1c6078d35beacdda9671a1499b",
+  "docs/HI3861L_SEND_ACCEPTANCE_2026-10-25.md": "08a29bc329b97e07b283b1cd2f113c3e6542a5d4942da9788f9d45013d9f633b",
+  "docs/HI3861L_SEND_NEXT_PROMPT_2026-10-25.md": "85faea6be2a5994fd34b7e488d479b25c53cbeb769dad0f71ffe9a162fc62cd2"
+}

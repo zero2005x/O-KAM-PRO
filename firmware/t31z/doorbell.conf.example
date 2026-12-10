@@ -1,0 +1,41 @@
+# Copy this file to /mnt/sda0/doorbell.conf on the BMW1 microSD card.
+# Secrets stay on the SD card and are never compiled into firmware images.
+
+camera_id = bmw1
+
+# Home LAN Wi-Fi (2.4 GHz)
+wifi_ssid = YOUR_WIFI_SSID
+wifi_psk = YOUR_WIFI_PASSWORD
+# 0 = OPEN, 1 = WEP, 2 = WPA2-PSK, 3 = WPA/WPA2-PSK MIX (Hi3861 hi_wifi_auth_mode)
+wifi_auth_mode = 3
+
+# Home Raspberry Pi okam-hub media ingest endpoint (LAN only)
+hub_host = 192.0.2.50
+hub_port = 8080
+hub_token = REPLACE_WITH_HUB_API_TOKEN
+
+# LAN-only Hi3861L TCP keepalive & remote wakeup server on Pi
+keepalive_lan_mode = 1
+keepalive_host = 192.0.2.50
+keepalive_port = 9876
+keepalive_token = REPLACE_WITH_HUB_API_TOKEN
+keepalive_interval_sec = 30
+
+# Video & snapshot capture (GC2083/GC2063 Zeratul fastboot 2304x1296)
+width = 2304
+height = 1296
+fps = 15
+bitrate_kbps = 1500
+clip_seconds = 10
+warmup_frames = 10
+codec = h264
+
+# Low-power PIR & sleep behavior
+pir_enable = 1
+pir_sensitivity = 2
+sleep_enabled = 1
+stay_awake_sec = 8
+
+# Local offline queue on microSD (retained until Pi confirms HTTP 200/201)
+sd_queue_dir = /mnt/sda0/okam_queue
+sd_max_events = 200

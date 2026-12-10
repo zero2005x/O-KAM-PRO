@@ -1,0 +1,51 @@
+#!/bin/sh
+#
+# pre-commit — block the secret classes that have actually leaked into this
+# repository. Runs `tools/secret-scan/okam-secret-scan.py --staged`, which scans
+# **what the commit is about to write**, never the working tree, so a secret
+# cannot reach history by being staged while the file on disk looks fine.
+#
+# Install (from the repository root, one line, once per clone):
+#
+#     git config core.hooksPath hooks
+#
+# Undo:
+#
+#     git config --unset core.hooksPath
+#
+# The scan is pure Python 3 standard library; there is nothing to install and
+# nothing to break for environmental reasons. A missing scanner or a missing
+# python3 fails this hook loudly instead of pretending it passed — a hook that
+# silently skips is the failure mode this whole repository keeps fixing.
+#
+# Exceptions live in the repository, not in your shell:
+#   * a real exception is declared in tools/secret-scan/okam-secret-allowlist.json
+#     as (path, rule, reason) and is reviewed like any other change;
+#   * `OKAM_SECRET_SCAN_ALLOW='<reason>'` is an *emergency* hatch that only works
+#     while tools/secret-scan/okam-secret-bypass-budget.json declares a budget.
+#     An exported variable alone cannot approve a commit, and every use is logged
+#     to .git/okam-secret-scan/bypass-audit.log.
+#   * `git commit --no-verify` skips the hook entirely (git behaviour) and leaves
+#     no trace, which is exactly why it is not the documented route.
+#
+# The authoritative description is tools/secret-scan/README.md.
+#
+set -u
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+scanner="$here/../tools/secret-scan/okam-secret-scan.py"
+if [ ! -f "$scanner" ]; then
+    echo "pre-commit: okam-secret-scan.py not found at $scanner" >&2
+    echo "pre-commit: refusing to pass a secret check that never ran." >&2
+    echo "pre-commit: restore tools/secret-scan/okam-secret-scan.py, or commit with --no-verify deliberately." >&2
+    exit 1
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "pre-commit: python3 not found; okam-secret-scan.py could not run." >&2
+    echo "pre-commit: install python3, or commit with --no-verify deliberately." >&2
+    exit 1
+fi
+
+exec python3 "$scanner" --staged

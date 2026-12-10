@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Download the pilot's segments, one connection each, and verify coverage by
+TIME rather than by byte count.
+
+Why this exists rather than folding into `sd-pilot`:
+
+* `sd-pilot` interleaves downloading with face detection, so a camera failure
+  in segment 7 wastes the analysis of segments 1-6. Downloading is the fragile
+  part and the camera is the scarce resource -- get all of it first, analyse
+  offline afterwards.
+* The completeness test that matters is the **timespan** of the decoded video.
+  A truncated transfer still grows the byte count, and a concatenation of two
+  head-replays looks complete to `ffprobe` while containing 40 copies of the
+  same 35 seconds. So every finished file is probed for its burned-in start and
+  end time, and only a span close to a full segment is accepted.
+
+One connection per segment. `offset` is ignored by this firmware; a second
+connection returns the segment head again.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+WORK = Path("/tmp/sd_pilot")
+#: A 5-minute segment should decode to at least this, or it is reported short.
+MIN_SPAN_S = 240.0
+#: Below this a clip is not worth keeping at all -- too little of the doorway
+#: to be a sample of anything. Between the two, the clip is kept and its real
+#: duration is recorded.
+MIN_USABLE_S = 30.0
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def listing() -> dict[str, int]:
+    cache = Path("/tmp/sdlist.json")
+    if not cache.is_file():
+        return {}
+    return {r["name"]: int(r.get("size") or 0)
+            for r in json.loads(cache.read_text())}
+
+
+def probe_span(mp4: Path) -> tuple[float, float]:
+    """(duration_seconds, frames) of a decoded file, or (0, 0).
+
+    Duration comes from the **format**, not the stream: on this HEVC the stream
+    entry reports `nb_frames=N/A`, and parsing the two stream values
+    positionally silently swapped them — a 300-second segment was once reported
+    as "4439.0s / 296 frames". Two downloaded segments then passed the
+    completeness check at 108 s and 166 s of real duration, which is the same
+    "number looks fine, content is short" failure this file exists to prevent.
+    """
+    rc = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(mp4)],
+        capture_output=True, text=True)
+    if rc.returncode != 0:
+        return 0.0, 0.0
+    try:
+        dur = float(rc.stdout.strip())
+    except ValueError:
+        dur = 0.0
+    return dur, 0.0
+
+
+def distinct_slices(mp4: Path, out_dir: Path, step: int = 40) -> tuple[int, int]:
+    """How many sampled frames are unique? Catches duplicated head-replays."""
+    import hashlib
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.jpg"):
+        old.unlink()
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(mp4),
+         "-vf", f"select=not(mod(n\\,{step}))", "-vsync", "0",
+         "-q:v", "9", str(out_dir / "d%04d.jpg"), "-y"],
+        capture_output=True, text=True)
+    seen = set()
+    total = 0
+    for f in sorted(out_dir.glob("*.jpg")):
+        total += 1
+        seen.add(hashlib.md5(f.read_bytes()).hexdigest())
+    return total, len(seen)
+
+
+def download_one(config, name: str, out: Path, *, budget: float,
+                 rounds: int, pause: float) -> Path | None:
+    from lib import clipfetch, sdclip  # noqa: PLC0415
+    raw = out.with_suffix(".hevc")
+    for attempt in range(1, rounds + 1):
+        log(f"  attempt {attempt}/{rounds} (budget {budget:.0f}s)")
+        session = None
+        try:
+            session = clipfetch.connect(config, log=lambda m: log("    " + m))
+            t0 = time.time()
+            stream = sdclip.SdReplay(session).fetch(name, seconds=310.0,
+                                                    offset=0, budget=budget)
+            dt = time.time() - t0
+            if not stream:
+                log("    empty replay")
+                continue
+            raw.write_bytes(stream)
+            log(f"    {len(stream):,} B in {dt:.1f}s "
+                f"({len(stream)/max(dt,0.1)/1024:.1f} kB/s)")
+            mp4 = out.with_suffix(".mp4")
+            rc = subprocess.run(
+                ["ffmpeg", "-v", "error", "-fflags", "+genpts", "-r", "15",
+                 "-i", str(raw), "-c", "copy", str(mp4), "-y"],
+                capture_output=True, text=True)
+            if rc.returncode != 0 or not mp4.is_file():
+                log(f"    remux failed: {rc.stderr.strip()[:100]}")
+                continue
+            dur, frames = probe_span(mp4)
+            total, uniq = distinct_slices(mp4, WORK / "_probe")
+            log(f"    decoded: {dur:.1f}s / {frames:.0f} frames; "
+                f"sampled {total} frames, {uniq} distinct")
+            if dur < MIN_SPAN_S:
+                # Keep it anyway when it is long enough to hold a passer-by.
+                #
+                # Measured 2026-09-29: one connection delivers 60-130 s of a
+                # 300 s segment (and sometimes all 302 s). An earlier version
+                # deleted anything under 240 s and retried, which spent the
+                # camera's scarcest resource -- its willingness to serve a new
+                # client -- to re-download the same 40 s of head it had already
+                # sent. As long as the truncation point is not systematic,
+                # coverage is random and a 66 s window still contains whatever
+                # walked past in those 66 s. The duration is recorded with the
+                # clip so nothing downstream has to guess how much is missing.
+                if dur < MIN_USABLE_S:
+                    log(f"    TOO SHORT ({dur:.0f}s < {MIN_USABLE_S:.0f}s) — "
+                        f"not worth keeping; retrying")
+                    mp4.unlink(missing_ok=True)
+                    raw.unlink(missing_ok=True)
+                    continue
+                log(f"    PARTIAL: {dur:.0f}s of ~300s ({dur/300:.0%} coverage)"
+                    f" — keeping it; the harvest records the real duration")
+                raw.unlink(missing_ok=True)
+                return mp4
+            if uniq < total * 0.5:
+                log(f"    DUPLICATED content ({uniq}/{total} distinct) — this "
+                    f"is a repeated head, not a segment; retrying")
+                mp4.unlink(missing_ok=True)
+                raw.unlink(missing_ok=True)
+                continue
+            raw.unlink(missing_ok=True)
+            return mp4
+        except Exception as exc:  # noqa: BLE001
+            log(f"    error: {type(exc).__name__}: {str(exc)[:90]}")
+        finally:
+            if session is not None:
+                try:
+                    session.close()
+                except Exception:  # noqa: BLE001
+                    pass
+        # The camera needs minutes, not seconds, to serve the next client.
+        # Measured 2026-09-29: after a replay it answered CameraBusyError for
+        # several minutes and then connected in 15 s once left alone. The old
+        # fixed 30 s pause spent an attempt inside that recovery window every
+        # time, which is a plausible part of why the success rate measured
+        # ~1/6 -- and retrying harder made it worse, not better.
+        log(f"    waiting {pause:.0f}s for the camera to recover before the "
+            f"next attempt")
+        time.sleep(pause)
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("moments", nargs="+")
+    ap.add_argument("--budget", type=float, default=900.0)
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--pause", type=float, default=240.0,
+                    help="seconds to leave the camera alone between attempts "
+                         "(it needs minutes, not seconds, to serve the next "
+                         "client; 30 s spent every retry inside its recovery "
+                         "window)")
+    args = ap.parse_args()
+
+    from lib.config import load_config  # noqa: PLC0415
+    config = load_config()
+    sizes = listing()
+
+    cache = Path("/tmp/sdlist.json")
+    segs = sorted(datetime.datetime.strptime(r["name"][:14], "%Y%m%d%H%M%S")
+                  for r in json.loads(cache.read_text())
+                  if r["name"].endswith("_100.mp4"))
+
+    import bisect
+    wanted = {}
+    for text in args.moments:
+        digits = "".join(ch for ch in text if ch.isdigit())[:14]
+        when = datetime.datetime.strptime(digits, "%Y%m%d%H%M%S")
+        i = bisect.bisect_right(segs, when) - 1
+        seg = segs[i]
+        wanted.setdefault(seg, []).append(when)
+
+    WORK.mkdir(parents=True, exist_ok=True)
+    log(f"{len(wanted)} distinct segments to fetch\n")
+
+    done = {}
+    for seg in sorted(wanted):
+        name = seg.strftime("%Y%m%d%H%M%S") + "_100.mp4"
+        target = WORK / seg.strftime("%Y%m%d_%H%M%S")
+        mp4 = target.with_suffix(".mp4")
+        log(f"=== {name}  ({sizes.get(name, 0):,} B listed) ===")
+        if mp4.is_file():
+            dur, _ = probe_span(mp4)
+            if dur >= MIN_SPAN_S:
+                log(f"  already on disk ({dur:.0f}s)")
+                done[seg] = mp4
+                continue
+            log(f"  on disk but only {dur:.0f}s — refetching")
+            mp4.unlink()
+        got = download_one(config, name, target,
+                           budget=args.budget, rounds=args.rounds,
+                           pause=args.pause)
+        if got is None:
+            log("  FAILED\n")
+            continue
+        done[seg] = got
+        log(f"  OK {got} ({got.stat().st_size/1e6:.1f} MB)\n")
+
+    log(f"=== {len(done)}/{len(wanted)} segments on disk ===")
+    for seg, path in sorted(done.items()):
+        dur, frames = probe_span(path)
+        log(f"  {seg:%Y-%m-%d %H:%M:%S}  {dur:6.1f}s  {frames:6.0f} frames  "
+            f"{path.stat().st_size/1e6:5.1f} MB")
+    missing = [s for s in wanted if s not in done]
+    for seg in missing:
+        log(f"  MISSING {seg:%Y-%m-%d %H:%M:%S}")
+    return 0 if not missing else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

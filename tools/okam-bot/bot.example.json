@@ -1,0 +1,10 @@
+{
+  "poll_seconds": 15,
+  "cooldown_seconds": 90,
+  "save_dir": "shots",
+  "notify": {
+    "ntfy": {"server": "https://ntfy.sh", "topic": "CHANGE_ME_NTFY_TOPIC"},
+    "telegram": {"token": "", "chat_id": ""},
+    "discord": {"webhook": ""}
+  }
+}

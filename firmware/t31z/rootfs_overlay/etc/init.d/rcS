@@ -1,0 +1,77 @@
+#!/bin/sh
+# BMW1 T31Z open firmware boot script (replaces vendor encoder completely)
+# Preserves stock kernel 3.10.14-Archon, /system squashfs, tag_usr0_mtd, and hichannel.ko.
+# Includes SD-card recovery hatch (/mnt/sda0/recovery.sh) and LAN telnetd safety shell.
+
+export PATH=/system/bin:/bin:/sbin:/usr/bin:/usr/sbin
+export LD_LIBRARY_PATH=/system/lib:/usr/lib
+export SENSOR=gc2083
+export SOC_TYPE=SOC_T31Z
+
+hostname -F /etc/hostname 2>/dev/null
+echo /sbin/mdev > /proc/sys/kernel/hotplug
+/sbin/mdev -s
+
+ifconfig lo up
+
+insmod /lib/modules/3.10.14-Archon/tag_usr0_mtd.ko 2>/dev/null
+insmod /lib/modules/logdev.ko 2>/dev/null
+insmod /lib/modules/jz_sfc.ko 2>/dev/null
+insmod /lib/modules/squashfs.ko 2>/dev/null
+mount -t squashfs /dev/mtdblock4 /system 2>/dev/null
+
+# ZRAM swap (16 MB) matching stock 40 MB Linux DDR layout
+echo 100 > /proc/sys/vm/swappiness
+echo 16777216 > /sys/block/zram0/disksize
+mkswap /dev/zram0 >/dev/null 2>&1
+swapon /dev/zram0 >/dev/null 2>&1
+
+# Load SD/MMC + FAT/VFAT/exFAT + Hi3861L SDIO hichannel + PIR + battery fuel gauge
+# Exact module order & parameters verified from stock BMW1 encoder binary (L2)
+insmod /system/modules/fat.ko 2>/dev/null
+insmod /system/modules/vfat.ko 2>/dev/null
+insmod /lib/modules/exfat.ko 2>/dev/null
+insmod /lib/modules/mmc_core.ko 2>/dev/null
+insmod /lib/modules/jzmmc.ko 2>/dev/null
+insmod /lib/modules/mmc_block.ko 2>/dev/null
+insmod /lib/modules/hichannel.ko mcuVersion=1 2>/dev/null
+for w in 1 2 3 4 5 6; do
+    [ -d /sys/class/net/wlan0 ] && break
+    usleep 300000 2>/dev/null || sleep 1
+done
+insmod /lib/modules/pir_drv.ko 2>/dev/null
+insmod /lib/modules/cw_i2c.ko 2>/dev/null
+
+# Mount microSD card (/mnt/sda0) for doorbell.conf, offline queue, and recovery hatch
+mkdir -p /mnt/sda0
+for i in 1 2 3 4 5 6 7 8; do
+    /sbin/mdev -s 2>/dev/null
+    if [ -b /dev/mmcblk0p1 ]; then
+        mount -t vfat /dev/mmcblk0p1 /mnt/sda0 2>/dev/null || \
+        mount -t exfat /dev/mmcblk0p1 /mnt/sda0 2>/dev/null
+        break
+    elif [ -b /dev/mmcblk0 ]; then
+        mount -t vfat /dev/mmcblk0 /mnt/sda0 2>/dev/null || \
+        mount -t exfat /dev/mmcblk0 /mnt/sda0 2>/dev/null
+        break
+    fi
+    usleep 250000 2>/dev/null || sleep 1
+done
+
+# Always start local LAN recovery shell (telnetd on port 23)
+telnetd -l /bin/sh -p 23 &
+
+# Unbrickable microSD recovery hook: put recovery.sh on SD card to override boot
+if [ -f /mnt/sda0/stay_awake ]; then
+    touch /tmp/no_sleep
+fi
+if [ -f /mnt/sda0/recovery.sh ]; then
+    echo "[rcS] executing /mnt/sda0/recovery.sh" > /dev/console
+    sh /mnt/sda0/recovery.sh >> /mnt/sda0/recovery.log 2>&1
+    if [ -f /mnt/sda0/recovery_stop ]; then
+        exit 0
+    fi
+fi
+
+# Launch open T31Z doorbell daemon (zero vendor cloud binaries)
+/usr/bin/okam-fw >> /tmp/okam-fw.log 2>&1 &

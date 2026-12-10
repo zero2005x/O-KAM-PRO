@@ -1,0 +1,228 @@
+{
+  "detection": [
+    {
+      "name": "YuNet 640x360 (1 face)",
+      "median_ms": 6.43,
+      "mean_ms": 6.87,
+      "p95_ms": 8.64,
+      "stdev_ms": 0.87,
+      "note": "opencv_zoo, MIT, 232 KB"
+    },
+    {
+      "name": "YuNet 2304x1296 (live stream)",
+      "median_ms": 138.45,
+      "mean_ms": 139.6,
+      "p95_ms": 146.0,
+      "stdev_ms": 5.57,
+      "note": "8.1x the pixels of 640x360"
+    },
+    {
+      "name": "YuNet 640x360 (2 faces)",
+      "median_ms": 7.11,
+      "mean_ms": 7.58,
+      "p95_ms": 9.91,
+      "stdev_ms": 1.28,
+      "note": "cost is ~flat in #faces (single shot)"
+    },
+    {
+      "name": "SCRFD-500M (buffalo_sc) 640x640",
+      "median_ms": 15.34,
+      "mean_ms": 15.42,
+      "p95_ms": 16.3,
+      "stdev_ms": 0.79,
+      "note": "2.5 MB, non-commercial weights"
+    },
+    {
+      "name": "SCRFD-500M, live frame downscaled->640",
+      "median_ms": 15.45,
+      "mean_ms": 16.63,
+      "p95_ms": 21.5,
+      "stdev_ms": 2.78,
+      "note": "whole 2304x1296 squeezed to 640x640 (small faces shrink 3.6x)"
+    },
+    {
+      "name": "SCRFD-500M, live tiled (15 tiles)",
+      "median_ms": 323.99,
+      "mean_ms": 325.69,
+      "p95_ms": 328.79,
+      "stdev_ms": 26.62,
+      "note": "15 forward passes - the honest cost of full-res detection"
+    },
+    {
+      "name": "SCRFD-10G (buffalo_l) 640x640",
+      "median_ms": 193.82,
+      "mean_ms": 193.5,
+      "p95_ms": 249.2,
+      "stdev_ms": 43.01,
+      "note": "16.9 MB, non-commercial weights"
+    }
+  ],
+  "embedding": [
+    {
+      "name": "SFace / MobileFaceNet (ONNX)",
+      "median_ms": 21.25,
+      "mean_ms": 23.67,
+      "p95_ms": 26.38,
+      "stdev_ms": 10.82,
+      "note": "opencv_zoo, Apache-2.0, 37 MB"
+    },
+    {
+      "name": "ArcFace w600k_mbf (MobileFaceNet)",
+      "median_ms": 19.0,
+      "mean_ms": 19.0,
+      "p95_ms": 22.79,
+      "stdev_ms": 2.7,
+      "note": "buffalo_sc, non-commercial weights, 13.6 MB"
+    },
+    {
+      "name": "ArcFace w600k_r50 (ResNet-50)",
+      "median_ms": 174.83,
+      "mean_ms": 163.13,
+      "p95_ms": 179.33,
+      "stdev_ms": 21.4,
+      "note": "buffalo_l, non-commercial weights, 166 MB"
+    }
+  ],
+  "end2end": [
+    {
+      "name": "buffalo_sc: detect+align+embed",
+      "median_ms": 52.13,
+      "mean_ms": 57.13,
+      "p95_ms": 86.55,
+      "stdev_ms": 14.68,
+      "note": "SC? 640x360 cloud thumbnail, 1 face"
+    },
+    {
+      "name": "buffalo_sc on 2304x1296",
+      "median_ms": 53.75,
+      "mean_ms": 54.55,
+      "p95_ms": 58.78,
+      "stdev_ms": 5.2,
+      "note": "live P2P frame"
+    },
+    {
+      "name": "buffalo_l: detect+align+embed",
+      "median_ms": 973.47,
+      "mean_ms": 943.55,
+      "p95_ms": 1095.41,
+      "stdev_ms": 124.49,
+      "note": "heaviest realistic stack"
+    }
+  ],
+  "matching": [
+    {
+      "name": "cosine vs 100 x 512-d gallery",
+      "median_ms": 0.01,
+      "mean_ms": 0.01,
+      "p95_ms": 0.01,
+      "stdev_ms": 0.0,
+      "note": "negligible vs inference"
+    },
+    {
+      "name": "cosine vs 1000 x 512-d gallery",
+      "median_ms": 0.01,
+      "mean_ms": 2.55,
+      "p95_ms": 13.58,
+      "stdev_ms": 4.64,
+      "note": "negligible vs inference"
+    },
+    {
+      "name": "cosine vs 100 x 128-d gallery",
+      "median_ms": 0.0,
+      "mean_ms": 0.0,
+      "p95_ms": 0.0,
+      "stdev_ms": 0.0,
+      "note": "negligible vs inference"
+    }
+  ],
+  "small_face_detection": [
+    {
+      "face_w": 20,
+      "YuNet": 0,
+      "SCRFD-500M": 0,
+      "SCRFD-10G": 0,
+      "yunet_ms": 19.25
+    },
+    {
+      "face_w": 24,
+      "YuNet": 0,
+      "SCRFD-500M": 0,
+      "SCRFD-10G": 0,
+      "yunet_ms": 25.99
+    },
+    {
+      "face_w": 30,
+      "YuNet": 0,
+      "SCRFD-500M": 0,
+      "SCRFD-10G": 1,
+      "yunet_ms": 20.23
+    },
+    {
+      "face_w": 36,
+      "YuNet": 0,
+      "SCRFD-500M": 0,
+      "SCRFD-10G": 1,
+      "yunet_ms": 12.84
+    },
+    {
+      "face_w": 45,
+      "YuNet": 1,
+      "SCRFD-500M": 0,
+      "SCRFD-10G": 1,
+      "yunet_ms": 16.32
+    },
+    {
+      "face_w": 60,
+      "YuNet": 1,
+      "SCRFD-500M": 1,
+      "SCRFD-10G": 1,
+      "yunet_ms": 22.49
+    },
+    {
+      "face_w": 75,
+      "YuNet": 1,
+      "SCRFD-500M": 1,
+      "SCRFD-10G": 1,
+      "yunet_ms": 17.71
+    },
+    {
+      "face_w": 90,
+      "YuNet": 1,
+      "SCRFD-500M": 1,
+      "SCRFD-10G": 1,
+      "yunet_ms": 20.21
+    },
+    {
+      "face_w": 120,
+      "YuNet": 1,
+      "SCRFD-500M": 1,
+      "SCRFD-10G": 1,
+      "yunet_ms": 21.2
+    },
+    {
+      "face_w": 160,
+      "YuNet": 1,
+      "SCRFD-500M": 1,
+      "SCRFD-10G": 1,
+      "yunet_ms": 24.38
+    }
+  ],
+  "quality": [
+    {
+      "name": "Laplacian variance on 640x360 gray",
+      "median_ms": 0.95,
+      "mean_ms": 1.0,
+      "p95_ms": 1.24,
+      "stdev_ms": 0.17,
+      "note": "blur gate"
+    },
+    {
+      "name": "Laplacian variance on 112x112 face crop",
+      "median_ms": 0.06,
+      "mean_ms": 0.08,
+      "p95_ms": 0.16,
+      "stdev_ms": 0.07,
+      "note": "blur gate per face"
+    }
+  ]
+}

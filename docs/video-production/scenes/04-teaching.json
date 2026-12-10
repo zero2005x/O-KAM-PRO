@@ -1,0 +1,717 @@
+{
+ "vid": "04-teaching",
+ "topic": "teaching",
+ "title": {
+  "zh": "怎麼用證據驗證逆向工程的結論：從成功訊息到內容驗證",
+  "en": "How to verify a reverse-engineering conclusion: from success message to content check"
+ },
+ "chapter_label": {
+  "zh": "結語",
+  "en": "Closing"
+ },
+ "thumbnail": {
+  "zh": {
+   "accent": "amber",
+   "eyebrow": "教學 · 方法",
+   "headline": "看到成功訊息時，\n提出兩個替代解釋",
+   "sub": "五步方法，加上三題可以馬上練的判讀練習",
+   "chip": "含虛構紀錄練習"
+  },
+  "en": {
+   "accent": "amber",
+   "eyebrow": "TEACHING · METHOD",
+   "headline": "Two alternative\nexplanations",
+   "sub": "A five-step method and three practice records you can try now",
+   "chip": "SYNTHETIC RECORDS ONLY"
+  }
+ },
+ "title_card": {
+  "zh": {
+   "kicker": "逆向工程的方法課",
+   "text": "如何用證據驗證結論",
+   "sub": "核心學習成果：看到成功訊息時，能提出至少兩個替代解釋，並設計一項能區分它們的檢查。",
+   "audience": "不需要資安背景，需要願意懷疑"
+  },
+  "en": {
+   "kicker": "A METHOD CLASS IN REVERSE ENGINEERING",
+   "text": "How to verify a conclusion",
+   "sub": "Learning outcome: given a success message, state at least two alternative explanations and design one check that separates them.",
+   "audience": "No security background needed; scepticism required"
+  }
+ },
+ "end_card": {
+  "zh": {
+   "text": "把這五步帶走",
+   "sub": "觀察條件、寫下可推翻的假說、設計對照、驗證內容、更新結論。",
+   "note": "本片所有紀錄與畫面都是自行製作的虛構示例，不是任何真實裝置的日誌。本片教的是驗證方法，不教如何控制他人裝置。"
+  },
+  "en": {
+   "text": "Take these five steps with you",
+   "sub": "Observe the conditions, write falsifiable hypotheses, design a control, verify content, update the conclusion.",
+   "note": "Every record and screen in this video is a synthetic example made for teaching, not a log from any real device. This video teaches verification, not how to control anyone else's device."
+  }
+ },
+ "scenes": [
+  {
+   "sid": "outcome",
+   "chapter": {
+    "zh": "學習成果",
+    "en": "Learning outcome"
+   },
+   "zh": [
+    "這支影片只教一件事：看到成功訊息的時候，你能提出至少兩個替代解釋，並設計一項能區分它們的檢查。",
+    "為什麼是這件事？因為在逆向工程裡，最常見的錯誤不是拿不到資料，而是拿到資料之後太快相信它。",
+    "整個方法有五步：觀察、寫下可推翻的假說、設計對照實驗、驗證內容、更新結論。",
+    "中間會有三題練習，用的都是我為了教學自己做的虛構紀錄，不是任何真實裝置的日誌。"
+   ],
+   "en": [
+    "This video teaches one thing: given a success message, state at least two alternative explanations and design one check that separates them.",
+    "Why that? Because in reverse engineering the most common mistake is not failing to get data. It is believing the data too early.",
+    "The method has five steps: observe, write falsifiable hypotheses, design a control, verify content, update the conclusion.",
+    "There are three exercises in the middle, using synthetic records I built for teaching, not logs from any real device."
+   ],
+   "visual": {
+    "kind": "chain",
+    "data": {},
+    "zh": {
+     "title": "五步方法",
+     "steps": [
+      {
+       "label": "觀察",
+       "detail": "先讀請求的條件與回報的結果"
+      },
+      {
+       "label": "假說",
+       "detail": "寫下至少兩個，而且都要能被推翻"
+      },
+      {
+       "label": "對照實驗",
+       "detail": "只改一個變項，讓兩個解釋分開"
+      },
+      {
+       "label": "內容驗證",
+       "detail": "用輸出本身，不是用回報"
+      },
+      {
+       "label": "更新結論",
+       "detail": "寫下現在能說什麼、還不能說什麼"
+      }
+     ]
+    },
+    "en": {
+     "title": "The five-step method",
+     "steps": [
+      {
+       "label": "Observe",
+       "detail": "Read the request conditions and the reported result"
+      },
+      {
+       "label": "Hypotheses",
+       "detail": "Write at least two, and both must be falsifiable"
+      },
+      {
+       "label": "Control",
+       "detail": "Change one variable so the explanations separate"
+      },
+      {
+       "label": "Content check",
+       "detail": "Use the output, not the response"
+      },
+      {
+       "label": "Update",
+       "detail": "Write what can be said and what cannot"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "step1",
+   "chapter": {
+    "zh": "第一步：觀察",
+    "en": "Step one: observe"
+   },
+   "zh": [
+    "第一步是觀察，而觀察的重點是：把請求的條件和回報的結果分開記下來。",
+    "條件包含：帶了哪些參數、指定了哪一個檔案、用的是哪一條通道、耗掉多少時間。結果包含：回報了什麼、收到多少位元組、解出來是什麼。",
+    "這兩欄一定要分開，因為它們會互相掩護。同一個回報可以對應完全不同的內容，如果只記回報，你就失去了唯一的線索。",
+    "接下來的練習會用到一個觀念：條件不同，就不能拿來互相比較。這是對照實驗的前提。"
+   ],
+   "en": [
+    "Step one is observation, and the point of it is to record the request conditions and the reported result separately.",
+    "Conditions include which parameters were sent, which file was named, which channel was used, and how much time it took. Results include what was reported, how many bytes arrived, and what decoded.",
+    "The two columns have to stay apart, because they cover for each other. The same report can correspond to completely different content, and if you only record the report you have thrown away your only clue.",
+    "The exercises later rely on one idea: different conditions cannot be compared with each other. That is the precondition for a control experiment."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "兩欄要分開記",
+     "left": {
+      "tag": "條件",
+      "head": "我送了什麼",
+      "mock": "請求：參數與對象",
+      "body": "參數、指定檔案、通道、耗時。"
+     },
+     "right": {
+      "tag": "結果",
+      "head": "我收到什麼",
+      "mock": "結果：回報與內容",
+      "body": "回報內容、位元組數、解出的東西。"
+     }
+    },
+    "en": {
+     "title": "Keep two columns apart",
+     "left": {
+      "tag": "Conditions",
+      "head": "What I sent",
+      "mock": "Request: parameters and target",
+      "body": "Parameters, the file named, the channel, the time taken."
+     },
+     "right": {
+      "tag": "Result",
+      "head": "What I received",
+      "mock": "Result: response and content",
+      "body": "What it reported, how many bytes, what decoded."
+     }
+    }
+   }
+  },
+  {
+   "sid": "step2",
+   "chapter": {
+    "zh": "第二步：假說",
+    "en": "Step two: hypotheses"
+   },
+   "zh": [
+    "第二步是寫下假說，而唯一的硬性要求是：它必須可以被推翻。",
+    "「系統有問題」不是假說，因為沒有任何觀察能推翻它。",
+    "「回覆其實走另一條通道」是比較好的假說，因為它至少說出要去哪裡找資料。但要小心：在那條通道上收不到東西，不構成推翻——逾時、會話狀態、讀取方式都可能讓你收不到。",
+    "所以好的假說還要附上：什麼樣的觀察會讓我放棄它。"
+   ],
+   "en": [
+    "Step two is writing hypotheses, and the only hard requirement is that a hypothesis must be falsifiable.",
+    "The system is broken is not a hypothesis, because no observation can refute it.",
+    "The reply actually arrives on a different channel is a better hypothesis, because it at least says where to look. But be careful: receiving nothing on that channel does not refute it. A timeout, the session state, or the way you read the channel can all leave you with nothing.",
+    "So a good hypothesis also comes with the observation that would make you drop it."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "可推翻，才是假說",
+     "left": {
+      "tag": "不是假說",
+      "head": "系統有問題",
+      "mock": "無法否證",
+      "body": "沒有任何觀察能推翻它。"
+     },
+     "right": {
+      "tag": "是假說",
+      "head": "回覆走另一條通道",
+      "mock": "可否證",
+      "body": "在那條通道收到資料就成立，收不到就被推翻。"
+     }
+    },
+    "en": {
+     "title": "Falsifiable, or it is not a hypothesis",
+     "left": {
+      "tag": "Not a hypothesis",
+      "head": "The system is broken",
+      "mock": "Cannot be refuted",
+      "body": "No observation can refute it."
+     },
+     "right": {
+      "tag": "A hypothesis",
+      "head": "The reply arrives on another channel",
+      "mock": "Can be refuted",
+      "body": "Data there confirms it; no data there refutes it."
+     }
+    }
+   }
+  },
+  {
+   "sid": "step3",
+   "chapter": {
+    "zh": "第三步：對照實驗",
+    "en": "Step three: control"
+   },
+   "zh": [
+    "第三步是設計對照實驗：一次只改一個變項，其餘全部固定。",
+    "這個專案裡有一個很好用的例子。症狀是第一次播放歷史影片成功，之後全部失敗。",
+    "第一個假說是相機需要休息。要檢驗它，必須把「休息」和「第幾次」分開：如果是休息不夠，重新連線之後應該也要等；如果是次數，重新連線就應該可以回放。",
+    "實測結果是：重新連線後的回放仍然可能是零位元組，恢復期也沒有被重連清掉。所以這個對照實驗的結果是「沒有區分出來」，不是「假說被推翻」。",
+    "真正的收穫是原本的假說太粗：後續資料把規律收窄成「每個連線至多一次有效回放」。"
+   ],
+   "en": [
+    "Step three is designing a control: change one variable at a time and hold the rest fixed.",
+    "There is a good example in this project. The symptom was that the first historical playback worked and everything after it failed.",
+    "The first hypothesis was that the camera needs rest. To test it you have to separate rest from which attempt this is: if rest were the cause, reconnecting should still need a wait; if the attempt count were the cause, a reconnected session should replay.",
+    "The measurement came back inconclusive: after reconnecting the replay could still return zero bytes, and the recovery window was not cleared by the reconnect. So the control did not separate the two explanations; it did not refute one of them.",
+    "The real gain was that the original hypothesis was too coarse. Later data narrowed the rule to at most one effective replay per connection."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "把兩個解釋分開",
+     "left": {
+      "tag": "假說 A",
+      "head": "相機需要休息",
+      "mock": "預測：等待會有效",
+      "body": "若是這個原因，重新連線後也應該要等。"
+     },
+     "right": {
+      "tag": "假說 B",
+      "head": "一次連線只服務一次",
+      "mock": "預測：重連即成功",
+      "body": "若是這個原因，重新連線後應立刻可用。"
+     }
+    },
+    "en": {
+     "title": "Separating two explanations",
+     "left": {
+      "tag": "Hypothesis A",
+      "head": "The camera needs rest",
+      "mock": "Predicts: waiting helps",
+      "body": "If this were the cause, reconnecting would still need a wait."
+     },
+     "right": {
+      "tag": "Hypothesis B",
+      "head": "One replay per session",
+      "mock": "Predicts: a reconnect serves the next replay",
+      "body": "If this were the cause, a fresh session should replay. Measured: it also came back empty, so the test was inconclusive and B was narrowed, not confirmed."
+     }
+    }
+   }
+  },
+  {
+   "sid": "step4",
+   "chapter": {
+    "zh": "第四步：內容驗證",
+    "en": "Step four: content check"
+   },
+   "zh": [
+    "第四步是最重要的一步：用輸出本身驗證，不要用回報驗證。回報是對方說的，內容是你手上有的。",
+    "在這台受測相機上，內容驗證特別好用，因為它把時間烙印在畫面上。所以我可以解碼一格，讀出畫面裡的時間，再跟我要的檔案比對。",
+    "這是這台裝置上的強證據，不是所有逆向情境的唯一充分證據。如果輸出沒有這種內在特徵，就得靠別的：例如同一段重複抓兩次是否位元組相同。重點是驗證必須來自輸出，不能來自呼叫端的自我宣告。"
+   ],
+   "en": [
+    "Step four is the important one: verify with the output itself, not with the report. The report is what the other side said; the content is what you are holding.",
+    "On this test camera the content check is unusually convenient, because the time is burned into the picture. So I can decode one frame, read the time inside it, and compare it with the file I asked for.",
+    "That is strong evidence on this device; it is not the only sufficient evidence in every reverse-engineering situation. If the output has no such intrinsic mark you fall back on other properties, such as whether fetching the same clip twice gives identical bytes. Verification has to come from the output, never from the caller's own announcement."
+   ],
+   "visual": {
+    "kind": "statement",
+    "data": {},
+    "zh": {
+     "kicker": "第四步",
+     "text": "驗證必須來自輸出，不能來自呼叫端的自我宣告。",
+     "sub": "回報是對方說的；內容是你手上有的。衝突的時候，只有內容算證據。"
+    },
+    "en": {
+     "kicker": "Step four",
+     "text": "Verification has to come from the output, never from the caller's own announcement.",
+     "sub": "The response is what the other side said; the content is what you are holding. When they conflict, only the content counts."
+    }
+   }
+  },
+  {
+   "sid": "ex1",
+   "chapter": {
+    "zh": "練習一",
+    "en": "Exercise one"
+   },
+   "zh": [
+    "現在換你判斷。下面三題用的都是我自製的虛構紀錄。",
+    "第一題。請求指定了要一段歷史影片，但沒有帶那個必要參數。回報成功，收到一串真實影像，解碼出完整的一格。",
+    "先自己想一下：這是歷史畫面，還是即時畫面？",
+    "答案是即時畫面。這題的關鍵在條件欄，不在結果欄：請求少了必要參數，而缺它的時候相機會靜默轉發即時畫面。只看結果欄的話，這一題完全正常。"
+   ],
+   "en": [
+    "Now it is your turn. All three use synthetic records I made for this exercise.",
+    "Number one. The request asked for a historical recording but did not carry the required parameter. It reported success, real picture data arrived, and a complete frame decoded.",
+    "Think first: is this historical, or live?",
+    "It is live. The key is in the conditions column, not the results column: the request was missing a required parameter, and without it the camera silently relays the live picture. Reading only the results column, this looks entirely normal."
+   ],
+   "visual": {
+    "kind": "quiz",
+    "data": {
+     "reveal": [
+      {
+       "label": "答案：即時畫面",
+       "detail": "缺必要參數時會靜默轉發即時畫面。",
+       "ok": false
+      },
+      {
+       "label": "線索在條件欄",
+       "detail": "結果欄看起來完全正常，問題出在請求。",
+       "ok": true
+      }
+     ]
+    },
+    "zh": {
+     "title": "這是歷史還是即時？",
+     "record_title": "虛構紀錄（教學示例，非真實日誌）",
+     "record": [
+      "request  = historical replay",
+      "required param = absent",
+      "result   = success",
+      "bytes    = 411,710",
+      "frame    = 2304x1296, complete"
+     ],
+     "record_note": "條件欄與結果欄要分開讀"
+    },
+    "en": {
+     "title": "Live or historical?",
+     "record_title": "Synthetic record (teaching example, not a real log)",
+     "record": [
+      "request  = historical replay",
+      "required param = absent",
+      "result   = success",
+      "bytes    = 411,710",
+      "frame    = 2304x1296, complete"
+     ],
+     "record_note": "Read the conditions column and the result column separately",
+     "reveal": [
+      {
+       "label": "Answer: we cannot tell from this record alone",
+       "detail": "A success response plus one frame does not say whether the content is live or historical.",
+       "ok": false
+      },
+      {
+       "label": "What the missing parameter means",
+       "detail": "On this camera, omitting it makes the live picture be relayed silently, so the plausible explanations include both.",
+       "ok": true
+      },
+      {
+       "label": "The check that separates them",
+       "detail": "Decode a frame and compare its burned-in time with the recording that was requested.",
+       "ok": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "ex2",
+   "chapter": {
+    "zh": "練習二",
+    "en": "Exercise two"
+   },
+   "zh": [
+    "第二題。請求帶齊了參數，指定的是七天前的一段錄影。回報成功，收到影像，解出來的那一格，畫面裡烙印的時間是七天前的日期，跟檔名相符。",
+    "這是歷史畫面，還是即時？",
+    "這是歷史畫面。這一題有內容驗證的證據：畫面裡的時間戳與指定檔案相符。這是唯一足夠的證據形式。",
+    "要小心的是：這一題很容易被答對，卻很容易在真實情境裡被誤用。因為如果只看到「成功」就下結論，你在第一題也會得到同樣的答案，而第一題是錯的。"
+   ],
+   "en": [
+    "Number two. The request carried every parameter, naming a recording from seven days ago. It reported success, picture data arrived, and the frame that decoded carries a burned-in date of seven days ago, matching the file name.",
+    "Historical, or live?",
+    "It is historical. This one has content evidence: the timestamp inside the picture matches the requested file. That is the only sufficient form of evidence.",
+    "Be careful here. This question is easy to answer correctly and just as easy to misuse in practice, because if you conclude from the success message alone you would give the same answer to question one, and question one was wrong."
+   ],
+   "visual": {
+    "kind": "quiz",
+    "data": {
+     "reveal": [
+      {
+       "label": "答案：歷史畫面",
+       "detail": "烙印時間與指定檔案的宣稱時間相符。",
+       "ok": true
+      },
+      {
+       "label": "憑什麼？",
+       "detail": "只有畫面裡的時間戳能區分歷史與即時。",
+       "ok": true
+      }
+     ]
+    },
+    "zh": {
+     "title": "這一題多了什麼證據？",
+     "record_title": "虛構紀錄（教學示例，非真實日誌）",
+     "record": [
+      "request  = historical replay",
+      "required param = present",
+      "requested file = 7 days ago",
+      "result   = success",
+      "burned-in time = same day, matches file"
+     ],
+     "record_note": "內容驗證通過：烙印時間與指定檔案相符"
+    },
+    "en": {
+     "title": "What evidence does this record add?",
+     "record_title": "Synthetic record (teaching example, not a real log)",
+     "record": [
+      "request  = historical replay",
+      "required param = present",
+      "requested file = 7 days ago",
+      "result   = success",
+      "burned-in time = same day, matches file"
+     ],
+     "record_note": "Content check passes: the burned-in time matches the requested file",
+     "reveal": [
+      {
+       "label": "Answer: this is the requested recording",
+       "detail": "The burned-in time matches the claimed time of the requested file.",
+       "ok": true
+      },
+      {
+       "label": "Why this is strong here",
+       "detail": "On this camera the time is burned into the picture, so live and historical content can be told apart.",
+       "ok": true
+      },
+      {
+       "label": "Why it is not universal",
+       "detail": "It works because this device stamps its pictures. Without such a mark you need another intrinsic property of the output.",
+       "ok": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "ex3",
+   "chapter": {
+    "zh": "練習三",
+    "en": "Exercise three"
+   },
+   "zh": [
+    "第三題。請求也帶齊了參數，指定的是一週前的錄影。回報成功，收到影像。但畫面裡烙印的時間，是今天。",
+    "這一題的答案是：目前不能確認這是要的那一段。條件對了、回報對了，但內容與指定對象不符。",
+    "這是最容易被漏掉的一題，因為它同時具備成功訊息與看起來正常的影像，唯一的破口是那個時間戳。",
+    "實務上的處理是：先把這一筆記下來，不要因為重試成功就當作沒事。同一輪觀察裡，有些不符合的請求重試後仍然不符合，也有些後來的嘗試是成功的，所以單次重試不構成結論。下一步是把條件一次改一個，找出哪個條件沒有被真正採用。"
+   ],
+   "en": [
+    "Number three. The request also carried every parameter, naming a recording from a week ago. It reported success and picture data arrived. But the time burned into the picture is today.",
+    "The answer is that we cannot confirm this is the requested recording. The conditions were right, the response was right, and the content does not match the request.",
+    "This is the easiest one to miss, because it has both a success message and a normal looking picture. The only break is that timestamp.",
+    "In practice: record the case, and do not treat a later success as if nothing happened. In the same round of observations some mismatches persisted across retries and some later attempts succeeded, so a single retry is not a conclusion either way. The next step is to change one condition at a time until the parameter that was not honoured becomes visible."
+   ],
+   "visual": {
+    "kind": "quiz",
+    "data": {
+     "reveal": [
+      {
+       "label": "答案：不是指定的那一段",
+       "detail": "內容與請求不符，唯一破口是烙印時間。",
+       "ok": false
+      },
+      {
+       "label": "處置：先記錄，不要重試",
+       "detail": "代表某個條件沒有被真正採用。",
+       "ok": true
+      }
+     ]
+    },
+    "zh": {
+     "title": "條件對了，內容卻不對",
+     "record_title": "虛構紀錄（教學示例，非真實日誌）",
+     "record": [
+      "request  = historical replay",
+      "required param = present",
+      "requested file = 7 days ago",
+      "result   = success",
+      "burned-in time = today"
+     ],
+     "record_note": "條件與回報都對，內容與指定對象不符"
+    },
+    "en": {
+     "title": "Conditions right, content wrong",
+     "record_title": "Synthetic record (teaching example, not a real log)",
+     "record": [
+      "request  = historical replay",
+      "required param = present",
+      "requested file = 7 days ago",
+      "result   = success",
+      "burned-in time = today"
+     ],
+     "record_note": "Conditions and response are fine; the content does not match the request",
+     "reveal": [
+      {
+       "label": "Answer: this is not the recording that was requested",
+       "detail": "The content does not match the request; the only break is the burned-in time.",
+       "ok": false
+      },
+      {
+       "label": "What to do next",
+       "detail": "Record the case and stop treating the response as proof. Some mismatches here persist across attempts and some succeed on a later attempt, so a retry is not a conclusion either way.",
+       "ok": true
+      },
+      {
+       "label": "Next check to separate explanations",
+       "detail": "Repeat with one condition changed at a time, so the parameter that was not honoured becomes visible.",
+       "ok": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "step5",
+   "chapter": {
+    "zh": "第五步：更新結論",
+    "en": "Step five: update"
+   },
+   "zh": [
+    "第五步是把結論更新，而且要用兩個句子寫：現在能說什麼，以及還不能說什麼。",
+    "可以說：回放已在真機上驗證，證據是畫面裡烙印的時間與指定檔名相符。還不能說：其他機型或韌體的行為相同。",
+    "可以說：入庫照片與門口影像的條件不一致，量到的事件照片臉寬中位數低於入庫門檻。還不能說：改用門口入庫之後，真人辨識率改善了多少。第二句通常比第一句重要。"
+   ],
+   "en": [
+    "Step five is updating the conclusion, and it takes two sentences: what can be said now, and what cannot.",
+    "What can be said: replay is verified on the real device, and the evidence is the burned-in time matching the requested file name. What cannot: other models or firmware behave the same way.",
+    "What can be said: the enrolment photos and the door images differ in conditions, and the measured median face width is below the enrolment gate. What cannot: how much the real-person recognition rate improved. The second sentence is usually the more important one."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "結論要寫兩句",
+     "left": {
+      "tag": "現在能說",
+      "head": "有證據支持的部分",
+      "mock": "可說：已驗證",
+      "body": "回放已在真機驗證，證據是烙印時間相符。"
+     },
+     "right": {
+      "tag": "還不能說",
+      "head": "證據不支持的部分",
+      "mock": "不可說：尚未量測",
+      "body": "其他機型、以及改善後的真人辨識率。"
+     }
+    },
+    "en": {
+     "title": "Write the conclusion in two sentences",
+     "left": {
+      "tag": "What can be said",
+      "head": "Supported by evidence",
+      "mock": "Can say: verified",
+      "body": "Replay was verified on this device; the burned-in time matched."
+     },
+     "right": {
+      "tag": "What cannot",
+      "head": "Not supported",
+      "mock": "Cannot say: not measured",
+      "body": "Other models or firmware, and the real-person recognition rate."
+     }
+    }
+   }
+  },
+  {
+   "sid": "ethics",
+   "chapter": {
+    "zh": "風險與倫理",
+    "en": "Risk and ethics"
+   },
+   "zh": [
+    "最後簡短講一下風險與研究倫理。",
+    "智慧攝影機的風險不只是「會不會被入侵」。這個專案裡更具體的是：雲端帳號是唯一的閘門，門後是明文與弱雜湊；事件照片的網址在有效期內不需要額外驗證。這些都是在自己的裝置上量到的，也只適用於受測的那一台。",
+    "倫理上有幾件事不能省：只在自己持有或有明確同意的裝置上做；被拍攝的人要知情；建立生物特徵範本要另外同意；留下可撤回的紀錄；不要教別人怎麼控制不屬於自己的裝置。"
+   ],
+   "en": [
+    "Finally, briefly, risk and research ethics.",
+    "The risk of a smart camera is not only whether it can be broken into. What this project found is more specific: the cloud account is the only gate, and behind it are clear text and weak hashing; event photo URLs need no further authentication while valid. All of it was measured on a device I own and applies to that one unit.",
+    "A few things in ethics are not optional: work only on devices you own or have explicit permission to test; the people being filmed must know; creating a biometric template needs consent of its own; keep a record that shows consent can be withdrawn; and do not teach others how to control a device that is not theirs."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "研究倫理的底線",
+     "items": [
+      "只在自己持有或有明確同意的裝置上進行。",
+      "被拍攝的人要知情；建立生物特徵範本要另外取得同意。",
+      "留下可以撤回同意的紀錄。",
+      "不教如何控制不屬於自己的裝置。"
+     ],
+     "highlight": "本片教的是驗證方法，不是操作配方"
+    },
+    "en": {
+     "title": "The floor for research ethics",
+     "items": [
+      "Work only on devices you own or have explicit permission to test.",
+      "The people filmed must know; creating a biometric template needs consent of its own.",
+      "Keep a record that shows consent can be withdrawn.",
+      "Do not teach how to control a device that is not yours."
+     ],
+     "highlight": "This film teaches verification, not a recipe for operating anything"
+    }
+   }
+  },
+  {
+   "sid": "close",
+   "chapter": {
+    "zh": "結語",
+    "en": "Closing"
+   },
+   "zh": [
+    "把這五步再唸一次：觀察條件、寫下可推翻的假說、設計對照、驗證內容、更新結論。",
+    "如果只能記一句，記這一句：看到成功訊息的時候，先提出兩個替代解釋，再設計一項能區分它們的檢查。",
+    "第一題答錯是正常的，因為那正是這個方法要防的錯。"
+   ],
+   "en": [
+    "Once more, the five steps: observe the conditions, write falsifiable hypotheses, design a control, verify the content, update the conclusion.",
+    "If you keep only one sentence, keep this one: given a success message, state two alternative explanations and design one check that separates them.",
+    "Getting question one wrong is normal. That is exactly the mistake this method exists to prevent."
+   ],
+   "visual": {
+    "kind": "statement",
+    "data": {},
+    "zh": {
+     "kicker": "核心學習成果",
+     "text": "看到成功訊息時，提出兩個替代解釋，再設計一項能區分它們的檢查。",
+     "sub": "觀察 → 假說 → 對照 → 內容驗證 → 更新結論"
+    },
+    "en": {
+     "kicker": "The learning outcome",
+     "text": "Given a success message, state two alternative explanations and design one check that separates them.",
+     "sub": "Observe → hypothesise → control → verify content → update the conclusion"
+    }
+   }
+  }
+ ],
+ "youtube": {
+  "zh": {
+   "title": "如何用證據驗證逆向工程的結論：五步方法與三題判讀練習",
+   "hook": "看到「成功」的時候，你能提出兩個替代解釋，並設計一項能區分它們的檢查嗎？",
+   "paragraphs": [
+    "核心學習成果只有一個：看到成功訊息時，能提出至少兩個替代解釋，並設計一項能區分它們的檢查。",
+    "方法有五步：觀察（把請求條件與回報結果分開記）、假說（必須可否證）、對照實驗（一次只改一個變項）、內容驗證（用輸出本身，不用回報）、更新結論（寫下能說什麼與還不能說什麼）。",
+    "中段有三題練習，全部使用自行製作的虛構紀錄與合成畫面：相同的成功訊息與真實影格，觀眾要依請求條件、時間戳與內容判斷是即時還是歷史。第一題的答案與第二題相反，而兩題的結果欄長得一樣——這正是這個方法要防的錯。",
+    "結尾簡述智慧攝影機的風險與研究倫理：只在自己持有或有明確同意的裝置上進行、被拍攝者要知情、建立生物特徵範本要另外取得同意，並且不教如何控制不屬於自己的裝置。"
+   ],
+   "chapters_intro": "章節：",
+   "tags_line": "關鍵詞：方法論、可否證假說、對照實驗、內容驗證、逆向工程、研究倫理",
+   "hashtags": [
+    "研究方法",
+    "逆向工程",
+    "證據",
+    "教學"
+   ]
+  },
+  "en": {
+   "title": "How to verify a reverse-engineering conclusion: a five-step method and three practice records",
+   "hook": "When something reports success, can you state two alternative explanations and design one check that separates them?",
+   "paragraphs": [
+    "One learning outcome: given a success message, state at least two alternative explanations and design one check that separates them.",
+    "Five steps. Observe — record the request conditions and the reported result in separate columns. Hypothesise — and the hypothesis must be falsifiable. Control — change one variable at a time. Verify content — with the output itself, never with the report. Update the conclusion — write what can be said and what cannot.",
+    "The middle section is three exercises, all using synthetic records and screens built for teaching. Each shows the same kind of success message and real frames; you decide from the request conditions, the timestamp and the content whether it is live or historical. The answer to exercise one is the opposite of exercise two, and their result columns look identical — which is exactly the mistake the method exists to prevent.",
+    "It closes with the risks of smart cameras and research ethics: work only on devices you own or have explicit permission to test, the people filmed must know, anyone whose biometric template is created must consent separately, and do not teach others how to control a device that is not theirs."
+   ],
+   "chapters_intro": "Chapters:",
+   "tags_line": "Keywords: methodology, falsifiable hypothesis, control experiment, content verification, reverse engineering, research ethics",
+   "hashtags": [
+    "ResearchMethods",
+    "ReverseEngineering",
+    "Evidence",
+    "Teaching"
+   ]
+  }
+ },
+ "opening_label": {
+  "zh": "學習成果",
+  "en": "Learning outcome"
+ }
+}

@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Pull a recording off the camera's SD card and recognise the people in it.
+
+The watcher judges a person from a live capture, which on this hardware means
+one or two frames and often a 640x360 fallback. A replayed segment is a
+different source entirely: 2304x1296, tens of frames, and the person is
+somewhere in the middle of it. That is what this tool exploits.
+
+`analyse` deliberately reports the single-frame verdict next to the fused one.
+The gap between them is the whole point -- a face that is turned away, motion
+blurred or half-occluded in the best frame is frequently clean two frames later,
+and a per-frame decision throws that away.
+
+Protocol: docs/P2P_SD_PLAYBACK.md. One replay per camera session; the camera
+needs roughly a minute of recovery afterwards, so this script fetches once.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib import clipfetch, clipjudge, sdclip  # noqa: E402
+from lib.config import build_engine, load_config, resolve_paths  # noqa: E402
+from lib.gallery import DEFAULT_MATCH_MARGIN, DEFAULT_MATCH_THRESHOLD, Gallery  # noqa: E402
+
+
+def log(message: str) -> None:
+    """Progress goes to stderr so stdout stays machine-readable.
+
+    `list --json` broke the first time because the session banner and the
+    JSON shared stdout.
+    """
+    print(message, file=sys.stderr, flush=True)
+
+
+# -- commands ---------------------------------------------------------------
+
+def cmd_list(config: dict, args) -> int:
+    session = clipfetch.connect(config, log=log)
+    try:
+        pages = None if args.pages == 0 else args.pages
+        recordings = sdclip.SdReplay(session).recordings(pages=pages)
+    finally:
+        session.close()
+    if args.json:
+        print(json.dumps([r.__dict__ for r in recordings], indent=2))
+        return 0
+    if not recordings:
+        log("no recordings listed")
+        return 1
+    log(f"{len(recordings)} recordings, {recordings[0].day} .. {recordings[-1].day}")
+    for recording in recordings[-args.limit:] if args.limit else recordings:
+        log(f"  {recording.name}  {recording.size:>10,} B")
+    return 0
+
+
+def cmd_get(config: dict, args) -> int:
+    destination = Path(args.out or f"{args.name.rsplit('.', 1)[0]}.mp4")
+    started = time.time()
+    stream = clipfetch.replay_with_retry(
+        config, args.name, seconds=args.seconds, offset=args.offset, log=log
+    )
+    if not stream:
+        log("no media returned after every attempt")
+        return 1
+    sdclip.decode_frames(stream, destination)
+    log(f"wrote {destination} ({destination.stat().st_size:,} B) in {time.time() - started:.0f}s")
+    return 0
+
+
+def cmd_analyse(config: dict, args) -> int:
+    engine = build_engine(config)
+    gallery = Gallery.load(config["paths"]["gallery"])
+    if not gallery.active:
+        log("gallery is empty; enrol someone first")
+        return 1
+
+    started = time.time()
+    stream = clipfetch.replay_with_retry(
+        config, args.name, seconds=args.seconds, offset=args.offset, log=log
+    )
+    if not stream:
+        log("no media returned after every attempt")
+        return 1
+    log(f"replayed {len(stream):,} B in {time.time() - started:.0f}s")
+
+    frames = sdclip.grab_frames(stream, args.frames, step=args.step)
+    log(f"decoded {len(frames)} frames (every {args.step}th)")
+    if not frames:
+        log("nothing decodable")
+        return 1
+
+    if args.save:
+        for index, jpeg in enumerate(frames):
+            Path(args.save).mkdir(parents=True, exist_ok=True)
+            (Path(args.save) / f"frame{index:03d}.jpg").write_bytes(jpeg)
+
+    found, usable_frames, _any_face = clipjudge.observations(engine, frames)
+    log(f"faces: {len(found)} usable across {usable_frames}/{len(frames)} frames")
+    if not found:
+        log("nobody detectable in this clip")
+        if args.save:
+            log(f"raw frames written to {args.save}")
+        return 1
+
+    rows = clipjudge.rank(gallery, found)
+    fused, why = clipjudge.verdict(rows, args.threshold, args.margin)
+    single = clipjudge.best_single_frame(engine, gallery, frames)
+
+    log("")
+    log(f"{'person':<20}{'best':>8}{'top3':>8}{'frames>=thr':>13}")
+    for row in rows[:6]:
+        name = row["person"].name or row["person"].person_id
+        log(f"{name:<20}{row['best']:>8.3f}{row['top3']:>8.3f}{row['frames']:>13}")
+    log("")
+
+    def describe(candidate: dict | None) -> str:
+        if candidate is None:
+            return "nobody"
+        return candidate["person"].name or candidate["person"].person_id
+
+    if single:
+        log(f"single best frame : frame {single['frame']:>3}  "
+            f"{single['name'] or '(unmatched)':<20} {single['similarity']:.3f}")
+    log(f"multi-frame fused : frame {fused['sample']['frame'] if fused else '-':>3}  "
+        f"{describe(fused):<20} {fused['best'] if fused else 0:.3f}  -> {why}")
+
+    if fused and single and fused["best"] > single["similarity"] + 0.01:
+        log(f"multi-frame beat the single frame by {fused['best'] - single['similarity']:.3f}")
+
+    if args.save and found:
+        saved = clipjudge.save_crops(found, Path(args.save) / "faces")
+        log(f"{saved} face crops written to {Path(args.save) / 'faces'}")
+    return 0 if fused else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", default=str(ROOT / "config.json"))
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    listing = sub.add_parser("list", help="recordings on the SD card")
+    listing.add_argument("--limit", type=int, default=15, help="0 for all")
+    listing.add_argument("--pages", type=int, default=1,
+                         help="pages to read, newest first; 0 for every page")
+    listing.add_argument("--json", action="store_true")
+    listing.set_defaults(func=cmd_list)
+
+    get = sub.add_parser("get", help="save one recording as MP4")
+    get.add_argument("name")
+    get.add_argument("--seconds", type=float, default=5.0)
+    get.add_argument("--offset", type=int, default=0, help="accepted but ignored by this firmware")
+    get.add_argument("--out")
+    get.set_defaults(func=cmd_get)
+
+    analyse = sub.add_parser("analyse", help="recognise people in one recording")
+    analyse.add_argument("name")
+    analyse.add_argument("--seconds", type=float, default=12.0)
+    analyse.add_argument("--offset", type=int, default=0)
+    analyse.add_argument("--frames", type=int, default=10, help="frames to decode")
+    analyse.add_argument("--step", type=int, default=8, help="take every Nth frame")
+    analyse.add_argument("--threshold", type=float, default=DEFAULT_MATCH_THRESHOLD)
+    analyse.add_argument("--margin", type=float, default=DEFAULT_MATCH_MARGIN)
+    analyse.add_argument("--save", help="directory for frames and face crops")
+    analyse.set_defaults(func=cmd_analyse)
+
+    args = parser.parse_args(argv)
+    config = resolve_paths(load_config(Path(args.config)))
+    try:
+        return args.func(config, args)
+    except RuntimeError as exc:
+        # clipfetch.connect raises this when the camera never answers. Report
+        # it as a failed run rather than a traceback: an unreachable camera is
+        # an expected outcome for this tool, not a bug in it.
+        log(str(exc))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

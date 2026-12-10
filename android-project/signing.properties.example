@@ -1,0 +1,46 @@
+# Signing configuration for sign-release.sh.
+#
+# Copy this file to `signing.properties` (gitignored) and fill it in.
+#
+#   cp signing.properties.example signing.properties
+#   chmod 600 signing.properties
+#
+# This file records WHERE the key is and how to open it. It does not make the
+# key safe by itself -- read docs/APP_SIGNING.md first, in particular the part
+# about the key currently in use and what changing it costs.
+#
+# Every value can be overridden by a command-line flag, and every value except
+# `keystore` has an environment equivalent. Flags win over this file, which
+# wins over the environment. That order is deliberate: a one-off invocation
+# should be able to point somewhere else without editing anything.
+
+# Path to the keystore. Absolute, or relative to the project root.
+keystore = /home/kali/.android/okam-release.jks
+
+# Key alias inside the keystore.
+ks_alias = okam
+
+# Store password and key password. These are the same for most keystores;
+# leave key_pass unset to reuse ks_pass.
+#
+# Leaving them blank makes sign-release.sh prompt-free but unable to sign --
+# it will fail with a clear message rather than guess. If you would rather not
+# store them here at all, delete these two lines and pass --ks-pass at signing
+# time, or export OKAM_KS_PASS / OKAM_KEY_PASS.
+ks_pass  =
+key_pass =
+
+# ---------------------------------------------------------------------------
+# The debug keystore, for reference (this is what the phone currently uses)
+# ---------------------------------------------------------------------------
+# The app installed on the test phone is signed with the standard Android debug
+# key, so updating it in place requires that same key:
+#
+#   keystore = /mnt/c/Users/<you>/.android/debug.keystore
+#   ks_alias = androiddebugkey
+#   ks_pass  = android
+#
+# sign-release.sh already falls back to it automatically when nothing else is
+# configured, because it is the only key that can currently update the
+# installed app. docs/APP_SIGNING.md explains why that is a problem and what
+# changing it involves.

@@ -1,0 +1,3575 @@
+{
+  "material": {
+    "firmware": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/firmware_48.101.170.15.bin",
+      "size": 7660872,
+      "sha256": "9390bee2aefeda95653c621cf8b650b7388e55c084a7ad362e76c0a5a77319c3",
+      "access": "read-only input"
+    },
+    "encoder": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/usr/bin/encoder",
+      "size": 5213900,
+      "sha256": "023518f571e323a16fe5d773e26e09866b4eed43f4fb0c1618d3283582ff57c5",
+      "access": "read-only input"
+    },
+    "partition_type99": {
+      "path": "(in-memory)",
+      "size": 378080,
+      "sha256": "3d9aeec7942c22b89e6de1a2b8e593b0625b77f5c16aecff2d1f5dab42a7404f",
+      "access": "derived in memory"
+    },
+    "payload_lzma": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_payload.lzma",
+      "size": 377105,
+      "sha256": "adda008066f593d9a0976ca6fbb02e92d860b6e0360080d296741b8583fedc96",
+      "access": "derived output"
+    },
+    "nested_container": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_nested.bin",
+      "size": 613968,
+      "sha256": "36a057d27227bbabf19c36b5ba1e62ab0068195fe47dc6d6b513602d7ef62c3d",
+      "access": "derived output"
+    },
+    "nested_body": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_body.bin",
+      "size": 613328,
+      "sha256": "b21bfc3f46cd72914f09e72742e144226ed6b954b9e4d82c9c9eb09e7172d71e",
+      "access": "derived output"
+    },
+    "riscv_code": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_code.bin",
+      "size": 613008,
+      "sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+      "access": "derived output"
+    }
+  },
+  "checks": {
+    "mips_resolver_tests": true,
+    "riscv_xref_tests": true,
+    "mcu_descriptor_62": true,
+    "version_handler_0xea42": true,
+    "version_handler_bytes": true,
+    "version_constants_10_104_166": true,
+    "version_payload_len_4": true,
+    "mcu_index_equals_host_index": true,
+    "name_diff_is_single_index_38": true,
+    "tx_index_0_maps_to_0x4c705c": true,
+    "tx_index_24_maps_to_0x4c7110": true,
+    "host_table_delta_0x410000": true,
+    "bltz_is_not_a_call": true,
+    "no_unresolved_direct_sites": true,
+    "input_hashes_unchanged": true,
+    "mips_addiu_24": true,
+    "mips_addiu_minus1_signed": true,
+    "mips_ori_ffff_zero_extended": true,
+    "mips_plain_24": true,
+    "mips_delay_override_unknown": true,
+    "riscv_positive_auipc_addi_lw": true,
+    "riscv_compressed_lui_c_addi_lw": true,
+    "riscv_negative_wrong_range": true,
+    "riscv_register_overwrite_no_stale_read": true,
+    "riscv_branch_clears_state": true,
+    "riscv_gp_relative": true,
+    "riscv_compressed_c_li_c_addi": true,
+    "riscv_compressed_c_mv": true,
+    "riscv_compressed_c_add": true,
+    "riscv_nonzero_load_base_auipc": true,
+    "riscv_absolute_ram_table_read": true,
+    "riscv_pointer_deref_unknown": true
+  },
+  "tests": {
+    "mips": {
+      "addiu_24": true,
+      "addiu_minus1_signed": true,
+      "ori_ffff_zero_extended": true,
+      "plain_24": true,
+      "delay_override_unknown": true
+    },
+    "riscv": {
+      "positive_auipc_addi_lw": true,
+      "compressed_lui_c_addi_lw": true,
+      "negative_wrong_range": true,
+      "register_overwrite_no_stale_read": true,
+      "branch_clears_state": true,
+      "gp_relative": true,
+      "compressed_c_li_c_addi": true,
+      "compressed_c_mv": true,
+      "compressed_c_add": true,
+      "nonzero_load_base_auipc": true,
+      "absolute_ram_table_read": true,
+      "pointer_deref_unknown": true,
+      "hits": [
+        32772
+      ]
+    },
+    "version_handler_bytes": {
+      "store_0x680a_at_sp9": true,
+      "store_0xa6_at_sp11": true,
+      "major_10": true,
+      "minor_104": true,
+      "patch_166": true,
+      "len_4": true,
+      "buffer_sp8": true,
+      "call_after_len": true
+    }
+  },
+  "container": {
+    "ok": true,
+    "partition": {
+      "size": 378080,
+      "sha256": "3d9aeec7942c22b89e6de1a2b8e593b0625b77f5c16aecff2d1f5dab42a7404f",
+      "crc32": "0x1527db44",
+      "alignment32": 0
+    },
+    "outer_header": {
+      "magic": "0x3c78961e",
+      "magic_ok": true,
+      "reserved_04": 0,
+      "header_size": 640,
+      "body_size": 377440,
+      "name": "Hi3861L",
+      "sub_magic": "0x444200f0",
+      "sub_magic_ok": true,
+      "total_size": 378080,
+      "field_38": 288,
+      "field_3c": 4128768,
+      "sha256_field": "bd7b72d10789daa310cbea256ca5fdd1feb0bd6abd48d4a67d3c7a5d67be6dcf",
+      "sha256_calc": "bd7b72d10789daa310cbea256ca5fdd1feb0bd6abd48d4a67d3c7a5d67be6dcf",
+      "sha256_ok": true,
+      "sha256_covers": "0x000..0x17f",
+      "padding_1a0_27f_zero": true,
+      "reserved_20_2f_zero": true,
+      "zero_40_17f": true,
+      "nonzero_u32": [
+        {
+          "offset": 0,
+          "value": 1014535710,
+          "hex": "0x3c78961e"
+        },
+        {
+          "offset": 8,
+          "value": 640,
+          "hex": "0x00000280"
+        },
+        {
+          "offset": 12,
+          "value": 377440,
+          "hex": "0x0005c260"
+        },
+        {
+          "offset": 16,
+          "value": 942893384,
+          "hex": "0x38336948"
+        },
+        {
+          "offset": 20,
+          "value": 4993334,
+          "hex": "0x004c3136"
+        },
+        {
+          "offset": 48,
+          "value": 1145176304,
+          "hex": "0x444200f0"
+        },
+        {
+          "offset": 52,
+          "value": 378080,
+          "hex": "0x0005c4e0"
+        },
+        {
+          "offset": 56,
+          "value": 288,
+          "hex": "0x00000120"
+        },
+        {
+          "offset": 60,
+          "value": 4128768,
+          "hex": "0x003f0000"
+        }
+      ]
+    },
+    "inner_header": {
+      "offset": 640,
+      "length": 320,
+      "magic": "0x3c78961e",
+      "magic_ok": true,
+      "reserved_04": 0,
+      "image_size": 4128768,
+      "version": 1,
+      "field_2c": 960,
+      "field_30": 377105,
+      "field_38": 0,
+      "field_3c": 0,
+      "hash_field_40_5f": "b8f7362f3b233299dfc0dcf4be1d349f3cadad0e47a4d2885ac977ef77e52c68",
+      "hash_matches": [],
+      "padding_60_13f_zero": true
+    },
+    "payload": {
+      "offset": 960,
+      "length": 377105,
+      "lzma": {
+        "format": "lzma1-alone (candidate)",
+        "props": "0x6e",
+        "dict_size": 65536,
+        "uncompressed_size_field": 613968,
+        "decompressed_size": 613968,
+        "ok": true,
+        "error": null
+      },
+      "trailer_offset": 378065,
+      "trailer_length": 15,
+      "trailer_hex": "000000000000000000000000000000",
+      "trailer_zero": true
+    },
+    "nested": {
+      "ok": true,
+      "magic": "0x3c78961e",
+      "magic_ok": true,
+      "header_size": 640,
+      "body_size": 613328,
+      "name": "Hi3861L",
+      "sub_magic": "0x444200f0",
+      "total_size": 613968,
+      "sha256_field": "c0fa18a14cbb9091a2dec85b0a983fd0c275d9c0dec353f7c325f79335b86956",
+      "sha256_calc": "c0fa18a14cbb9091a2dec85b0a983fd0c275d9c0dec353f7c325f79335b86956",
+      "sha256_ok": true,
+      "padding_1a0_27f_zero": true,
+      "body": {
+        "offset": 640,
+        "size": 613328,
+        "magic": "0x3c78961e",
+        "image_size": 4128768,
+        "version": 2,
+        "field_2c": 960,
+        "field_30": 608904,
+        "field_38": 609864,
+        "field_3c": 4096,
+        "hash_field_40_5f": "1845e93d0bfc5d7754608a896c42fb8eee1408cf8985fd60c235c0f8c299293a",
+        "hash_matches": [],
+        "code_offset": 320,
+        "code_first_u32": "0x0064e06f",
+        "code_head_hex": "6fe0640000000000000000000000000000000000000000000000000000000000",
+        "entropy_0_140": 1.3865,
+        "entropy_140_end": 7.262,
+        "alignment": {
+          "bytes": 613008,
+          "mod16": 0,
+          "blocks16": 38313,
+          "unique_blocks16": 37577,
+          "repeated_blocks16": 736
+        }
+      },
+      "header_hex": "1e96783c0000000080020000d05b09004869333836314c00000000000000000000000000000000000000000000000000f0004244505e09002001000000003f00"
+    },
+    "warnings": [],
+    "notes": [
+      "The inner 32-byte hash field and the nested body hash field do not match the tested SHA-256 candidates; this is retained as an unresolved semantic, not a structural failure."
+    ],
+    "limitations": [
+      "The 32-byte inner hash field and the nested body hash field do not match the tested SHA-256 candidates; their meaning (hash, HMAC, or signature) is unresolved.",
+      "The nested body is RISC-V-like code/data; no execution or full disassembly is performed here.",
+      "The 3861L bootloader's own verification policy is not observable from this host-side container.",
+      "Command IDs in the separate 45-byte host-command table are not resolved by this script."
+    ]
+  },
+  "address_checks": {
+    "host_table_file": "0x4ba0bc",
+    "host_table_vaddr": "0x8ca0bc",
+    "host_table_delta": "0x410000",
+    "host_table_delta_ok": true,
+    "rx_table_vaddr": "0x72377c",
+    "rx_table_delta": "0x400000",
+    "rx_table_delta_ok": true,
+    "gp": "0x8d91e0",
+    "table_minus_gp": "0xffff0edc",
+    "table_minus_gp_signed": -61732,
+    "outside_signed16": true
+  },
+  "name_comparison": {
+    "host_count": 61,
+    "mcu_count": 62,
+    "first_61_same": 60,
+    "differences": [
+      {
+        "index": 38,
+        "host": "cmd_3861l_check_sdio_trans",
+        "mcu": "cmd_3861_check_sdio_trans"
+      }
+    ],
+    "policy": "no aliasing: host and MCU strings are compared literally"
+  },
+  "host_table": [
+    {
+      "id": 0,
+      "name": "cmd_get_mac",
+      "file_offset": "0x4ba0bc",
+      "vaddr": "0x8ca0bc",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 1,
+      "name": "cmd_get_ip",
+      "file_offset": "0x4ba0e9",
+      "vaddr": "0x8ca0e9",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 2,
+      "name": "cmd_set_filter",
+      "file_offset": "0x4ba116",
+      "vaddr": "0x8ca116",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 3,
+      "name": "cmd_update",
+      "file_offset": "0x4ba143",
+      "vaddr": "0x8ca143",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 4,
+      "name": "cmd_power_on",
+      "file_offset": "0x4ba170",
+      "vaddr": "0x8ca170",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 5,
+      "name": "cmd_power_off",
+      "file_offset": "0x4ba19d",
+      "vaddr": "0x8ca19d",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 6,
+      "name": "cmd_get_hw_state",
+      "file_offset": "0x4ba1ca",
+      "vaddr": "0x8ca1ca",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 7,
+      "name": "cmd_get_wifi_mode",
+      "file_offset": "0x4ba1f7",
+      "vaddr": "0x8ca1f7",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 8,
+      "name": "cmd_start_ap",
+      "file_offset": "0x4ba224",
+      "vaddr": "0x8ca224",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 9,
+      "name": "cmd_stop_ap",
+      "file_offset": "0x4ba251",
+      "vaddr": "0x8ca251",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 10,
+      "name": "cmd_start_sta",
+      "file_offset": "0x4ba27e",
+      "vaddr": "0x8ca27e",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 11,
+      "name": "cmd_stop_sta",
+      "file_offset": "0x4ba2ab",
+      "vaddr": "0x8ca2ab",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 12,
+      "name": "cmd_wifi_scan",
+      "file_offset": "0x4ba2d8",
+      "vaddr": "0x8ca2d8",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 13,
+      "name": "cmd_scan_result",
+      "file_offset": "0x4ba305",
+      "vaddr": "0x8ca305",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 14,
+      "name": "cmd_wifi_connect",
+      "file_offset": "0x4ba332",
+      "vaddr": "0x8ca332",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 15,
+      "name": "cmd_wifi_disconnect",
+      "file_offset": "0x4ba35f",
+      "vaddr": "0x8ca35f",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 16,
+      "name": "cmd_get_wifi_connect_state",
+      "file_offset": "0x4ba38c",
+      "vaddr": "0x8ca38c",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 17,
+      "name": "cmd_enter_deep_sleep",
+      "file_offset": "0x4ba3b9",
+      "vaddr": "0x8ca3b9",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 18,
+      "name": "cmd_enter_udsleep",
+      "file_offset": "0x4ba3e6",
+      "vaddr": "0x8ca3e6",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 19,
+      "name": "cmd_set_pir_mode",
+      "file_offset": "0x4ba413",
+      "vaddr": "0x8ca413",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 20,
+      "name": "cmd_get_wakeup_reason",
+      "file_offset": "0x4ba440",
+      "vaddr": "0x8ca440",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 21,
+      "name": "cmd_set_ap_ssid",
+      "file_offset": "0x4ba46d",
+      "vaddr": "0x8ca46d",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 22,
+      "name": "cmd_system_reset",
+      "file_offset": "0x4ba49a",
+      "vaddr": "0x8ca49a",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 23,
+      "name": "cmd_set_dsleep_param",
+      "file_offset": "0x4ba4c7",
+      "vaddr": "0x8ca4c7",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 24,
+      "name": "cmd_get_wifi_version",
+      "file_offset": "0x4ba4f4",
+      "vaddr": "0x8ca4f4",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 25,
+      "name": "cmd_resume_register",
+      "file_offset": "0x4ba521",
+      "vaddr": "0x8ca521",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 26,
+      "name": "cmd_wait_network_sleep",
+      "file_offset": "0x4ba54e",
+      "vaddr": "0x8ca54e",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 27,
+      "name": "cmd_set_hb_timeout_time",
+      "file_offset": "0x4ba57b",
+      "vaddr": "0x8ca57b",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 28,
+      "name": "cmd_set_light_sleep_mode",
+      "file_offset": "0x4ba5a8",
+      "vaddr": "0x8ca5a8",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 29,
+      "name": "cmd_hi3861l_poweroff",
+      "file_offset": "0x4ba5d5",
+      "vaddr": "0x8ca5d5",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 30,
+      "name": "cmd_set_host_type",
+      "file_offset": "0x4ba602",
+      "vaddr": "0x8ca602",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 31,
+      "name": "cmd_get_reset_flag",
+      "file_offset": "0x4ba62f",
+      "vaddr": "0x8ca62f",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 32,
+      "name": "cmd_enter_dsleep_nowifi_mode",
+      "file_offset": "0x4ba65c",
+      "vaddr": "0x8ca65c",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 33,
+      "name": "cmd_set_tuya_sleep_param",
+      "file_offset": "0x4ba689",
+      "vaddr": "0x8ca689",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 34,
+      "name": "cmd_set_sys_time",
+      "file_offset": "0x4ba6b6",
+      "vaddr": "0x8ca6b6",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 35,
+      "name": "cmd_get_sys_time",
+      "file_offset": "0x4ba6e3",
+      "vaddr": "0x8ca6e3",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 36,
+      "name": "cmd_wait_ext_network_sleep",
+      "file_offset": "0x4ba710",
+      "vaddr": "0x8ca710",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 37,
+      "name": "cmd_wifi_sleep_wakeup_test",
+      "file_offset": "0x4ba73d",
+      "vaddr": "0x8ca73d",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 38,
+      "name": "cmd_3861l_check_sdio_trans",
+      "file_offset": "0x4ba76a",
+      "vaddr": "0x8ca76a",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 39,
+      "name": "cmd_ipv6_support",
+      "file_offset": "0x4ba797",
+      "vaddr": "0x8ca797",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 40,
+      "name": "cmd_set_sysreset_time",
+      "file_offset": "0x4ba7c4",
+      "vaddr": "0x8ca7c4",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 41,
+      "name": "cmd_set_cmcc_sleep_param",
+      "file_offset": "0x4ba7f1",
+      "vaddr": "0x8ca7f1",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 42,
+      "name": "cmd_close_keepa_conn",
+      "file_offset": "0x4ba81e",
+      "vaddr": "0x8ca81e",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 43,
+      "name": "cmd_exchange_to_uboot_sdio",
+      "file_offset": "0x4ba84b",
+      "vaddr": "0x8ca84b",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 44,
+      "name": "cmd_set_mac",
+      "file_offset": "0x4ba878",
+      "vaddr": "0x8ca878",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 45,
+      "name": "cmd_set_wifi_get_enhanced_mode",
+      "file_offset": "0x4ba8a5",
+      "vaddr": "0x8ca8a5",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 46,
+      "name": "cmd_set_wifi_set_enhanced_mode",
+      "file_offset": "0x4ba8d2",
+      "vaddr": "0x8ca8d2",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 47,
+      "name": "cmd_set_alarm_plan",
+      "file_offset": "0x4ba8ff",
+      "vaddr": "0x8ca8ff",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 48,
+      "name": "cmd_set_sleep_voltage",
+      "file_offset": "0x4ba92c",
+      "vaddr": "0x8ca92c",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 49,
+      "name": "cmd_set_battery_factor",
+      "file_offset": "0x4ba959",
+      "vaddr": "0x8ca959",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 50,
+      "name": "cmd_set_device_backup",
+      "file_offset": "0x4ba986",
+      "vaddr": "0x8ca986",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 51,
+      "name": "cmd_get_device_backup",
+      "file_offset": "0x4ba9b3",
+      "vaddr": "0x8ca9b3",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 52,
+      "name": "cmd_get_ip_v6",
+      "file_offset": "0x4ba9e0",
+      "vaddr": "0x8ca9e0",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 53,
+      "name": "cmd_network_check",
+      "file_offset": "0x4baa0d",
+      "vaddr": "0x8caa0d",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 54,
+      "name": "cmd_set_wifi_params",
+      "file_offset": "0x4baa3a",
+      "vaddr": "0x8caa3a",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 55,
+      "name": "cmd_reset_pir",
+      "file_offset": "0x4baa67",
+      "vaddr": "0x8caa67",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 56,
+      "name": "cmd_iperf_test",
+      "file_offset": "0x4baa94",
+      "vaddr": "0x8caa94",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 57,
+      "name": "cmd_get_iperf_results",
+      "file_offset": "0x4baac1",
+      "vaddr": "0x8caac1",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 58,
+      "name": "cmd_set_pir_type",
+      "file_offset": "0x4baaee",
+      "vaddr": "0x8caaee",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 59,
+      "name": "cmd_set_charge_wakeup_time",
+      "file_offset": "0x4bab1b",
+      "vaddr": "0x8cab1b",
+      "trailing5": "0000000000"
+    },
+    {
+      "id": 60,
+      "name": "cmd_set_reboot",
+      "file_offset": "0x4bab48",
+      "vaddr": "0x8cab48",
+      "trailing5": "0000000000"
+    }
+  ],
+  "mcu_table": [
+    {
+      "id": 0,
+      "name": "cmd_get_mac",
+      "body_offset": "0x864e4"
+    },
+    {
+      "id": 1,
+      "name": "cmd_get_ip",
+      "body_offset": "0x864f0"
+    },
+    {
+      "id": 2,
+      "name": "cmd_set_filter",
+      "body_offset": "0x864fc"
+    },
+    {
+      "id": 3,
+      "name": "cmd_update",
+      "body_offset": "0x8650c"
+    },
+    {
+      "id": 4,
+      "name": "cmd_power_on",
+      "body_offset": "0x86518"
+    },
+    {
+      "id": 5,
+      "name": "cmd_power_off",
+      "body_offset": "0x86528"
+    },
+    {
+      "id": 6,
+      "name": "cmd_get_hw_state",
+      "body_offset": "0x86538"
+    },
+    {
+      "id": 7,
+      "name": "cmd_get_wifi_mode",
+      "body_offset": "0x8654c"
+    },
+    {
+      "id": 8,
+      "name": "cmd_start_ap",
+      "body_offset": "0x86560"
+    },
+    {
+      "id": 9,
+      "name": "cmd_stop_ap",
+      "body_offset": "0x86570"
+    },
+    {
+      "id": 10,
+      "name": "cmd_start_sta",
+      "body_offset": "0x8657c"
+    },
+    {
+      "id": 11,
+      "name": "cmd_stop_sta",
+      "body_offset": "0x8658c"
+    },
+    {
+      "id": 12,
+      "name": "cmd_wifi_scan",
+      "body_offset": "0x8659c"
+    },
+    {
+      "id": 13,
+      "name": "cmd_scan_result",
+      "body_offset": "0x865ac"
+    },
+    {
+      "id": 14,
+      "name": "cmd_wifi_connect",
+      "body_offset": "0x865bc"
+    },
+    {
+      "id": 15,
+      "name": "cmd_wifi_disconnect",
+      "body_offset": "0x865d0"
+    },
+    {
+      "id": 16,
+      "name": "cmd_get_wifi_connect_state",
+      "body_offset": "0x865e4"
+    },
+    {
+      "id": 17,
+      "name": "cmd_enter_deep_sleep",
+      "body_offset": "0x86600"
+    },
+    {
+      "id": 18,
+      "name": "cmd_enter_udsleep",
+      "body_offset": "0x86618"
+    },
+    {
+      "id": 19,
+      "name": "cmd_set_pir_mode",
+      "body_offset": "0x8662c"
+    },
+    {
+      "id": 20,
+      "name": "cmd_get_wakeup_reason",
+      "body_offset": "0x86640"
+    },
+    {
+      "id": 21,
+      "name": "cmd_set_ap_ssid",
+      "body_offset": "0x86658"
+    },
+    {
+      "id": 22,
+      "name": "cmd_system_reset",
+      "body_offset": "0x86668"
+    },
+    {
+      "id": 23,
+      "name": "cmd_set_dsleep_param",
+      "body_offset": "0x8667c"
+    },
+    {
+      "id": 24,
+      "name": "cmd_get_wifi_version",
+      "body_offset": "0x86694"
+    },
+    {
+      "id": 25,
+      "name": "cmd_resume_register",
+      "body_offset": "0x866ac"
+    },
+    {
+      "id": 26,
+      "name": "cmd_wait_network_sleep",
+      "body_offset": "0x866c0"
+    },
+    {
+      "id": 27,
+      "name": "cmd_set_hb_timeout_time",
+      "body_offset": "0x866d8"
+    },
+    {
+      "id": 28,
+      "name": "cmd_set_light_sleep_mode",
+      "body_offset": "0x866f0"
+    },
+    {
+      "id": 29,
+      "name": "cmd_hi3861l_poweroff",
+      "body_offset": "0x8670c"
+    },
+    {
+      "id": 30,
+      "name": "cmd_set_host_type",
+      "body_offset": "0x86724"
+    },
+    {
+      "id": 31,
+      "name": "cmd_get_reset_flag",
+      "body_offset": "0x86738"
+    },
+    {
+      "id": 32,
+      "name": "cmd_enter_dsleep_nowifi_mode",
+      "body_offset": "0x8674c"
+    },
+    {
+      "id": 33,
+      "name": "cmd_set_tuya_sleep_param",
+      "body_offset": "0x8676c"
+    },
+    {
+      "id": 34,
+      "name": "cmd_set_sys_time",
+      "body_offset": "0x86788"
+    },
+    {
+      "id": 35,
+      "name": "cmd_get_sys_time",
+      "body_offset": "0x8679c"
+    },
+    {
+      "id": 36,
+      "name": "cmd_wait_ext_network_sleep",
+      "body_offset": "0x867b0"
+    },
+    {
+      "id": 37,
+      "name": "cmd_wifi_sleep_wakeup_test",
+      "body_offset": "0x867cc"
+    },
+    {
+      "id": 38,
+      "name": "cmd_3861_check_sdio_trans",
+      "body_offset": "0x867e8"
+    },
+    {
+      "id": 39,
+      "name": "cmd_ipv6_support",
+      "body_offset": "0x86804"
+    },
+    {
+      "id": 40,
+      "name": "cmd_set_sysreset_time",
+      "body_offset": "0x86818"
+    },
+    {
+      "id": 41,
+      "name": "cmd_set_cmcc_sleep_param",
+      "body_offset": "0x86830"
+    },
+    {
+      "id": 42,
+      "name": "cmd_close_keepa_conn",
+      "body_offset": "0x8684c"
+    },
+    {
+      "id": 43,
+      "name": "cmd_exchange_to_uboot_sdio",
+      "body_offset": "0x86864"
+    },
+    {
+      "id": 44,
+      "name": "cmd_set_mac",
+      "body_offset": "0x86880"
+    },
+    {
+      "id": 45,
+      "name": "cmd_set_wifi_get_enhanced_mode",
+      "body_offset": "0x8688c"
+    },
+    {
+      "id": 46,
+      "name": "cmd_set_wifi_set_enhanced_mode",
+      "body_offset": "0x868ac"
+    },
+    {
+      "id": 47,
+      "name": "cmd_set_alarm_plan",
+      "body_offset": "0x868cc"
+    },
+    {
+      "id": 48,
+      "name": "cmd_set_sleep_voltage",
+      "body_offset": "0x868e0"
+    },
+    {
+      "id": 49,
+      "name": "cmd_set_battery_factor",
+      "body_offset": "0x868f8"
+    },
+    {
+      "id": 50,
+      "name": "cmd_set_device_backup",
+      "body_offset": "0x86910"
+    },
+    {
+      "id": 51,
+      "name": "cmd_get_device_backup",
+      "body_offset": "0x86928"
+    },
+    {
+      "id": 52,
+      "name": "cmd_get_ip_v6",
+      "body_offset": "0x86940"
+    },
+    {
+      "id": 53,
+      "name": "cmd_network_check",
+      "body_offset": "0x86950"
+    },
+    {
+      "id": 54,
+      "name": "cmd_set_wifi_params",
+      "body_offset": "0x86964"
+    },
+    {
+      "id": 55,
+      "name": "cmd_reset_pir",
+      "body_offset": "0x86978"
+    },
+    {
+      "id": 56,
+      "name": "cmd_iperf_test",
+      "body_offset": "0x86988"
+    },
+    {
+      "id": 57,
+      "name": "cmd_get_iperf_results",
+      "body_offset": "0x86998"
+    },
+    {
+      "id": 58,
+      "name": "cmd_set_pir_type",
+      "body_offset": "0x869b0"
+    },
+    {
+      "id": 59,
+      "name": "cmd_set_charge_wakeup_time",
+      "body_offset": "0x869c4"
+    },
+    {
+      "id": 60,
+      "name": "cmd_set_reboot",
+      "body_offset": "0x869e0"
+    },
+    {
+      "id": 61,
+      "name": "cmd_unknown_func",
+      "body_offset": "0x869f0"
+    }
+  ],
+  "mcu_command_table": [
+    {
+      "index": 0,
+      "mcu_index": 0,
+      "table_image_offset": "0x93570",
+      "name_ptr": "0x00493764",
+      "name": "cmd_get_mac",
+      "handler_ptr": "0x0041b90c",
+      "handler_image_offset": "0xe54c",
+      "handler_runtime": "0x0041b90c"
+    },
+    {
+      "index": 1,
+      "mcu_index": 1,
+      "table_image_offset": "0x9357c",
+      "name_ptr": "0x00493770",
+      "name": "cmd_get_ip",
+      "handler_ptr": "0x0041c1e6",
+      "handler_image_offset": "0xee26",
+      "handler_runtime": "0x0041c1e6"
+    },
+    {
+      "index": 2,
+      "mcu_index": 2,
+      "table_image_offset": "0x93588",
+      "name_ptr": "0x0049377c",
+      "name": "cmd_set_filter",
+      "handler_ptr": "0x0041ae54",
+      "handler_image_offset": "0xda94",
+      "handler_runtime": "0x0041ae54"
+    },
+    {
+      "index": 3,
+      "mcu_index": 3,
+      "table_image_offset": "0x93594",
+      "name_ptr": "0x0049378c",
+      "name": "cmd_update",
+      "handler_ptr": "0x0041c434",
+      "handler_image_offset": "0xf074",
+      "handler_runtime": "0x0041c434"
+    },
+    {
+      "index": 4,
+      "mcu_index": 4,
+      "table_image_offset": "0x935a0",
+      "name_ptr": "0x00493798",
+      "name": "cmd_power_on",
+      "handler_ptr": "0x0041b084",
+      "handler_image_offset": "0xdcc4",
+      "handler_runtime": "0x0041b084"
+    },
+    {
+      "index": 5,
+      "mcu_index": 5,
+      "table_image_offset": "0x935ac",
+      "name_ptr": "0x004937a8",
+      "name": "cmd_power_off",
+      "handler_ptr": "0x0041b078",
+      "handler_image_offset": "0xdcb8",
+      "handler_runtime": "0x0041b078"
+    },
+    {
+      "index": 6,
+      "mcu_index": 6,
+      "table_image_offset": "0x935b8",
+      "name_ptr": "0x004937b8",
+      "name": "cmd_get_hw_state",
+      "handler_ptr": "0x0041b9fe",
+      "handler_image_offset": "0xe63e",
+      "handler_runtime": "0x0041b9fe"
+    },
+    {
+      "index": 7,
+      "mcu_index": 7,
+      "table_image_offset": "0x935c4",
+      "name_ptr": "0x004937cc",
+      "name": "cmd_get_wifi_mode",
+      "handler_ptr": "0x0041bb26",
+      "handler_image_offset": "0xe766",
+      "handler_runtime": "0x0041bb26"
+    },
+    {
+      "index": 8,
+      "mcu_index": 8,
+      "table_image_offset": "0x935d0",
+      "name_ptr": "0x004937e0",
+      "name": "cmd_start_ap",
+      "handler_ptr": "0x0041b09c",
+      "handler_image_offset": "0xdcdc",
+      "handler_runtime": "0x0041b09c"
+    },
+    {
+      "index": 9,
+      "mcu_index": 9,
+      "table_image_offset": "0x935dc",
+      "name_ptr": "0x004937f0",
+      "name": "cmd_stop_ap",
+      "handler_ptr": "0x0041b0fc",
+      "handler_image_offset": "0xdd3c",
+      "handler_runtime": "0x0041b0fc"
+    },
+    {
+      "index": 10,
+      "mcu_index": 10,
+      "table_image_offset": "0x935e8",
+      "name_ptr": "0x004937fc",
+      "name": "cmd_start_sta",
+      "handler_ptr": "0x0041b108",
+      "handler_image_offset": "0xdd48",
+      "handler_runtime": "0x0041b108"
+    },
+    {
+      "index": 11,
+      "mcu_index": 11,
+      "table_image_offset": "0x935f4",
+      "name_ptr": "0x0049380c",
+      "name": "cmd_stop_sta",
+      "handler_ptr": "0x0041b090",
+      "handler_image_offset": "0xdcd0",
+      "handler_runtime": "0x0041b090"
+    },
+    {
+      "index": 12,
+      "mcu_index": 12,
+      "table_image_offset": "0x93600",
+      "name_ptr": "0x0049381c",
+      "name": "cmd_wifi_scan",
+      "handler_ptr": "0x0041bc78",
+      "handler_image_offset": "0xe8b8",
+      "handler_runtime": "0x0041bc78"
+    },
+    {
+      "index": 13,
+      "mcu_index": 13,
+      "table_image_offset": "0x9360c",
+      "name_ptr": "0x0049382c",
+      "name": "cmd_scan_result",
+      "handler_ptr": "0x0041bc78",
+      "handler_image_offset": "0xe8b8",
+      "handler_runtime": "0x0041bc78"
+    },
+    {
+      "index": 14,
+      "mcu_index": 14,
+      "table_image_offset": "0x93618",
+      "name_ptr": "0x0049383c",
+      "name": "cmd_wifi_connect",
+      "handler_ptr": "0x0041c30a",
+      "handler_image_offset": "0xef4a",
+      "handler_runtime": "0x0041c30a"
+    },
+    {
+      "index": 15,
+      "mcu_index": 15,
+      "table_image_offset": "0x93624",
+      "name_ptr": "0x00493850",
+      "name": "cmd_wifi_disconnect",
+      "handler_ptr": "0x0041b118",
+      "handler_image_offset": "0xdd58",
+      "handler_runtime": "0x0041b118"
+    },
+    {
+      "index": 16,
+      "mcu_index": 16,
+      "table_image_offset": "0x93630",
+      "name_ptr": "0x00493864",
+      "name": "cmd_get_wifi_connect_state",
+      "handler_ptr": "0x0041bb26",
+      "handler_image_offset": "0xe766",
+      "handler_runtime": "0x0041bb26"
+    },
+    {
+      "index": 17,
+      "mcu_index": 17,
+      "table_image_offset": "0x9363c",
+      "name_ptr": "0x00493880",
+      "name": "cmd_enter_deep_sleep",
+      "handler_ptr": "0x0041b124",
+      "handler_image_offset": "0xdd64",
+      "handler_runtime": "0x0041b124"
+    },
+    {
+      "index": 18,
+      "mcu_index": 18,
+      "table_image_offset": "0x93648",
+      "name_ptr": "0x00493898",
+      "name": "cmd_enter_udsleep",
+      "handler_ptr": "0x0041b142",
+      "handler_image_offset": "0xdd82",
+      "handler_runtime": "0x0041b142"
+    },
+    {
+      "index": 19,
+      "mcu_index": 19,
+      "table_image_offset": "0x93654",
+      "name_ptr": "0x004938ac",
+      "name": "cmd_set_pir_mode",
+      "handler_ptr": "0x0041b15e",
+      "handler_image_offset": "0xdd9e",
+      "handler_runtime": "0x0041b15e"
+    },
+    {
+      "index": 20,
+      "mcu_index": 20,
+      "table_image_offset": "0x93660",
+      "name_ptr": "0x004938c0",
+      "name": "cmd_get_wakeup_reason",
+      "handler_ptr": "0x0041bc8e",
+      "handler_image_offset": "0xe8ce",
+      "handler_runtime": "0x0041bc8e"
+    },
+    {
+      "index": 21,
+      "mcu_index": 21,
+      "table_image_offset": "0x9366c",
+      "name_ptr": "0x004938d8",
+      "name": "cmd_set_ap_ssid",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    },
+    {
+      "index": 22,
+      "mcu_index": 22,
+      "table_image_offset": "0x93678",
+      "name_ptr": "0x004938e8",
+      "name": "cmd_system_reset",
+      "handler_ptr": "0x0041b2de",
+      "handler_image_offset": "0xdf1e",
+      "handler_runtime": "0x0041b2de"
+    },
+    {
+      "index": 23,
+      "mcu_index": 23,
+      "table_image_offset": "0x93684",
+      "name_ptr": "0x004938fc",
+      "name": "cmd_set_dsleep_param",
+      "handler_ptr": "0x0041b79c",
+      "handler_image_offset": "0xe3dc",
+      "handler_runtime": "0x0041b79c"
+    },
+    {
+      "index": 24,
+      "mcu_index": 24,
+      "table_image_offset": "0x93690",
+      "name_ptr": "0x00493914",
+      "name": "cmd_get_wifi_version",
+      "handler_ptr": "0x0041be02",
+      "handler_image_offset": "0xea42",
+      "handler_runtime": "0x0041be02"
+    },
+    {
+      "index": 25,
+      "mcu_index": 25,
+      "table_image_offset": "0x9369c",
+      "name_ptr": "0x0049392c",
+      "name": "cmd_resume_register",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    },
+    {
+      "index": 26,
+      "mcu_index": 26,
+      "table_image_offset": "0x936a8",
+      "name_ptr": "0x00493940",
+      "name": "cmd_wait_network_sleep",
+      "handler_ptr": "0x0041b124",
+      "handler_image_offset": "0xdd64",
+      "handler_runtime": "0x0041b124"
+    },
+    {
+      "index": 27,
+      "mcu_index": 27,
+      "table_image_offset": "0x936b4",
+      "name_ptr": "0x00493958",
+      "name": "cmd_set_hb_timeout_time",
+      "handler_ptr": "0x0041ae04",
+      "handler_image_offset": "0xda44",
+      "handler_runtime": "0x0041ae04"
+    },
+    {
+      "index": 28,
+      "mcu_index": 28,
+      "table_image_offset": "0x936c0",
+      "name_ptr": "0x00493970",
+      "name": "cmd_set_light_sleep_mode",
+      "handler_ptr": "0x0041ae00",
+      "handler_image_offset": "0xda40",
+      "handler_runtime": "0x0041ae00"
+    },
+    {
+      "index": 29,
+      "mcu_index": 29,
+      "table_image_offset": "0x936cc",
+      "name_ptr": "0x0049398c",
+      "name": "cmd_hi3861l_poweroff",
+      "handler_ptr": "0x0041b384",
+      "handler_image_offset": "0xdfc4",
+      "handler_runtime": "0x0041b384"
+    },
+    {
+      "index": 30,
+      "mcu_index": 30,
+      "table_image_offset": "0x936d8",
+      "name_ptr": "0x004939a4",
+      "name": "cmd_set_host_type",
+      "handler_ptr": "0x0041b39e",
+      "handler_image_offset": "0xdfde",
+      "handler_runtime": "0x0041b39e"
+    },
+    {
+      "index": 31,
+      "mcu_index": 31,
+      "table_image_offset": "0x936e4",
+      "name_ptr": "0x004939b8",
+      "name": "cmd_get_reset_flag",
+      "handler_ptr": "0x0041be8c",
+      "handler_image_offset": "0xeacc",
+      "handler_runtime": "0x0041be8c"
+    },
+    {
+      "index": 32,
+      "mcu_index": 32,
+      "table_image_offset": "0x936f0",
+      "name_ptr": "0x004939cc",
+      "name": "cmd_enter_dsleep_nowifi_mode",
+      "handler_ptr": "0x0041b134",
+      "handler_image_offset": "0xdd74",
+      "handler_runtime": "0x0041b134"
+    },
+    {
+      "index": 33,
+      "mcu_index": 33,
+      "table_image_offset": "0x936fc",
+      "name_ptr": "0x004939ec",
+      "name": "cmd_set_tuya_sleep_param",
+      "handler_ptr": "0x0041b79c",
+      "handler_image_offset": "0xe3dc",
+      "handler_runtime": "0x0041b79c"
+    },
+    {
+      "index": 34,
+      "mcu_index": 34,
+      "table_image_offset": "0x93708",
+      "name_ptr": "0x00493a08",
+      "name": "cmd_set_sys_time",
+      "handler_ptr": "0x0041b018",
+      "handler_image_offset": "0xdc58",
+      "handler_runtime": "0x0041b018"
+    },
+    {
+      "index": 35,
+      "mcu_index": 35,
+      "table_image_offset": "0x93714",
+      "name_ptr": "0x00493a1c",
+      "name": "cmd_get_sys_time",
+      "handler_ptr": "0x0041b95a",
+      "handler_image_offset": "0xe59a",
+      "handler_runtime": "0x0041b95a"
+    },
+    {
+      "index": 36,
+      "mcu_index": 36,
+      "table_image_offset": "0x93720",
+      "name_ptr": "0x00493a30",
+      "name": "cmd_wait_ext_network_sleep",
+      "handler_ptr": "0x0041b124",
+      "handler_image_offset": "0xdd64",
+      "handler_runtime": "0x0041b124"
+    },
+    {
+      "index": 37,
+      "mcu_index": 37,
+      "table_image_offset": "0x9372c",
+      "name_ptr": "0x00493a4c",
+      "name": "cmd_wifi_sleep_wakeup_test",
+      "handler_ptr": "0x0041b124",
+      "handler_image_offset": "0xdd64",
+      "handler_runtime": "0x0041b124"
+    },
+    {
+      "index": 38,
+      "mcu_index": 38,
+      "table_image_offset": "0x93738",
+      "name_ptr": "0x00493a68",
+      "name": "cmd_3861_check_sdio_trans",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    },
+    {
+      "index": 39,
+      "mcu_index": 39,
+      "table_image_offset": "0x93744",
+      "name_ptr": "0x00493a84",
+      "name": "cmd_ipv6_support",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    },
+    {
+      "index": 40,
+      "mcu_index": 40,
+      "table_image_offset": "0x93750",
+      "name_ptr": "0x00493a98",
+      "name": "cmd_set_sysreset_time",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    },
+    {
+      "index": 41,
+      "mcu_index": 41,
+      "table_image_offset": "0x9375c",
+      "name_ptr": "0x00493ab0",
+      "name": "cmd_set_cmcc_sleep_param",
+      "handler_ptr": "0x0041b79c",
+      "handler_image_offset": "0xe3dc",
+      "handler_runtime": "0x0041b79c"
+    },
+    {
+      "index": 42,
+      "mcu_index": 42,
+      "table_image_offset": "0x93768",
+      "name_ptr": "0x00493acc",
+      "name": "cmd_close_keepa_conn",
+      "handler_ptr": "0x0041b434",
+      "handler_image_offset": "0xe074",
+      "handler_runtime": "0x0041b434"
+    },
+    {
+      "index": 43,
+      "mcu_index": 43,
+      "table_image_offset": "0x93774",
+      "name_ptr": "0x00493ae4",
+      "name": "cmd_exchange_to_uboot_sdio",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    },
+    {
+      "index": 44,
+      "mcu_index": 44,
+      "table_image_offset": "0x93780",
+      "name_ptr": "0x00493b00",
+      "name": "cmd_set_mac",
+      "handler_ptr": "0x0041b442",
+      "handler_image_offset": "0xe082",
+      "handler_runtime": "0x0041b442"
+    },
+    {
+      "index": 45,
+      "mcu_index": 45,
+      "table_image_offset": "0x9378c",
+      "name_ptr": "0x00493b0c",
+      "name": "cmd_set_wifi_get_enhanced_mode",
+      "handler_ptr": "0x0041bede",
+      "handler_image_offset": "0xeb1e",
+      "handler_runtime": "0x0041bede"
+    },
+    {
+      "index": 46,
+      "mcu_index": 46,
+      "table_image_offset": "0x93798",
+      "name_ptr": "0x00493b2c",
+      "name": "cmd_set_wifi_set_enhanced_mode",
+      "handler_ptr": "0x0041b470",
+      "handler_image_offset": "0xe0b0",
+      "handler_runtime": "0x0041b470"
+    },
+    {
+      "index": 47,
+      "mcu_index": 47,
+      "table_image_offset": "0x937a4",
+      "name_ptr": "0x00493b4c",
+      "name": "cmd_set_alarm_plan",
+      "handler_ptr": "0x0041b628",
+      "handler_image_offset": "0xe268",
+      "handler_runtime": "0x0041b628"
+    },
+    {
+      "index": 48,
+      "mcu_index": 48,
+      "table_image_offset": "0x937b0",
+      "name_ptr": "0x00493b60",
+      "name": "cmd_set_sleep_voltage",
+      "handler_ptr": "0x0041b22e",
+      "handler_image_offset": "0xde6e",
+      "handler_runtime": "0x0041b22e"
+    },
+    {
+      "index": 49,
+      "mcu_index": 49,
+      "table_image_offset": "0x937bc",
+      "name_ptr": "0x00493b78",
+      "name": "cmd_set_battery_factor",
+      "handler_ptr": "0x0041b18a",
+      "handler_image_offset": "0xddca",
+      "handler_runtime": "0x0041b18a"
+    },
+    {
+      "index": 50,
+      "mcu_index": 50,
+      "table_image_offset": "0x937c8",
+      "name_ptr": "0x00493b90",
+      "name": "cmd_set_device_backup",
+      "handler_ptr": "0x0041bf54",
+      "handler_image_offset": "0xeb94",
+      "handler_runtime": "0x0041bf54"
+    },
+    {
+      "index": 51,
+      "mcu_index": 51,
+      "table_image_offset": "0x937d4",
+      "name_ptr": "0x00493ba8",
+      "name": "cmd_get_device_backup",
+      "handler_ptr": "0x0041bfc4",
+      "handler_image_offset": "0xec04",
+      "handler_runtime": "0x0041bfc4"
+    },
+    {
+      "index": 52,
+      "mcu_index": 52,
+      "table_image_offset": "0x937e0",
+      "name_ptr": "0x00493bc0",
+      "name": "cmd_get_ip_v6",
+      "handler_ptr": "0x0041c1e6",
+      "handler_image_offset": "0xee26",
+      "handler_runtime": "0x0041c1e6"
+    },
+    {
+      "index": 53,
+      "mcu_index": 53,
+      "table_image_offset": "0x937ec",
+      "name_ptr": "0x00493bd0",
+      "name": "cmd_network_check",
+      "handler_ptr": "0x0041b676",
+      "handler_image_offset": "0xe2b6",
+      "handler_runtime": "0x0041b676"
+    },
+    {
+      "index": 54,
+      "mcu_index": 54,
+      "table_image_offset": "0x937f8",
+      "name_ptr": "0x00493be4",
+      "name": "cmd_set_wifi_params",
+      "handler_ptr": "0x0041b59e",
+      "handler_image_offset": "0xe1de",
+      "handler_runtime": "0x0041b59e"
+    },
+    {
+      "index": 55,
+      "mcu_index": 55,
+      "table_image_offset": "0x93804",
+      "name_ptr": "0x00493bf8",
+      "name": "cmd_reset_pir",
+      "handler_ptr": "0x0041b6c2",
+      "handler_image_offset": "0xe302",
+      "handler_runtime": "0x0041b6c2"
+    },
+    {
+      "index": 56,
+      "mcu_index": 56,
+      "table_image_offset": "0x93810",
+      "name_ptr": "0x00493c08",
+      "name": "cmd_iperf_test",
+      "handler_ptr": "0x0041b70a",
+      "handler_image_offset": "0xe34a",
+      "handler_runtime": "0x0041b70a"
+    },
+    {
+      "index": 57,
+      "mcu_index": 57,
+      "table_image_offset": "0x9381c",
+      "name_ptr": "0x00493c18",
+      "name": "cmd_get_iperf_results",
+      "handler_ptr": "0x0041c056",
+      "handler_image_offset": "0xec96",
+      "handler_runtime": "0x0041c056"
+    },
+    {
+      "index": 58,
+      "mcu_index": 58,
+      "table_image_offset": "0x93828",
+      "name_ptr": "0x00493c30",
+      "name": "cmd_set_pir_type",
+      "handler_ptr": "0x0041b6d0",
+      "handler_image_offset": "0xe310",
+      "handler_runtime": "0x0041b6d0"
+    },
+    {
+      "index": 59,
+      "mcu_index": 59,
+      "table_image_offset": "0x93834",
+      "name_ptr": "0x00493c44",
+      "name": "cmd_set_charge_wakeup_time",
+      "handler_ptr": "0x0041b6e6",
+      "handler_image_offset": "0xe326",
+      "handler_runtime": "0x0041b6e6"
+    },
+    {
+      "index": 60,
+      "mcu_index": 60,
+      "table_image_offset": "0x93840",
+      "name_ptr": "0x00493c60",
+      "name": "cmd_set_reboot",
+      "handler_ptr": "0x0041b6fc",
+      "handler_image_offset": "0xe33c",
+      "handler_runtime": "0x0041b6fc"
+    },
+    {
+      "index": 61,
+      "mcu_index": 61,
+      "table_image_offset": "0x9384c",
+      "name_ptr": "0x00493c70",
+      "name": "cmd_unknown_func",
+      "handler_ptr": "0x00000000",
+      "handler_image_offset": null,
+      "handler_runtime": null
+    }
+  ],
+  "version_handler": {
+    "image_offset": "0xea42",
+    "runtime": "0x41be02",
+    "mcu_index": 24,
+    "version": "10.104.166",
+    "version_bytes": [
+      "0x0a",
+      "0x68",
+      "0xa6"
+    ],
+    "payload_bytes": 4,
+    "type_byte": "24 (L2: descriptor index via 0x41ca12; no runtime capture)"
+  },
+  "rx_table": [
+    {
+      "type": 0,
+      "handler": "0x004d2604",
+      "default": false
+    },
+    {
+      "type": 1,
+      "handler": "0x004d2770",
+      "default": false
+    },
+    {
+      "type": 2,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 3,
+      "handler": "0x004d27f0",
+      "default": false
+    },
+    {
+      "type": 4,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 5,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 6,
+      "handler": "0x004d2824",
+      "default": false
+    },
+    {
+      "type": 7,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 8,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 9,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 10,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 11,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 12,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 13,
+      "handler": "0x004d2810",
+      "default": false
+    },
+    {
+      "type": 14,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 15,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 16,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 17,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 18,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 19,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 20,
+      "handler": "0x004d2848",
+      "default": false
+    },
+    {
+      "type": 21,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 22,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 23,
+      "handler": "0x004d28b8",
+      "default": false
+    },
+    {
+      "type": 24,
+      "handler": "0x004d290c",
+      "default": false
+    },
+    {
+      "type": 25,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 26,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 27,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 28,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 29,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 30,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 31,
+      "handler": "0x004d2a04",
+      "default": false
+    },
+    {
+      "type": 32,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 33,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 34,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 35,
+      "handler": "0x004d2a58",
+      "default": false
+    },
+    {
+      "type": 36,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 37,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 38,
+      "handler": "0x004d2ba0",
+      "default": false
+    },
+    {
+      "type": 39,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 40,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 41,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 42,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 43,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 44,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 45,
+      "handler": "0x004d2bb0",
+      "default": false
+    },
+    {
+      "type": 46,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 47,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 48,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 49,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 50,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 51,
+      "handler": "0x004d2c64",
+      "default": false
+    },
+    {
+      "type": 52,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 53,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 54,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 55,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 56,
+      "handler": "0x004d2d28",
+      "default": true
+    },
+    {
+      "type": 57,
+      "handler": "0x004d2c8c",
+      "default": false
+    }
+  ],
+  "tx_scan": {
+    "function": "0x004d2dac",
+    "sites": [
+      {
+        "pc": "0x004c6f68",
+        "kind": "jal",
+        "a0_index": 2,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c6fac",
+        "kind": "jal",
+        "a0_index": 2,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7018",
+        "kind": "jal",
+        "a0_index": 22,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c705c",
+        "kind": "jal",
+        "a0_index": 0,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7098",
+        "kind": "jal",
+        "a0_index": 1,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c70d4",
+        "kind": "jal",
+        "a0_index": 20,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7110",
+        "kind": "jal",
+        "a0_index": 24,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7154",
+        "kind": "jal",
+        "a0_index": 27,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7198",
+        "kind": "jal",
+        "a0_index": 28,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c71d4",
+        "kind": "jal",
+        "a0_index": 29,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7218",
+        "kind": "jal",
+        "a0_index": 30,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c725c",
+        "kind": "jal",
+        "a0_index": 58,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7298",
+        "kind": "jal",
+        "a0_index": 31,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c72d4",
+        "kind": "jal",
+        "a0_index": 51,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7314",
+        "kind": "jal",
+        "a0_index": 55,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c75d0",
+        "kind": "jal",
+        "a0_index": 50,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7880",
+        "kind": "jal",
+        "a0_index": 50,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c791c",
+        "kind": "jal",
+        "a0_index": 50,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c795c",
+        "kind": "jal",
+        "a0_index": 56,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c79f8",
+        "kind": "jal",
+        "a0_index": 34,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7a98",
+        "kind": "jal",
+        "a0_index": 35,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7ad4",
+        "kind": "jal",
+        "a0_index": 37,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7b10",
+        "kind": "jal",
+        "a0_index": 60,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7c54",
+        "kind": "jal",
+        "a0_index": 19,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7c74",
+        "kind": "jal",
+        "a0_index": 19,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7cc0",
+        "kind": "jal",
+        "a0_index": 38,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7d38",
+        "kind": "jal",
+        "a0_index": 23,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c7e34",
+        "kind": "jal",
+        "a0_index": 49,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c80d4",
+        "kind": "jal",
+        "a0_index": 32,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c8290",
+        "kind": "jal",
+        "a0_index": 17,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c84e0",
+        "kind": "jal",
+        "a0_index": 17,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c8720",
+        "kind": "jal",
+        "a0_index": 17,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c89d8",
+        "kind": "jal",
+        "a0_index": 26,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c8b9c",
+        "kind": "jal",
+        "a0_index": 36,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9050",
+        "kind": "jal",
+        "a0_index": 8,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9094",
+        "kind": "jal",
+        "a0_index": 9,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c90e4",
+        "kind": "jal",
+        "a0_index": 10,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9120",
+        "kind": "jal",
+        "a0_index": 11,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9160",
+        "kind": "jal",
+        "a0_index": 14,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c919c",
+        "kind": "jal",
+        "a0_index": 15,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9238",
+        "kind": "jal",
+        "a0_index": 21,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9274",
+        "kind": "jal",
+        "a0_index": 12,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c92b0",
+        "kind": "jal",
+        "a0_index": 13,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c92f0",
+        "kind": "jal",
+        "a0_index": 46,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c9358",
+        "kind": "jal",
+        "a0_index": 47,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004c94bc",
+        "kind": "jal",
+        "a0_index": 53,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004ca140",
+        "kind": "jal",
+        "a0_index": 12,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004ca164",
+        "kind": "jal",
+        "a0_index": 13,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004ca32c",
+        "kind": "jal",
+        "a0_index": 13,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004cbdf4",
+        "kind": "jal",
+        "a0_index": 3,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004d30f4",
+        "kind": "jal",
+        "a0_index": 6,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004d3394",
+        "kind": "jal",
+        "a0_index": 6,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      },
+      {
+        "pc": "0x004d3400",
+        "kind": "jal",
+        "a0_index": 45,
+        "resolved": true,
+        "reason": "immediate",
+        "delay_slot": false
+      }
+    ],
+    "by_index": {
+      "2": [
+        "0x004c6f68",
+        "0x004c6fac"
+      ],
+      "22": [
+        "0x004c7018"
+      ],
+      "0": [
+        "0x004c705c"
+      ],
+      "1": [
+        "0x004c7098"
+      ],
+      "20": [
+        "0x004c70d4"
+      ],
+      "24": [
+        "0x004c7110"
+      ],
+      "27": [
+        "0x004c7154"
+      ],
+      "28": [
+        "0x004c7198"
+      ],
+      "29": [
+        "0x004c71d4"
+      ],
+      "30": [
+        "0x004c7218"
+      ],
+      "58": [
+        "0x004c725c"
+      ],
+      "31": [
+        "0x004c7298"
+      ],
+      "51": [
+        "0x004c72d4"
+      ],
+      "55": [
+        "0x004c7314"
+      ],
+      "50": [
+        "0x004c75d0",
+        "0x004c7880",
+        "0x004c791c"
+      ],
+      "56": [
+        "0x004c795c"
+      ],
+      "34": [
+        "0x004c79f8"
+      ],
+      "35": [
+        "0x004c7a98"
+      ],
+      "37": [
+        "0x004c7ad4"
+      ],
+      "60": [
+        "0x004c7b10"
+      ],
+      "19": [
+        "0x004c7c54",
+        "0x004c7c74"
+      ],
+      "38": [
+        "0x004c7cc0"
+      ],
+      "23": [
+        "0x004c7d38"
+      ],
+      "49": [
+        "0x004c7e34"
+      ],
+      "32": [
+        "0x004c80d4"
+      ],
+      "17": [
+        "0x004c8290",
+        "0x004c84e0",
+        "0x004c8720"
+      ],
+      "26": [
+        "0x004c89d8"
+      ],
+      "36": [
+        "0x004c8b9c"
+      ],
+      "8": [
+        "0x004c9050"
+      ],
+      "9": [
+        "0x004c9094"
+      ],
+      "10": [
+        "0x004c90e4"
+      ],
+      "11": [
+        "0x004c9120"
+      ],
+      "14": [
+        "0x004c9160"
+      ],
+      "15": [
+        "0x004c919c"
+      ],
+      "21": [
+        "0x004c9238"
+      ],
+      "12": [
+        "0x004c9274",
+        "0x004ca140"
+      ],
+      "13": [
+        "0x004c92b0",
+        "0x004ca164",
+        "0x004ca32c"
+      ],
+      "46": [
+        "0x004c92f0"
+      ],
+      "47": [
+        "0x004c9358"
+      ],
+      "53": [
+        "0x004c94bc"
+      ],
+      "3": [
+        "0x004cbdf4"
+      ],
+      "6": [
+        "0x004d30f4",
+        "0x004d3394"
+      ],
+      "45": [
+        "0x004d3400"
+      ]
+    },
+    "unresolved": [],
+    "indirect_jalr_count": 3903,
+    "indirect_jalr_scope": "all JALR sites; target resolution not attempted",
+    "branch_stats": {
+      "jal": 35961,
+      "bal_bgezal": 1241,
+      "bltz": 3276,
+      "bltzal": 100,
+      "bgez": 2212,
+      "jalr": 3903
+    },
+    "stats": {
+      "direct_call_sites": 53,
+      "resolved_sites": 53,
+      "distinct_indices": 43,
+      "unresolved_sites": 0,
+      "indirect_jalr_total": 3903
+    },
+    "scope": "direct JAL/BAL only; no completeness claim for indirect calls"
+  },
+  "mcu_xref": {
+    "ok": true,
+    "load_base": "0x0040d3c0",
+    "gp": "0x0011a9c0",
+    "targets": [
+      {
+        "label": "mcu_strings_flash",
+        "coordinate": "runtime",
+        "lo": 4795840,
+        "hi": 4800016
+      },
+      {
+        "label": "descriptor_flash",
+        "coordinate": "runtime",
+        "lo": 4852020,
+        "hi": 4852764
+      },
+      {
+        "label": "descriptor_ram_alias",
+        "coordinate": "runtime",
+        "lo": 917140,
+        "hi": 917884
+      }
+    ],
+    "instructions": 225740,
+    "hits": [],
+    "deref_unknown": [
+      {
+        "at": "0x0041120e",
+        "image_offset": "0x00003e4e",
+        "insn": "lw a5, 0(s2)"
+      },
+      {
+        "at": "0x0041a9e2",
+        "image_offset": "0x0000d622",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0041e7f0",
+        "image_offset": "0x00011430",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0041f518",
+        "image_offset": "0x00012158",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0041f882",
+        "image_offset": "0x000124c2",
+        "insn": "lw a5, 0x110(s0)"
+      },
+      {
+        "at": "0x0041fe1a",
+        "image_offset": "0x00012a5a",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0042009c",
+        "image_offset": "0x00012cdc",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0042287c",
+        "image_offset": "0x000154bc",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0042699c",
+        "image_offset": "0x000195dc",
+        "insn": "lw a4, 0xc0(a5)"
+      },
+      {
+        "at": "0x00426b8e",
+        "image_offset": "0x000197ce",
+        "insn": "lw s3, 0xa0(a0)"
+      },
+      {
+        "at": "0x00426c3e",
+        "image_offset": "0x0001987e",
+        "insn": "lw a3, 0xa0(a5)"
+      },
+      {
+        "at": "0x00427d9c",
+        "image_offset": "0x0001a9dc",
+        "insn": "lw a0, 4(s7)"
+      },
+      {
+        "at": "0x0042887c",
+        "image_offset": "0x0001b4bc",
+        "insn": "lw a0, 0x10(s3)"
+      },
+      {
+        "at": "0x00428a30",
+        "image_offset": "0x0001b670",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x00428e7e",
+        "image_offset": "0x0001babe",
+        "insn": "lw s0, 0x104(s1)"
+      },
+      {
+        "at": "0x0042a1c4",
+        "image_offset": "0x0001ce04",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0042b670",
+        "image_offset": "0x0001e2b0",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0042be06",
+        "image_offset": "0x0001ea46",
+        "insn": "lw a5, 0x1c(s2)"
+      },
+      {
+        "at": "0x0042c8c0",
+        "image_offset": "0x0001f500",
+        "insn": "lw a6, 0(a4)"
+      },
+      {
+        "at": "0x0042de5a",
+        "image_offset": "0x00020a9a",
+        "insn": "lw a5, 4(s2)"
+      },
+      {
+        "at": "0x0042deba",
+        "image_offset": "0x00020afa",
+        "insn": "lw s4, 0(a5)"
+      },
+      {
+        "at": "0x0042e0f6",
+        "image_offset": "0x00020d36",
+        "insn": "lw s2, 4(a5)"
+      },
+      {
+        "at": "0x0042e106",
+        "image_offset": "0x00020d46",
+        "insn": "lw s3, 0(s2)"
+      },
+      {
+        "at": "0x0042e8f8",
+        "image_offset": "0x00021538",
+        "insn": "lw a0, 0(s4)"
+      },
+      {
+        "at": "0x0042f4a2",
+        "image_offset": "0x000220e2",
+        "insn": "lw s4, 0(a5)"
+      },
+      {
+        "at": "0x0042f7fe",
+        "image_offset": "0x0002243e",
+        "insn": "lw a5, 4(s5)"
+      },
+      {
+        "at": "0x00430194",
+        "image_offset": "0x00022dd4",
+        "insn": "lw a5, 0xe4(a0)"
+      },
+      {
+        "at": "0x00430f4c",
+        "image_offset": "0x00023b8c",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x00437072",
+        "image_offset": "0x00029cb2",
+        "insn": "lw s2, 0(a5)"
+      },
+      {
+        "at": "0x004374fa",
+        "image_offset": "0x0002a13a",
+        "insn": "lw s2, 0(a5)"
+      },
+      {
+        "at": "0x004383e6",
+        "image_offset": "0x0002b026",
+        "insn": "lw a0, 4(s4)"
+      },
+      {
+        "at": "0x0043a31a",
+        "image_offset": "0x0002cf5a",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0043aadc",
+        "image_offset": "0x0002d71c",
+        "insn": "lw a0, 4(s3)"
+      },
+      {
+        "at": "0x0043ae48",
+        "image_offset": "0x0002da88",
+        "insn": "lw a0, 4(s8)"
+      },
+      {
+        "at": "0x0043af1a",
+        "image_offset": "0x0002db5a",
+        "insn": "lw a0, 4(s8)"
+      },
+      {
+        "at": "0x0043b49c",
+        "image_offset": "0x0002e0dc",
+        "insn": "lw a0, 4(s7)"
+      },
+      {
+        "at": "0x0043b50a",
+        "image_offset": "0x0002e14a",
+        "insn": "lw a0, 4(s6)"
+      },
+      {
+        "at": "0x0043b578",
+        "image_offset": "0x0002e1b8",
+        "insn": "lw a0, 4(s2)"
+      },
+      {
+        "at": "0x0043b7a6",
+        "image_offset": "0x0002e3e6",
+        "insn": "lw a0, 4(s2)"
+      },
+      {
+        "at": "0x0043b8c8",
+        "image_offset": "0x0002e508",
+        "insn": "lw s2, 0x1c(s1)"
+      },
+      {
+        "at": "0x0043b8cc",
+        "image_offset": "0x0002e50c",
+        "insn": "lw a0, 4(s2)"
+      },
+      {
+        "at": "0x0043dc30",
+        "image_offset": "0x00030870",
+        "insn": "lw s2, 0x40(a5)"
+      },
+      {
+        "at": "0x0043e6fa",
+        "image_offset": "0x0003133a",
+        "insn": "lw s3, 0(s0)"
+      },
+      {
+        "at": "0x004415bc",
+        "image_offset": "0x000341fc",
+        "insn": "lw a4, 0xc0(a5)"
+      },
+      {
+        "at": "0x00441ade",
+        "image_offset": "0x0003471e",
+        "insn": "lw s3, 0(s0)"
+      },
+      {
+        "at": "0x00442778",
+        "image_offset": "0x000353b8",
+        "insn": "lw a3, 0xa8(a5)"
+      },
+      {
+        "at": "0x00442dd8",
+        "image_offset": "0x00035a18",
+        "insn": "lw a5, 0xcc(a5)"
+      },
+      {
+        "at": "0x00442f0e",
+        "image_offset": "0x00035b4e",
+        "insn": "lw a6, 0x60(a6)"
+      },
+      {
+        "at": "0x0044350c",
+        "image_offset": "0x0003614c",
+        "insn": "lw a5, 0xe4(a5)"
+      },
+      {
+        "at": "0x0044592c",
+        "image_offset": "0x0003856c",
+        "insn": "lw a4, 0xcc(a5)"
+      },
+      {
+        "at": "0x00445a14",
+        "image_offset": "0x00038654",
+        "insn": "lw a5, 0x8c(a5)"
+      },
+      {
+        "at": "0x00445a34",
+        "image_offset": "0x00038674",
+        "insn": "lw a5, 0xcc(a5)"
+      },
+      {
+        "at": "0x00445a4c",
+        "image_offset": "0x0003868c",
+        "insn": "lw a5, 0xc8(a5)"
+      },
+      {
+        "at": "0x00445ab8",
+        "image_offset": "0x000386f8",
+        "insn": "lw s3, 8(s4)"
+      },
+      {
+        "at": "0x00445abc",
+        "image_offset": "0x000386fc",
+        "insn": "lw s5, 0x28(s4)"
+      },
+      {
+        "at": "0x00446600",
+        "image_offset": "0x00039240",
+        "insn": "lw a5, 0x10(s2)"
+      },
+      {
+        "at": "0x00448ac8",
+        "image_offset": "0x0003b708",
+        "insn": "lw a6, 0x28(a5)"
+      },
+      {
+        "at": "0x00448bac",
+        "image_offset": "0x0003b7ec",
+        "insn": "lw a6, 0x28(a5)"
+      },
+      {
+        "at": "0x00448c90",
+        "image_offset": "0x0003b8d0",
+        "insn": "lw a6, 0x30(a5)"
+      },
+      {
+        "at": "0x00448cf6",
+        "image_offset": "0x0003b936",
+        "insn": "lw a6, 0x30(a5)"
+      },
+      {
+        "at": "0x00448d8c",
+        "image_offset": "0x0003b9cc",
+        "insn": "lw a6, 0x30(a5)"
+      },
+      {
+        "at": "0x0044a74e",
+        "image_offset": "0x0003d38e",
+        "insn": "lw a7, 8(a6)"
+      },
+      {
+        "at": "0x0044aa28",
+        "image_offset": "0x0003d668",
+        "insn": "lw a0, 0xc8(a5)"
+      },
+      {
+        "at": "0x0044aa68",
+        "image_offset": "0x0003d6a8",
+        "insn": "lw s2, 0(a5)"
+      },
+      {
+        "at": "0x0044acc4",
+        "image_offset": "0x0003d904",
+        "insn": "lw s2, 0x20(a5)"
+      },
+      {
+        "at": "0x0044add2",
+        "image_offset": "0x0003da12",
+        "insn": "lw s5, 0(a3)"
+      },
+      {
+        "at": "0x0044aee0",
+        "image_offset": "0x0003db20",
+        "insn": "lw a5, 0xb8(a5)"
+      },
+      {
+        "at": "0x0044b602",
+        "image_offset": "0x0003e242",
+        "insn": "lw s2, 0x1c(a5)"
+      },
+      {
+        "at": "0x0044b8aa",
+        "image_offset": "0x0003e4ea",
+        "insn": "lw a6, 0x30(a6)"
+      },
+      {
+        "at": "0x0044b91a",
+        "image_offset": "0x0003e55a",
+        "insn": "lw a6, 0x30(a6)"
+      },
+      {
+        "at": "0x0044bb98",
+        "image_offset": "0x0003e7d8",
+        "insn": "lw a5, 0xe4(a5)"
+      },
+      {
+        "at": "0x0044bbd4",
+        "image_offset": "0x0003e814",
+        "insn": "lw a5, 0xe4(a5)"
+      },
+      {
+        "at": "0x0044be36",
+        "image_offset": "0x0003ea76",
+        "insn": "lw a4, 0xd0(a3)"
+      },
+      {
+        "at": "0x0044bf00",
+        "image_offset": "0x0003eb40",
+        "insn": "lw a4, 0xc0(a5)"
+      },
+      {
+        "at": "0x0044cd6a",
+        "image_offset": "0x0003f9aa",
+        "insn": "lw a5, 0x10(s2)"
+      },
+      {
+        "at": "0x0044cddc",
+        "image_offset": "0x0003fa1c",
+        "insn": "lw a0, 0xc8(a5)"
+      },
+      {
+        "at": "0x0044cfa0",
+        "image_offset": "0x0003fbe0",
+        "insn": "lw a5, 0xc8(a4)"
+      },
+      {
+        "at": "0x0044cfc2",
+        "image_offset": "0x0003fc02",
+        "insn": "lw a0, 0xc8(a5)"
+      },
+      {
+        "at": "0x0044f1ce",
+        "image_offset": "0x00041e0e",
+        "insn": "lw a6, 0x30(a7)"
+      },
+      {
+        "at": "0x0044f4dc",
+        "image_offset": "0x0004211c",
+        "insn": "lw t1, 0x14(a4)"
+      },
+      {
+        "at": "0x0044f836",
+        "image_offset": "0x00042476",
+        "insn": "lw t3, 0(a5)"
+      },
+      {
+        "at": "0x0044f83c",
+        "image_offset": "0x0004247c",
+        "insn": "lw t1, 0x14(a5)"
+      },
+      {
+        "at": "0x0044f9ac",
+        "image_offset": "0x000425ec",
+        "insn": "lw t1, 0x14(a2)"
+      },
+      {
+        "at": "0x0044fb2c",
+        "image_offset": "0x0004276c",
+        "insn": "lw a6, 0x20(a5)"
+      },
+      {
+        "at": "0x0044fb8a",
+        "image_offset": "0x000427ca",
+        "insn": "lw a6, 0x2c(a0)"
+      },
+      {
+        "at": "0x0044fdb0",
+        "image_offset": "0x000429f0",
+        "insn": "lw a6, 0x2c(a0)"
+      },
+      {
+        "at": "0x0044feda",
+        "image_offset": "0x00042b1a",
+        "insn": "lw a6, 0x2c(a0)"
+      },
+      {
+        "at": "0x004500c8",
+        "image_offset": "0x00042d08",
+        "insn": "lw a6, 0x2c(a0)"
+      },
+      {
+        "at": "0x004509a8",
+        "image_offset": "0x000435e8",
+        "insn": "lw a7, 0x14(a7)"
+      },
+      {
+        "at": "0x00450f6c",
+        "image_offset": "0x00043bac",
+        "insn": "lw a5, 0x84(a5)"
+      },
+      {
+        "at": "0x00451b80",
+        "image_offset": "0x000447c0",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x00451d60",
+        "image_offset": "0x000449a0",
+        "insn": "lw s4, 0x94(a5)"
+      },
+      {
+        "at": "0x00451d64",
+        "image_offset": "0x000449a4",
+        "insn": "lw s2, 0x98(a5)"
+      },
+      {
+        "at": "0x00451eec",
+        "image_offset": "0x00044b2c",
+        "insn": "lw a5, 0x84(a5)"
+      },
+      {
+        "at": "0x004522c6",
+        "image_offset": "0x00044f06",
+        "insn": "lw a5, 0xc8(a5)"
+      },
+      {
+        "at": "0x00452742",
+        "image_offset": "0x00045382",
+        "insn": "lw a5, 0xd0(a5)"
+      },
+      {
+        "at": "0x0045796e",
+        "image_offset": "0x0004a5ae",
+        "insn": "lw s3, 8(a5)"
+      },
+      {
+        "at": "0x0045a04e",
+        "image_offset": "0x0004cc8e",
+        "insn": "lw t3, 4(t6)"
+      },
+      {
+        "at": "0x0045a05c",
+        "image_offset": "0x0004cc9c",
+        "insn": "lw t2, 0(t6)"
+      },
+      {
+        "at": "0x0045bc24",
+        "image_offset": "0x0004e864",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0045c9f4",
+        "image_offset": "0x0004f634",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0045e190",
+        "image_offset": "0x00050dd0",
+        "insn": "lw s7, 0xc(a2)"
+      },
+      {
+        "at": "0x00462eec",
+        "image_offset": "0x00055b2c",
+        "insn": "lw a0, 4(s4)"
+      },
+      {
+        "at": "0x00463f36",
+        "image_offset": "0x00056b76",
+        "insn": "lw s0, 0xe0(a0)"
+      },
+      {
+        "at": "0x00464216",
+        "image_offset": "0x00056e56",
+        "insn": "lw a4, 0x4d8(a5)"
+      },
+      {
+        "at": "0x004653c6",
+        "image_offset": "0x00058006",
+        "insn": "lw a3, 0x350(a4)"
+      },
+      {
+        "at": "0x004656ba",
+        "image_offset": "0x000582fa",
+        "insn": "lw a5, 0x350(a4)"
+      },
+      {
+        "at": "0x00468548",
+        "image_offset": "0x0005b188",
+        "insn": "lw a5, 0x8c(a5)"
+      },
+      {
+        "at": "0x00468962",
+        "image_offset": "0x0005b5a2",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x00468db4",
+        "image_offset": "0x0005b9f4",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x00469052",
+        "image_offset": "0x0005bc92",
+        "insn": "lw a1, 0x8c(a5)"
+      },
+      {
+        "at": "0x00469300",
+        "image_offset": "0x0005bf40",
+        "insn": "lw a1, 0x80(a5)"
+      },
+      {
+        "at": "0x00469a3e",
+        "image_offset": "0x0005c67e",
+        "insn": "lw a3, 0xc8(a3)"
+      },
+      {
+        "at": "0x00469a4e",
+        "image_offset": "0x0005c68e",
+        "insn": "lw a3, 0xa8(a3)"
+      },
+      {
+        "at": "0x00469a60",
+        "image_offset": "0x0005c6a0",
+        "insn": "lw a4, 0xc0(a4)"
+      },
+      {
+        "at": "0x0046a740",
+        "image_offset": "0x0005d380",
+        "insn": "lw s5, 0x30(a5)"
+      },
+      {
+        "at": "0x0046a744",
+        "image_offset": "0x0005d384",
+        "insn": "lw s4, 0x34(a5)"
+      },
+      {
+        "at": "0x0046a748",
+        "image_offset": "0x0005d388",
+        "insn": "lw s3, 0x38(a5)"
+      },
+      {
+        "at": "0x0046a7b0",
+        "image_offset": "0x0005d3f0",
+        "insn": "lw a0, 0x1c(s3)"
+      },
+      {
+        "at": "0x0046a7da",
+        "image_offset": "0x0005d41a",
+        "insn": "lw a0, 0x24(s3)"
+      },
+      {
+        "at": "0x0046a8ba",
+        "image_offset": "0x0005d4fa",
+        "insn": "lw s2, 0x30(a5)"
+      },
+      {
+        "at": "0x0046aa9a",
+        "image_offset": "0x0005d6da",
+        "insn": "lw a4, 0x90(a5)"
+      },
+      {
+        "at": "0x0046aaa4",
+        "image_offset": "0x0005d6e4",
+        "insn": "lw a4, 0x98(a5)"
+      },
+      {
+        "at": "0x0046aab4",
+        "image_offset": "0x0005d6f4",
+        "insn": "lw a4, 0x84(a5)"
+      },
+      {
+        "at": "0x0046aabc",
+        "image_offset": "0x0005d6fc",
+        "insn": "lw a4, 0x88(a5)"
+      },
+      {
+        "at": "0x0046aac6",
+        "image_offset": "0x0005d706",
+        "insn": "lw a4, 0xa4(a5)"
+      },
+      {
+        "at": "0x0046aaca",
+        "image_offset": "0x0005d70a",
+        "insn": "lw a3, 0xa8(a5)"
+      },
+      {
+        "at": "0x0046aad8",
+        "image_offset": "0x0005d718",
+        "insn": "lw a4, 0xc0(a5)"
+      },
+      {
+        "at": "0x0046aadc",
+        "image_offset": "0x0005d71c",
+        "insn": "lw a3, 0xbc(a5)"
+      },
+      {
+        "at": "0x0046aaea",
+        "image_offset": "0x0005d72a",
+        "insn": "lw a4, 0xb0(a5)"
+      },
+      {
+        "at": "0x0046aaee",
+        "image_offset": "0x0005d72e",
+        "insn": "lw a3, 0xac(a5)"
+      },
+      {
+        "at": "0x0046aafc",
+        "image_offset": "0x0005d73c",
+        "insn": "lw a4, 0xc4(a5)"
+      },
+      {
+        "at": "0x0046ab00",
+        "image_offset": "0x0005d740",
+        "insn": "lw a5, 0xc8(a5)"
+      },
+      {
+        "at": "0x0046abae",
+        "image_offset": "0x0005d7ee",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0046ad44",
+        "image_offset": "0x0005d984",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0046cd28",
+        "image_offset": "0x0005f968",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x0046fc42",
+        "image_offset": "0x00062882",
+        "insn": "lw a5, 0x7c0(a5)"
+      },
+      {
+        "at": "0x004716b2",
+        "image_offset": "0x000642f2",
+        "insn": "lw s2, 0x5c(a4)"
+      },
+      {
+        "at": "0x004773c6",
+        "image_offset": "0x0006a006",
+        "insn": "lw s1, 0xbc(a5)"
+      },
+      {
+        "at": "0x00477b86",
+        "image_offset": "0x0006a7c6",
+        "insn": "lw s4, 0x5c(s5)"
+      },
+      {
+        "at": "0x00478dea",
+        "image_offset": "0x0006ba2a",
+        "insn": "lw a1, 0x13c(a5)"
+      },
+      {
+        "at": "0x00478e12",
+        "image_offset": "0x0006ba52",
+        "insn": "lw a1, 0x13c(a5)"
+      },
+      {
+        "at": "0x00478e50",
+        "image_offset": "0x0006ba90",
+        "insn": "lw a7, 0x28(a1)"
+      },
+      {
+        "at": "0x00479c26",
+        "image_offset": "0x0006c866",
+        "insn": "lw a0, 0x13c(a1)"
+      },
+      {
+        "at": "0x0047a116",
+        "image_offset": "0x0006cd56",
+        "insn": "lw s6, 0x50(a5)"
+      },
+      {
+        "at": "0x0047a9b4",
+        "image_offset": "0x0006d5f4",
+        "insn": "lw s0, 4(s4)"
+      },
+      {
+        "at": "0x0047c18c",
+        "image_offset": "0x0006edcc",
+        "insn": "lw a0, 0x13c(a2)"
+      },
+      {
+        "at": "0x0047c308",
+        "image_offset": "0x0006ef48",
+        "insn": "lw s8, 0x28(s2)"
+      },
+      {
+        "at": "0x0047c5e6",
+        "image_offset": "0x0006f226",
+        "insn": "lw s4, 0x5c(s0)"
+      },
+      {
+        "at": "0x0047c966",
+        "image_offset": "0x0006f5a6",
+        "insn": "lw s2, 0x28(a4)"
+      },
+      {
+        "at": "0x0047d6c8",
+        "image_offset": "0x00070308",
+        "insn": "lw s5, 4(s1)"
+      },
+      {
+        "at": "0x0047d74e",
+        "image_offset": "0x0007038e",
+        "insn": "lw s4, 4(s1)"
+      },
+      {
+        "at": "0x0047dee8",
+        "image_offset": "0x00070b28",
+        "insn": "lw s3, 4(s0)"
+      },
+      {
+        "at": "0x0047e3d2",
+        "image_offset": "0x00071012",
+        "insn": "lw s2, 4(s0)"
+      },
+      {
+        "at": "0x0047ff96",
+        "image_offset": "0x00072bd6",
+        "insn": "lw a5, 0x7c0(s0)"
+      },
+      {
+        "at": "0x00480dce",
+        "image_offset": "0x00073a0e",
+        "insn": "lw s4, 0xc(s1)"
+      },
+      {
+        "at": "0x00481392",
+        "image_offset": "0x00073fd2",
+        "insn": "lw a5, 0x5c(t1)"
+      },
+      {
+        "at": "0x00481398",
+        "image_offset": "0x00073fd8",
+        "insn": "lw a4, 0xbc(a5)"
+      },
+      {
+        "at": "0x00482f44",
+        "image_offset": "0x00075b84",
+        "insn": "lw a6, 0x5c(a5)"
+      },
+      {
+        "at": "0x00486714",
+        "image_offset": "0x00079354",
+        "insn": "lw a6, 4(a5)"
+      },
+      {
+        "at": "0x00489080",
+        "image_offset": "0x0007bcc0",
+        "insn": "lw a5, 8(s2)"
+      },
+      {
+        "at": "0x0048bfca",
+        "image_offset": "0x0007ec0a",
+        "insn": "lw s3, 0(a4)"
+      },
+      {
+        "at": "0x0048c412",
+        "image_offset": "0x0007f052",
+        "insn": "lw s2, 0(a4)"
+      },
+      {
+        "at": "0x0048c4a2",
+        "image_offset": "0x0007f0e2",
+        "insn": "lw a1, 0(s11)"
+      },
+      {
+        "at": "0x0048c780",
+        "image_offset": "0x0007f3c0",
+        "insn": "lw a5, 4(s2)"
+      },
+      {
+        "at": "0x0048f46e",
+        "image_offset": "0x000820ae",
+        "insn": "lw a5, 0xf8(a0)"
+      },
+      {
+        "at": "0x0048f850",
+        "image_offset": "0x00082490",
+        "insn": "lw s2, 0(a0)"
+      },
+      {
+        "at": "0x0048fb0e",
+        "image_offset": "0x0008274e",
+        "insn": "lw s3, 0(s0)"
+      },
+      {
+        "at": "0x0048fb64",
+        "image_offset": "0x000827a4",
+        "insn": "lw t1, 0xc(a5)"
+      },
+      {
+        "at": "0x00490a6a",
+        "image_offset": "0x000836aa",
+        "insn": "lw a2, 0(t4)"
+      },
+      {
+        "at": "0x00490a6e",
+        "image_offset": "0x000836ae",
+        "insn": "lw a3, 4(t4)"
+      },
+      {
+        "at": "0x0049162a",
+        "image_offset": "0x0008426a",
+        "insn": "lw a1, 0(s2)"
+      },
+      {
+        "at": "0x0049e0ee",
+        "image_offset": "0x00090d2e",
+        "insn": "lw a5, 0x7c0(s0)"
+      },
+      {
+        "at": "0x0049ed5e",
+        "image_offset": "0x0009199e",
+        "insn": "lw a5, 0x7c0(s0)"
+      }
+    ],
+    "methods": [
+      "AUIPC+ADDI",
+      "AUIPC+LW",
+      "LUI+ADDI",
+      "LUI+LW",
+      "GP+ADDI/LW",
+      "compressed c.addi/c.add/c.mv/c.li/c.lw"
+    ],
+    "limitations": [
+      "one-register-at-a-time tracking; no memory model",
+      "control flow clears tracked registers; unresolved edges are skipped",
+      "zero hits does not prove there is no parser",
+      "HiSilicon l.li/ldmia custom instructions are not decoded by this scanner"
+    ]
+  },
+  "manual_vs_scan": {
+    "caller_regression": [],
+    "note": "CSV uses tx_scan, not the manual map"
+  },
+  "transport": {
+    "socket": "socket(AF_NETLINK=0x10, SOCK_RAW=3, 0x1c=28)",
+    "bind": "sockaddr_nl family=0x10, pid=0x44c; 12 bytes",
+    "send": "sendto(fd, pkt, len+0x10, 0, &sockaddr_nl, 12)",
+    "tx_prefix": "16-byte netlink header: u32 len+0x10 at +0; u32 0x44c at +0xc; +4..+0xb observed uninitialised in this wrapper",
+    "rx": "recvfrom(fd, buf, 0x180, 0x100, ...); callback(buf+0x10, len-0x10)",
+    "evidence": "encoder 0x4d39dc, 0x4d3c80, 0x4d37b0; GOT symbols sendto/recvfrom/socket/bind"
+  },
+  "riscv_layout": {
+    "image_base": "0x40d3c0 (accepted by memmap; see hi3861l_memmap.py)",
+    "image_start_body_offset": "0x140",
+    "reset_vector_image_offset": "0x0",
+    "reset_target_image_offset": "0x4e006",
+    "startup_body_offset": "0x4e146",
+    "gp": "0x0011a9c0",
+    "sp": "0x001195c0",
+    "mtvec": "0x000dc405",
+    "data_copy": {
+      "source_image": "0x943a0",
+      "source_runtime": "0x4a1760",
+      "dest_runtime": "0x11d7e0",
+      "size": "0x6e8",
+      "end": "0x94a88",
+      "note": "end equals nested body header +0x30"
+    },
+    "bss_clear": [
+      "0x11a9c0..0x11d7b4",
+      "0x11dee0..0x11dfb0",
+      "0x0dc000..0x0dc400",
+      "0x0e0cc0..0x0ed9a0"
+    ],
+    "isa": "RV32, little-endian, C extension, machine-mode CSRs"
+  },
+  "command_chains": [
+    {
+      "name": "cmd_get_wifi_version",
+      "tx": "0x4c7110",
+      "mcu_index": 24,
+      "mcu_handler_image": "0xea42",
+      "mcu_handler_runtime": "0x41be02",
+      "rx_type": 24,
+      "rx_handler": "0x4d290c",
+      "fields": "type 24 + u8 major,u8 minor,u8 patch (>=4 bytes)",
+      "dest": "0x9647ec -> *(0x8d1d44)+0x44",
+      "status": "MCU handler located; response construction candidate"
+    },
+    {
+      "name": "cmd_get_wakeup_reason",
+      "tx": "0x4c70d4",
+      "mcu_index": 20,
+      "mcu_handler_image": "0xe8ce",
+      "mcu_handler_runtime": "0x41bc8e",
+      "rx_type": 20,
+      "rx_handler": "0x4d2848",
+      "fields": "u8 reason",
+      "dest": "0x8ca0b8",
+      "status": "MCU handler located; response construction not fully decoded"
+    },
+    {
+      "name": "cmd_get_reset_flag",
+      "tx": "0x4c7298",
+      "mcu_index": 31,
+      "mcu_handler_image": "0xeacc",
+      "mcu_handler_runtime": "0x41be8c",
+      "rx_type": 31,
+      "rx_handler": "0x4d2a04",
+      "fields": "u8 reset_flag",
+      "dest": "0x8ca0b9",
+      "status": "MCU handler located; response construction not fully decoded"
+    }
+  ],
+  "provenance": {
+    "binary_derived": [
+      "container/LZMA/nested hashes and sizes",
+      "host 61-entry table and MCU 62-name table",
+      "TX direct JAL/BAL scan and branch statistics",
+      "RX 58-entry jump table",
+      "netlink socket/sendto/recvfrom framing",
+      "hichannel.ko netlink 28 callback, 64-byte HCC, SDIO transfer list"
+    ],
+    "manual_annotations": [
+      "RX field names and destination globals",
+      "command-chain caller addresses",
+      "type from dispatcher index; payload L2 under explicit helper ABI assumptions"
+    ],
+    "assumptions": [
+      "Dispatcher 0x41c93e located; name-helper identity and ABI are assumptions; see dispatcher_evidence.json",
+      "netlink header +0x04..+0x0b semantics",
+      "MCU load base 0x40d3c0 accepted by layout constraints, not a bootloader log"
+    ]
+  },
+  "csv": "/home/kali/O-KAM-PRO/research/firmware/hi3861l_commands.csv",
+  "coordinate_systems": {
+    "file_offset": "byte offset in firmware .bin or encoder ELF file",
+    "partition_offset": "offset from type=99 partition data start (file 0x6f2068)",
+    "body_offset": "image_offset + 0x140",
+    "image_offset": "offset from body 0x140; runtime = load_base(0x40d3c0) + image_offset; not a raw .bin offset",
+    "nested_offset": "image_offset + 0x3c0",
+    "vaddr": "encoder virtual address from ELF program headers; second LOAD uses p_vaddr - p_offset = 0x410000"
+  }
+}

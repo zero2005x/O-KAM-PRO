@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="64dp" android:background="@color/ci_bg" app:title="即時監看" app:titleTextColor="@color/ci_text" app:subtitleTextColor="@color/ci_muted" app:navigationIcon="@drawable/ic_ci_back" app:navigationContentDescription="返回"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+            <TextView android:id="@+id/tvConnection" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="正在連線…" android:layout_marginBottom="12dp"/>
+            <FrameLayout android:id="@+id/streamContainer" android:layout_width="match_parent" android:layout_height="220dp" android:background="@drawable/ci_card">
+                <SurfaceView android:id="@+id/surfaceView" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                <LinearLayout android:id="@+id/streamPlaceholder" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@color/ci_surface">
+                    <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_ci_camera" app:tint="@color/ci_muted" android:importantForAccessibility="no"/>
+                    <TextView android:id="@+id/tvStreamHint" style="@style/CiBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="等待相機畫面"/>
+                </LinearLayout>
+                <TextView android:id="@+id/badgeStream" style="@style/HudBadge" android:layout_margin="10dp" android:layout_gravity="top|start" android:text="等待影像"/>
+                <TextView android:id="@+id/tvSnapshotBadge" style="@style/HudBadge" android:layout_gravity="bottom|center_horizontal" android:layout_margin="12dp" android:visibility="gone"/>
+            </FrameLayout>
+            <Space android:layout_width="1dp" android:layout_height="16dp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSnapshot" style="@style/CiButton.Secondary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="截圖" app:icon="@drawable/ic_ci_camera" app:iconSize="20dp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnListen" style="@style/CiButton.Secondary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="聆聽" app:icon="@drawable/ic_ci_listen" app:iconSize="20dp" android:layout_marginStart="10dp"/>
+            </LinearLayout>
+            <Space android:layout_width="1dp" android:layout_height="12dp"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnTalk" style="@style/CiButton" android:layout_width="match_parent" android:layout_height="52dp" android:text="按住說話" app:icon="@drawable/ic_ci_mic" app:iconSize="20dp" android:contentDescription="按住說話，放開結束"/>
+            <TextView style="@style/CiSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="相機狀態" android:layout_marginTop="26dp" android:layout_marginBottom="12dp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/badgeBattery" style="@style/HudBadge" android:layout_width="0dp" android:layout_weight="1" android:text="電量 —"/>
+                <TextView android:id="@+id/badgeSd" style="@style/HudBadge" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="10dp" android:text="儲存空間 —"/>
+            </LinearLayout>
+            <TextView style="@style/CiSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="影像與裝置" android:layout_marginTop="26dp" android:layout_marginBottom="12dp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnCloudEvents" style="@style/CiButton.Secondary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="雲端" app:icon="@drawable/ic_ci_cloud" app:iconTint="@color/ci_purple" app:iconSize="20dp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnPlayback" style="@style/CiButton.Secondary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="SD 卡" app:icon="@drawable/ic_ci_sd" app:iconSize="20dp" android:layout_marginStart="8dp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSettings" style="@style/CiButton.Secondary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="裝置" app:icon="@drawable/ic_ci_info" app:iconSize="20dp" android:layout_marginStart="8dp"/>
+            </LinearLayout>
+            <Space android:layout_width="1dp" android:layout_height="16dp"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnDiagnostics" style="@style/CiButton.Quiet" android:layout_width="match_parent" android:layout_height="52dp" android:text="連線診斷"/>
+            <LinearLayout android:id="@+id/diagnosticsPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/ci_card" android:padding="16dp" android:visibility="gone">
+                <TextView android:id="@+id/badgeFirmware" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text=""/>
+                <TextView android:id="@+id/tvTelemetry" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text=""/>
+                <TextView android:id="@+id/tvStatus" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text=""/>
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnStop" style="@style/CiButton.Quiet" android:layout_width="match_parent" android:layout_height="52dp" android:text="中斷連線" android:layout_marginTop="8dp"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

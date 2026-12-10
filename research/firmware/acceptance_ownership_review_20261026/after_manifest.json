@@ -1,0 +1,32 @@
+{
+  "created_at": "2026-10-26T13:37:47.042529+00:00",
+  "tests": 258,
+  "runs": 27,
+  "forced_failures": 12,
+  "input_sha256": {
+    "research/firmware/analysis/hi3861_code.bin": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+    "research/firmware/rootfs_extract/usr/bin/encoder": "023518f571e323a16fe5d773e26e09866b4eed43f4fb0c1618d3283582ff57c5",
+    "research/firmware/firmware_48.101.170.15.bin": "9390bee2aefeda95653c621cf8b650b7388e55c084a7ad362e76c0a5a77319c3",
+    "research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441"
+  },
+  "files": {
+    "research/firmware/hi3861l_ownership.py": "8ec39a87ceac1cf079da4983e2283235eb7ad89859810f96914251d17a4178a8",
+    "research/firmware/hi3861l_payload_roundtrip.py": "d3ace1ae5c66a55feac5a9701c26f3acad7df66ff0dfafc14c34f61bbcde5f85",
+    "research/firmware/tests/test_hi3861l_payload_roundtrip.py": "f3d3e4228198f8dadf1789ac95c7ab797bda5a3c733ad3dd855940ac0b9f0f4d",
+    "research/firmware/ownership_evidence.json": "5e7869034b1264bc6747969c5816b9876601554b5f634c2f8bd6b2117398dc70",
+    "research/firmware/payload_roundtrip_evidence.json": "a17f2637211817f69e1d38cbafee5594df3260ee20d36e2b3b8b17a6bd30059a",
+    "docs/HI3861L_PAYLOAD_ROUNDTRIP.md": "4274a66afc47f5e56b0439fc0c20b522d4c0e16dfde8301b8745af63abc183d0",
+    "docs/AGENT_HANDOFF.md": "db571908f59c570f41cb852b2f0555f0cc2f55eb1c1ca32b5999d5129e7b56a6",
+    "docs/HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md": "3070c94a743fd7eddaf77b48ec3de88098f91ecda804dce709b889e11e2badfa",
+    "docs/HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md": "d2631a5a4fe02e8b5c6ad7560706b68767c166414620933a34acd160f1b7b89b",
+    "docs/HI3861L_OWNERSHIP_ACCEPTANCE_2026-10-26.md": "ccd8fc40013220c797b08817553cced220ae2222558f32ae10bc8b166e794cea",
+    "docs/HI3861L_REFERENCE_LIFETIME_CORRECTION_PROMPT_2026-10-26.md": "3bda67966704276eabf4200f7aff183d757f4ba6ecd7d0fd8d6df398f9442daa",
+    "research/firmware/acceptance_ownership_review_20261026/validation.json": "64c275d27ee4357ce404797b106a3eb7635cd1ef926d23acb08ef5ccfd3e534c",
+    "research/firmware/acceptance_ownership_review_20261026/document_checks.json": "6caee57f7e361ef6c5ccd504012f2d3961d00b4cf012787ce93f7e63b946b37e",
+    "research/firmware/acceptance_ownership_review_20261026/before_mutation_gaps.json": "6d1641cb31c249aab96bb49c0097aaf11d57039abd7ce199f7cbfb705a155f78",
+    "research/firmware/acceptance_ownership_review_20261026/after_mutation_gaps.json": "2c466823556aa46b3c22385ef0c6d89e9c31b629e713c30e6f88d5f605263b66",
+    "research/firmware/acceptance_ownership_review_20261026/ownership_capstone.asm": "7b0dde97f9b91afa5ac1ffd4c5bb501a077945cad9632c8690cd915bb94648b5",
+    "research/firmware/acceptance_ownership_review_20261026/review.patch": "67aad7c9a0899043051333bf96b3a916c856282be5ba39774f76625ccb6a2c93"
+  },
+  "kernel_sha256": "cff540ac59e0ed05a002172ad647746d0bceb3586a82ca8454c6a73e2a4bd6a5"
+}

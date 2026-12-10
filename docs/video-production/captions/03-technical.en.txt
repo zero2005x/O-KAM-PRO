@@ -1,0 +1,34 @@
+The code reported success and the behaviour was wrong — and the error never announces itself. Five problems that only appear on real hardware.
+
+For viewers with some Android, Linux and security background. One data path: app → credential and session → P2P transport → HEVC decode → historical replay from the memory card.
+Each of the five on-device problems has a specific verification. One replay per session (replays two to six on the same connection returned zero bytes each while every one reported success; reopening the session returned 561,523 bytes and decoded). Codec type misread from a single byte (HEVC types four and one look like an AVC parameter set and slice, the decoder is rebuilt one frame later and loses its reference frames, and a one second clip with no second key frame keeps the previous picture). Audio fed to the video decoder (on the replay channel the header's class byte position is a record index, so audio records reached the HEVC decoder and produced a green picture with correct luma and no chroma). Unreachable displayed as an empty card, while the card held more than ten thousand files. And two independent download problems: a missing session reopen plus a budget derived from duration instead of size.
+The verification is the same throughout: score replay by the bytes actually received, verify content against the timestamp burned into the decoded frame, and keep unit tests and device behaviour as separate claims — ninety nine passing tests do not mean the device works.
+The security observations stay inside the tested scope: scope, evidence level and impact only, with no operable path, parameter, address or credential, and no claim about other models or firmware.
+
+Chapters:
+
+00:00 Goal
+00:43 Credential and session
+01:14 Channel roles
+01:50 Listing
+02:34 Replay
+03:22 The five on-device problems
+04:28 Third and fourth
+05:10 The fifth
+05:54 How each was verified
+06:27 Security observation
+07:12 Still open
+07:49 Closing
+
+Keywords: Android, P2P, HEVC, Annex-B, MediaCodec, session lifecycle, content verification
+
+#Android #ReverseEngineering #VideoCodec #P2P
+
+── Scope and limits ──
+Every measurement in this video was made on one owned doorbell, one phone and one cloud account. It does not automatically apply to other models or firmware. Each figure carries its date and test conditions, and the parts that are not yet established or not yet measured are stated explicitly.
+
+This video contains no operable path, command, parameter, credential, device address or identifying data, and it does not teach how to control a device that is not yours.
+
+Nature of the account: the collaboration narrative is a post-hoc reconstruction from session logs and repository artefacts, not an original dialogue record, and no prompt text is reproduced. Every visual is redrawn, diagrammatic or synthetic: no faces, homes, accounts or identifiers.
+
+Subtitles and assets: an SRT file is provided for upload. Fonts are Noto Sans TC (SIL OFL 1.1) and DejaVu Sans (Bitstream Vera licence). No third-party music or imagery is used.

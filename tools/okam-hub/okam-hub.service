@@ -1,0 +1,50 @@
+# okam-hub — LAN-only event upload + Hi3861L keepalive hub (BMW1 doorbell).
+#
+# DEPLOYED AS A SYSTEM UNIT on <PI_HOST> (<PI_IP>) at
+#   /etc/systemd/system/okam-hub.service
+# and `enabled`. This file mirrors the unit actually installed on 2026-12-07 so
+# the repo does not drift from the host. (An earlier draft in this repo used a
+# user unit + `loginctl enable-linger`; the deployed system unit needs neither.)
+#
+# Install / update:
+#   sudo cp okam-hub.service /etc/systemd/system/okam-hub.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now okam-hub
+#
+# Verify:
+#   systemctl status okam-hub --no-pager
+#   ss -ltn | grep -E ':(8780|9876)\b'
+#   curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8780/health   # 200
+#
+# PORT CONTRACT — three places must agree:
+#   1. this unit + the ufw rule              -> 8780 (event upload, HTTP)
+#   2. hub config.toml keepalive_port        -> 9876 (Hi3861L keepalive, TCP)
+#   3. camera's /mnt/sda0/doorbell.conf      -> hub_host/hub_port + keepalive_host/port
+#   doorbell.conf.example still carries hub_host = 192.0.2.50 / hub_port = 8080
+#   and DEPLOY_PI.md §7a documents 8088 — both are STALE relative to the host.
+#   The live values are <PI_IP>:8780 and <PI_IP>:9876.
+#
+# Firewall (step B, applied 2026-12-07):
+#   ufw allow from 192.168.1.0/24 to any port 8780 proto tcp
+#   ufw allow from 192.168.1.0/24 to any port 9876 proto tcp
+#   ufw stays ENABLED with DEFAULT_INPUT_POLICY=DROP.
+#
+# Note: 9876 is opened by the hub process itself (keepalive_host/keepalive_port
+# from config.toml), so it needs no separate unit.
+
+[Unit]
+Description=O-KAM Hub (BMW1 Doorbell Ingest & LAN Keepalive)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/okam-hub
+ExecStart=/home/pi/okam-hub/.venv/bin/python -m hub serve --config /home/pi/okam-hub/config.toml --host 0.0.0.0 --port 8780
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

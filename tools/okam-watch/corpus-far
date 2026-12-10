@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""Measure the watchlist against the non-family corpus: false-accept rate,
+threshold sweep, and the operating point that would hit a target FAR.
+
+Read `clipharvest`'s docstring first. The one rule: the corpus is the
+NEGATIVE test set and is never enrolled. This script only reads both sides.
+
+Why a separate tool
+-------------------
+`match_threshold = 0.55` in `config.json` came from a small, optimistic
+population (clean, frontal, no motion blur, rescaled from the same source --
+`docs/RECOGNITION_MEASUREMENT.md`). A false-accept rate measured on clean
+frontal faces does not transfer to a doorway, where people arrive at an
+angle, half-lit, mid-stride and masked. The SD card is the only source of
+doorway faces in bulk, so it is what the number has to be measured on.
+
+Two things this script refuses to pretend
+-----------------------------------------
+1. **Frames are not independent samples.** One person standing in the
+   doorway for 40 seconds contributes hundreds of near-identical frames. A
+   "FAR of 213/12,400 faces" would be a real number with a fake precision,
+   because those 213 frames are a handful of people. So the headline figures
+   are also reported per identity cluster: "N distinct appearances, M of
+   which would have been accepted".
+2. **An empty gallery cannot measure acceptance.** With no one enrolled
+   there is nothing to be accepted as, and every "match" is undefined. The
+   tool then reports the probe-only evidence it *can* measure (how separable
+   the corpus identities are, and what similarity a stranger reaches against
+   another stranger) and says plainly that the acceptance number is missing.
+   It does not print a reassuring 0%.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+#: Similarity at which two faces are treated as the same person **for the
+#: purpose of clustering the probe set only**. Using the decision threshold
+#: here would assume the answer; this is deliberately looser so that
+#: over-splitting (which would overstate the number of independent
+#: strangers) is less likely than under-splitting.
+DEFAULT_CLUSTER_SIM = 0.50
+
+SWEEP = [0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def load_corpus(root: Path):
+    import numpy as np
+
+    meta_file = root / "corpus.json"
+    emb_file = root / "embeddings.npz"
+    if not meta_file.is_file():
+        raise SystemExit(f"no corpus at {root} (run clipharvest first)")
+    data = json.loads(meta_file.read_text())
+    faces = list(data.get("faces", []))
+    clips = dict(data.get("clips", {}))
+    vectors, keep = [], []
+    if emb_file.is_file():
+        with np.load(emb_file) as z:
+            per_clip = {k: z[k] for k in z.files}
+        # Pair each record with its vector by the row index the writer stored,
+        # not by position in this list. Zipping by order is correct only until
+        # something reorders or drops a record -- and then every face
+        # downstream silently carries someone else's embedding. Gallery
+        # format 2 exists for the same reason.
+        for record in faces:
+            array = per_clip.get(record.get("clip"))
+            if array is None:
+                continue
+            row = record.get("embedding_row")
+            if not isinstance(row, int) or not 0 <= row < len(array):
+                continue
+            vectors.append(array[row])
+            keep.append(record)
+    if not vectors:
+        return [], None, clips
+    return keep, np.asarray(vectors, dtype=np.float32), clips
+
+
+def load_gallery(path: Path):
+    import numpy as np
+
+    if not (path / "gallery.json").is_file():
+        return [], None
+    sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+    from lib.gallery import Gallery  # noqa: PLC0415
+
+    gallery = Gallery.load(path)
+    # `Gallery.people` is a dict keyed by person_id, not a list. Iterating it
+    # directly yields ids and fails on the first `.samples`, which is a
+    # confusing way to learn the schema -- so be explicit and tolerate both.
+    people = (gallery.people.values()
+              if isinstance(gallery.people, dict) else gallery.people)
+    names, vecs = [], []
+    for person in people:
+        for sample in person.samples:
+            if sample.embedding is None:
+                continue
+            names.append(person.name)
+            vecs.append(sample.embedding)
+    if not vecs:
+        return [], None
+    return names, np.asarray(vecs, dtype=np.float32)
+
+
+def greedy_clusters(vecs, sim_threshold: float, seed_width=None):
+    """Union faces into identity clusters, best-quality-first.
+
+    Greedy rather than agglomerative: `okam_face_cluster.py` uses scipy's
+    fcluster, but this runs on the Pi inside the harvest venv and a single
+    pass over a few thousand 128-d vectors needs no dependency and no
+    linkage-method argument to explain in the report.
+
+    Order matters (a bad seed can absorb a good face), so faces are seeded
+    in descending face width -- the widest face of a person is the most
+    reliable representative, which is the same argument the quality gate
+    makes for enrolling.
+    """
+    import numpy as np
+
+    if not len(vecs):
+        return np.zeros(0, dtype=int)
+    norm = vecs / np.maximum(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-9)
+    if seed_width is not None and len(seed_width) == len(norm):
+        order = sorted(range(len(norm)), key=lambda i: -int(seed_width[i]))
+    else:
+        order = list(range(len(norm)))
+    labels = np.full(len(norm), -1, dtype=int)
+    centroids: list = []
+    members: list[list[int]] = []
+    for i in order:
+        best, best_sim = -1, -1.0
+        for c, centroid in enumerate(centroids):
+            sim = float(np.dot(norm[i], centroid))
+            if sim > best_sim:
+                best, best_sim = c, sim
+        if best >= 0 and best_sim >= sim_threshold:
+            members[best].append(i)
+            labels[i] = best
+            mean = norm[members[best]].mean(axis=0)
+            centroids[best] = mean / max(float(np.linalg.norm(mean)), 1e-9)
+        else:
+            centroids.append(norm[i])
+            members.append([i])
+            labels[i] = len(centroids) - 1
+    return labels
+
+
+def pair_distribution(norm, labels, *, max_pairs: int = 400_000):
+    """Same-identity and different-identity similarity distributions.
+
+    Sampled if large. Without the gallery this is the only honest evidence
+    available: it says whether SFace separates *these* doorway faces at all,
+    which is the precondition every threshold assumes.
+    """
+    import numpy as np
+
+    rng = np.random.default_rng(20260930)
+    n = len(norm)
+    same: list = []
+    # Same-identity: every pair inside a small cluster, a sample from a big
+    # one. Sampling rather than all pairs because a 2,000-frame appearance
+    # has two million pairs and none of them are new information.
+    for cluster in np.unique(labels):
+        idx = np.flatnonzero(labels == cluster)
+        if len(idx) < 2:
+            continue
+        if len(idx) * (len(idx) - 1) // 2 > 4000:
+            a = rng.choice(idx, size=min(200, len(idx)), replace=False)
+            b = rng.choice(idx, size=min(200, len(idx)), replace=False)
+            grid = norm[a] @ norm[b].T
+            mask = a[:, None] != b[None, :]
+            sims = grid[mask]
+        else:
+            grid = norm[idx] @ norm[idx].T
+            iu = np.triu_indices(len(idx), k=1)
+            sims = grid[iu]
+        same.append(np.asarray(sims, dtype=np.float32))
+
+    # Different-identity: random cross-cluster pairs.
+    diff: list = []
+    attempts = min(max_pairs, max(n * 20, 1000))
+    for _ in range(attempts):
+        i, j = int(rng.integers(0, n)), int(rng.integers(0, n))
+        if labels[i] != labels[j]:
+            diff.append(float(np.dot(norm[i], norm[j])))
+
+    return (np.concatenate(same) if same else np.zeros(0, dtype=np.float32),
+            np.asarray(diff, dtype=np.float32))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--corpus", default="/home/pi/okam-watch/state/nonfamily")
+    ap.add_argument("--gallery", default="/home/pi/okam-watch/state/gallery")
+    ap.add_argument("--cluster-sim", type=float, default=DEFAULT_CLUSTER_SIM)
+    ap.add_argument("--target-far", type=float, default=0.01,
+                    help="target false-accept rate per identity, for the "
+                         "recommended operating point")
+    ap.add_argument("--json", dest="json_out", default="",
+                    help="also write the raw numbers here")
+    ap.add_argument("--out-dir", default="",
+                    help="write review contact sheets here")
+    args = ap.parse_args()
+
+    import numpy as np
+
+    faces, vecs, clips = load_corpus(Path(args.corpus))
+    if not len(faces):
+        raise SystemExit("corpus is empty")
+    names, gallery = load_gallery(Path(args.gallery))
+
+    log(f"corpus : {len(faces)} faces from {len(clips)} clips")
+    log(f"gallery: {len(names)} templates"
+        + (f" ({len(set(names))} people)" if names else " — EMPTY"))
+    log(f"clustering probe identities at similarity >= {args.cluster_sim}")
+    labels = greedy_clusters(
+        vecs, args.cluster_sim,
+        seed_width=[int(f.get("width_px", 0)) for f in faces])
+    n_clusters = int(labels.max()) + 1 if len(labels) else 0
+    log(f"        -> {n_clusters} distinct appearances")
+
+    norm = vecs / np.maximum(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-9)
+
+    gate_ok = np.array([bool(f.get("gate_ok")) for f in faces])
+    wide = np.array([int(f.get("width_px", 0)) for f in faces])
+    log(f"quality: gate_ok {int(gate_ok.sum())}/{len(faces)}, "
+        f">=48px {int((wide >= 48).sum())}, "
+        f">=80px {int((wide >= 80).sum())}")
+
+    result: dict = {
+        "measured_at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "corpus_faces": len(faces), "corpus_clips": len(clips),
+        "probe_clusters": n_clusters,
+        "gallery_templates": len(names),
+        "gallery_people": sorted(set(names)),
+        "gate_ok": int(gate_ok.sum()), "width_ge_48": int((wide >= 48).sum()),
+    }
+
+    same = diff = np.zeros(0)
+    if len(norm) >= 2:
+        same, diff = pair_distribution(norm, labels)
+        result["probe_same_pairs"] = len(same)
+        result["probe_diff_pairs"] = len(diff)
+        if len(same):
+            result["probe_same"] = {
+                "mean": round(float(same.mean()), 3),
+                "p05": round(float(np.percentile(same, 5)), 3),
+                "p50": round(float(np.percentile(same, 50)), 3),
+                "p95": round(float(np.percentile(same, 95)), 3),
+            }
+        if len(diff):
+            result["probe_diff"] = {
+                "mean": round(float(diff.mean()), 3),
+                "p50": round(float(np.percentile(diff, 50)), 3),
+                "p95": round(float(np.percentile(diff, 95)), 3),
+                "p99": round(float(np.percentile(diff, 99)), 3),
+                "max": round(float(diff.max()), 3),
+            }
+
+    log("\n=== probe-only evidence (no gallery needed) ===")
+    if len(same):
+        log(f"same appearance : p05 {np.percentile(same,5):.3f}  "
+            f"p50 {np.percentile(same,50):.3f}  "
+            f"p95 {np.percentile(same,95):.3f}  (n={len(same)})")
+    if len(diff):
+        log(f"different people: p50 {np.percentile(diff,50):.3f}  "
+            f"p95 {np.percentile(diff,95):.3f}  "
+            f"p99 {np.percentile(diff,99):.3f}  "
+            f"max {diff.max():.3f}  (n={len(diff)})")
+    if len(same) and len(diff):
+        # The crossing point, not the p95 of one side. A same-appearance pair
+        # above the different-pair p95 is unremarkable -- 5% of different
+        # pairs live there by definition. What matters is the fraction of
+        # same-appearance pairs that sit *below* a cut keeping the
+        # different-pair rate at target: those are the people who would be
+        # locked out no matter how the threshold is set.
+        cut = float(np.percentile(diff, 95))
+        below = int((same < cut).sum())
+        log(f"separability: cutting at the different-people p95 ({cut:.3f}) "
+            f"costs {below}/{len(same)} same-appearance pairs "
+            f"({100*below/len(same):.1f}%) as false rejects.")
+        result["separability"] = {
+            "cut_at_diff_p95": round(cut, 3),
+            "same_pairs_below_cut": below,
+            "same_pairs": len(same),
+        }
+        if below > len(same) * 0.5:
+            log("  WARNING: most same-appearance pairs fall below that cut. "
+                "On this corpus the embedding barely separates one person's "
+                "own frames, so no threshold can give both a low false-accept "
+                "rate and a usable hit rate. That is a feature-quality "
+                "problem (resolution, blur, masks, angle), not a setting.")
+
+    if not len(names):
+        log("\n" + "=" * 68)
+        log("NO GALLERY — acceptance is undefined, so no FAR is reported.")
+        log("Every corpus face would be a stranger to an empty watchlist, and")
+        log("'stranger' is not a measurement. Enroll the household first")
+        log("(/enroll, then capture --enroll), then re-run this script.")
+        log("=" * 68)
+        result["far"] = None
+        result["note"] = "gallery empty; false-accept rate not measurable"
+    else:
+        sim = norm @ (gallery / np.maximum(
+            np.linalg.norm(gallery, axis=1, keepdims=True), 1e-9)).T
+        best = sim.max(axis=1)
+        best_name = [names[int(i)] for i in sim.argmax(axis=1)]
+        result["probe_best_sim"] = {
+            "p50": round(float(np.percentile(best, 50)), 3),
+            "p95": round(float(np.percentile(best, 95)), 3),
+            "p99": round(float(np.percentile(best, 99)), 3),
+            "max": round(float(best.max()), 3),
+        }
+        log("\n=== best similarity of each corpus face to the watchlist ===")
+        log(f"  p50 {np.percentile(best,50):.3f}   "
+            f"p95 {np.percentile(best,95):.3f}   "
+            f"p99 {np.percentile(best,99):.3f}   max {best.max():.3f}")
+
+        rows = []
+        log(f"\n{'thr':>5} {'faces':>7} {'faceFAR':>8} "
+            f"{'ids':>5} {'idFAR':>7}  worst")
+        for t in SWEEP:
+            hit = best >= t
+            n_faces = int(hit.sum())
+            hit_ids = np.unique(labels[hit]) if n_faces else np.zeros(0, int)
+            worst = ""
+            if n_faces:
+                k = int(np.argmax(best))
+                worst = f"{best[k]:.3f} as {best_name[k]}"
+            rows.append({
+                "threshold": t, "faces_accepted": n_faces,
+                "face_far": round(n_faces / len(faces), 5),
+                "ids_accepted": int(len(hit_ids)),
+                "id_far": round(len(hit_ids) / max(n_clusters, 1), 5),
+            })
+            log(f"{t:5.2f} {n_faces:7d} {n_faces/len(faces):8.3%} "
+                f"{len(hit_ids):5d} "
+                f"{len(hit_ids)/max(n_clusters,1):7.2%}  {worst}")
+        result["sweep"] = rows
+
+        # Recommended operating point.
+        #
+        # Two rules, and the second one matters more than the first:
+        #
+        # 1. Highest threshold in the sweep whose per-identity FAR meets the
+        #    target. Conservative on purpose: raising the threshold only
+        #    costs false rejects, which are visible and correctable, while a
+        #    false accept is silent.
+        # 2. Never recommend above what the family's own templates support.
+        #    On a corpus that separates cleanly, rule 1 alone walks straight
+        #    to the top of the sweep, and a threshold that no family member
+        #    can reach is worse than a useless recommendation -- it is one
+        #    that would be followed. So the ceiling is the 5th percentile of
+        #    within-person similarity in the gallery, which is what the
+        #    weakest enrolled template of a real person actually scores.
+        headroom = None
+        if len(names) > 1:
+            gn = gallery / np.maximum(
+                np.linalg.norm(gallery, axis=1, keepdims=True), 1e-9)
+            own = []
+            for person in sorted(set(names)):
+                mine = gn[[i for i, n in enumerate(names) if n == person]]
+                if len(mine) > 1:
+                    grid = mine @ mine.T
+                    iu = np.triu_indices(len(mine), k=1)
+                    own.append(grid[iu])
+            if own:
+                own_sims = np.concatenate(own)
+                headroom = round(float(np.percentile(own_sims, 5)), 3)
+                result["gallery_same_person"] = {
+                    "p05": headroom,
+                    "p50": round(float(np.percentile(own_sims, 50)), 3),
+                    "n_pairs": int(len(own_sims)),
+                }
+                log(f"\ngallery self-similarity (same person, different "
+                    f"sample): p05 {headroom:.3f}  "
+                    f"p50 {np.percentile(own_sims,50):.3f}  "
+                    f"(n={len(own_sims)})")
+
+        ok = [r for r in rows if r["id_far"] <= args.target_far]
+        top = max(r["threshold"] for r in rows)
+        if not ok:
+            result["recommended_threshold"] = None
+            result["reachable"] = False
+            log(f"\n=> no threshold in the sweep reaches idFAR "
+                f"<= {args.target_far:.1%}. Corpus identities are too close to "
+                f"the watchlist for any cut to separate them; that is a "
+                f"gallery-quality problem, not a threshold problem.")
+        elif max(r["threshold"] for r in ok) >= top:
+            result["recommended_threshold"] = None
+            result["reachable"] = False
+            result["bound_only"] = top
+            log(f"\n=> no corpus identity is accepted at any threshold up to "
+                f"{top:.2f}, so this run only proves idFAR < "
+                f"{args.target_far:.1%} on that range -- it does not identify "
+                f"an operating point. Extend the sweep upward only if the "
+                f"gallery can support it (see the p05 above).")
+            log(f"   Nothing here justifies moving match_threshold off its "
+                f"current value on its own.")
+        else:
+            pick = max(r["threshold"] for r in ok)
+            actual = [r for r in rows if r["threshold"] == pick][0]
+            result["reachable"] = True
+            if headroom is not None and pick > headroom:
+                log(f"\n=> target idFAR <= {args.target_far:.1%} is first met "
+                    f"at {pick:.2f}, but the gallery's weakest same-person "
+                    f"similarity is only {headroom:.3f}. Setting the "
+                    f"threshold that high would reject real family members. "
+                    f"Reported as unreachable rather than recommended.")
+                result["recommended_threshold"] = None
+                result["reachable"] = False
+                result["capped_by"] = "gallery self-similarity p05"
+            else:
+                result["recommended_threshold"] = pick
+                log(f"\n=> target idFAR <= {args.target_far:.1%}: highest "
+                    f"threshold still met is {pick:.2f} "
+                    f"(idFAR {actual['id_far']:.2%}, "
+                    f"faceFAR {actual['face_far']:.3%})")
+                log(f"   current config match_threshold is separate; changing "
+                    f"it is a decision, not an automatic edit.")
+
+    if args.json_out:
+        Path(args.json_out).write_text(
+            json.dumps(result, ensure_ascii=False, indent=1))
+        log(f"\nwrote {args.json_out}")
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

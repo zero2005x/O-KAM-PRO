@@ -1,0 +1,11 @@
+<resources>
+<style name="CiButton" parent="Widget.MaterialComponents.Button"><item name="cornerRadius">16dp</item><item name="android:textAllCaps">false</item><item name="android:textSize">14sp</item><item name="android:minHeight">48dp</item><item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item><item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item></style>
+<style name="CiButton.Secondary" parent="CiButton"><item name="backgroundTint">@color/ci_surface_high</item><item name="android:textColor">@color/ci_text</item><item name="iconTint">@color/ci_accent</item><item name="strokeColor">@color/ci_border</item><item name="strokeWidth">1dp</item></style>
+<style name="CiButton.Quiet" parent="CiButton.Secondary"><item name="backgroundTint">@color/ci_bg</item><item name="strokeWidth">0dp</item><item name="android:textColor">@color/ci_muted</item></style>
+<style name="CiInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox"><item name="boxCornerRadiusTopStart">16dp</item><item name="boxCornerRadiusTopEnd">16dp</item><item name="boxCornerRadiusBottomStart">16dp</item><item name="boxCornerRadiusBottomEnd">16dp</item><item name="boxStrokeColor">@color/ci_muted</item><item name="hintTextColor">@color/ci_accent</item><item name="endIconTint">@color/ci_muted</item></style>
+<style name="CiTitle"><item name="android:textColor">@color/ci_text</item><item name="android:textSize">24sp</item><item name="android:textStyle">bold</item></style>
+<style name="CiBody"><item name="android:textColor">@color/ci_muted</item><item name="android:textSize">14sp</item><item name="android:lineSpacingExtra">3dp</item></style>
+<style name="CiSection" parent="CiTitle"><item name="android:textSize">18sp</item></style>
+<style name="HudBadge"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:background">@drawable/ci_card</item><item name="android:padding">8dp</item><item name="android:textColor">@color/ci_text</item><item name="android:textSize">12sp</item><item name="android:singleLine">true</item><item name="android:ellipsize">end</item></style>
+</resources>

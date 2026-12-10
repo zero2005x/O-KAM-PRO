@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Answer one question: does this footage contain a usable (unmasked) face?
+
+The harvest produced 418 "faces" from one segment, most of them the black
+helmet the detector also fires on. Dumping 418 crops on a human is not an
+answer. So this collapses them:
+
+  * deduplicate by time -- consecutive frames of the same viewing are one
+    observation, not 40;
+  * cluster the survivors by embedding similarity, so each distinct thing the
+    detector found becomes one row;
+  * for each cluster report when it appears, how long, its best measured
+    quality, and a redness/flesh measure over the lower half of the face box
+    as a mask hint (a green surgical mask and a white mask both sit far from
+    skin tone; a bare mouth does not).
+
+Output: a contact sheet with one tile per cluster, and a JSON summary.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+OUT = Path("/tmp/sd_scan")
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("clips", nargs="+")
+    ap.add_argument("--stride", type=int, default=8,
+                    help="sample every Nth frame (15 fps; 8 = ~1.9/s)")
+    ap.add_argument("--detect-width", type=int, default=1152)
+    ap.add_argument("--cluster-sim", type=float, default=0.45,
+                    help="cosine at or above which two observations are the "
+                         "same thing")
+    args = ap.parse_args()
+
+    import cv2  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+    from lib.config import build_engine, load_config  # noqa: PLC0415
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    engine = build_engine(load_config())
+
+    observations: list[dict] = []
+    for clip in args.clips:
+        mp4 = Path(clip)
+        if not mp4.is_file():
+            mp4 = Path("/tmp/sd_pilot") / clip
+        if not mp4.is_file():
+            log(f"missing {clip}")
+            continue
+        stem = mp4.stem
+        fdir = OUT / f"{stem}_frames"
+        adir = OUT / f"{stem}_crops"
+        fdir.mkdir(parents=True, exist_ok=True)
+        adir.mkdir(parents=True, exist_ok=True)
+        for old in list(fdir.glob("*.jpg")) + list(adir.glob("*.jpg")):
+            old.unlink()
+
+        log(f"\n=== {mp4.name} ===")
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(mp4),
+             "-vf", f"select=not(mod(n\\,{args.stride}))", "-vsync", "0",
+             "-q:v", "4", str(fdir / "f%05d.jpg"), "-y"],
+            capture_output=True, text=True)
+        frames = sorted(fdir.glob("*.jpg"))
+        log(f"  {len(frames)} frames sampled (1 per {args.stride/15:.2f}s)")
+
+        t0 = time.time()
+        for i, path in enumerate(frames, 1):
+            full = cv2.imread(str(path))
+            if full is None:
+                continue
+            H, W = full.shape[:2]
+            small = (cv2.resize(full, (args.detect_width,
+                                       int(H * args.detect_width / W)),
+                                interpolation=cv2.INTER_AREA)
+                     if W > args.detect_width else full)
+            r = W / float(small.shape[1])
+            for k, f in enumerate(engine.process(small, embed_rejected=True)):
+                if f.embedding is None:
+                    continue
+                q = f.quality
+                x, y, w, h = (int(v * r) for v in f.box)
+                pad = int(0.35 * max(w, h))
+                crop = full[max(0, y - pad):min(H, y + h + pad),
+                            max(0, x - pad):min(W, x + w + pad)]
+                if crop.size == 0:
+                    continue
+                # colour hint over the lower half of the face box
+                ch, cw = crop.shape[:2]
+                lower = crop[int(ch * 0.5):, :]
+                b, g, rr = (float(lower[:, :, c].mean()) for c in range(3))
+                bgr = np.array([b, g, rr], np.float32)
+                mx, mn = float(bgr.max()), float(bgr.min())
+                sat = 0.0 if mx <= 0 else (mx - mn) / mx
+                tag = f"{stem}_{i:05d}_{k}"
+                cv2.imwrite(str(adir / f"{tag}.jpg"), crop)
+                observations.append({
+                    "segment": stem, "tag": tag, "frame_index": i,
+                    "second": round((i - 1) * args.stride / 15.0, 1),
+                    "box": [x, y, w, h], "width_px": q.width_px,
+                    "sharpness": round(q.sharpness, 1), "yaw": round(q.yaw, 3),
+                    "score": round(q.score, 3), "ok": q.ok,
+                    "lower_sat": round(sat, 3),
+                    "lower_rgb": [round(rr), round(g), round(b)],
+                    "embedding": f.embedding,
+                })
+            if i % 60 == 0:
+                log(f"    {i}/{len(frames)}  {len(observations)} obs  "
+                    f"{time.time()-t0:.0f}s")
+        import shutil
+        shutil.rmtree(fdir, ignore_errors=True)
+
+    log(f"\n{len(observations)} observations total")
+    if not observations:
+        return 1
+
+    # ---- cluster by embedding similarity (single-link, threshold) ----------
+    E = np.stack([o["embedding"] for o in observations])
+    S = E @ E.T
+    n = len(observations)
+    parent = list(range(n))
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            if S[i, j] >= args.cluster_sim:
+                a, b = find(i), find(j)
+                if a != b:
+                    parent[a] = b
+
+    groups: dict[int, list[int]] = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(i)
+
+    report = []
+    for members in groups.values():
+        members.sort(key=lambda m: (observations[m]["segment"],
+                                    observations[m]["second"]))
+        best = max(members, key=lambda m: observations[m]["width_px"])
+        b = observations[best]
+        report.append({
+            "size": len(members),
+            "segments": sorted({observations[m]["segment"] for m in members}),
+            "first": (observations[members[0]]["segment"],
+                      observations[members[0]]["second"]),
+            "last": (observations[members[-1]]["segment"],
+                     observations[members[-1]]["second"]),
+            "best_tag": b["tag"],
+            "width_px": b["width_px"], "sharpness": b["sharpness"],
+            "yaw": b["yaw"], "ok": b["ok"],
+            "lower_sat_median": float(np.median(
+                [observations[m]["lower_sat"] for m in members])),
+            "members": members,
+        })
+    report.sort(key=lambda g: -g["size"])
+    log(f"\n{len(report)} distinct clusters at cosine >= {args.cluster_sim}")
+    log(f"{'n':>4}  {'best_tag':32} {'w':>4} {'sharp':>7} {'yaw':>5} "
+        f"{'lowerSat':>8}  window")
+    for g in report:
+        log(f"{g['size']:4d}  {g['best_tag']:32} {g['width_px']:4d} "
+            f"{g['sharpness']:7.1f} {g['yaw']:5.2f} {g['lower_sat_median']:8.3f}  "
+            f"{g['first'][0][-6:]}@{g['first'][1]:.0f}s .. "
+            f"{g['last'][0][-6:]}@{g['last'][1]:.0f}s")
+
+    # ---- contact sheet, one tile per cluster ------------------------------
+    TILE, COLS = 200, 8
+    rows = (len(report) + COLS - 1) // COLS
+    sheet = np.full((rows * (TILE + 34), COLS * TILE, 3), 18, np.uint8)
+    for i, g in enumerate(report):
+        src = OUT / f"{g['best_tag'].rsplit('_', 1)[0]}_crops" / f"{g['best_tag']}.jpg"
+        # crops live under <stem>_crops; the tag already carries the stem
+        stem = g["segments"][0]
+        src = OUT / f"{stem}_crops" / f"{g['best_tag']}.jpg"
+        im = cv2.imread(str(src))
+        if im is None:
+            continue
+        h, w = im.shape[:2]
+        s = TILE / max(h, w)
+        im = cv2.resize(im, (max(1, int(w * s)), max(1, int(h * s))),
+                        interpolation=cv2.INTER_AREA)
+        ty, tx = (i // COLS) * (TILE + 34), (i % COLS) * TILE
+        sheet[ty:ty + im.shape[0], tx:tx + im.shape[1]] = im
+        cv2.putText(sheet, f"#{i} n={g['size']} {g['width_px']}px",
+                    (tx + 4, ty + TILE + 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42,
+                    (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(sheet, f"sat {g['lower_sat_median']:.3f} "
+                           f"{'GATE' if g['ok'] else ''}",
+                    (tx + 4, ty + TILE + 30), cv2.FONT_HERSHEY_SIMPLEX, 0.42,
+                    (120, 255, 120) if g["ok"] else (150, 150, 150), 1,
+                    cv2.LINE_AA)
+    p = OUT / "clusters.jpg"
+    cv2.imwrite(str(p), sheet, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    log(f"\nwrote {p}  ({sheet.shape[1]}x{sheet.shape[0]}, {len(report)} tiles)")
+
+    for g in report:
+        g.pop("members", None)
+    for o in observations:
+        o.pop("embedding", None)
+    (OUT / "scan.json").write_text(json.dumps(
+        {"clusters": report, "observations": observations},
+        ensure_ascii=False, indent=1))
+    log(f"wrote {OUT / 'scan.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

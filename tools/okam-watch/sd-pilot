@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""Pilot: turn an annotated cloud photo timestamp into high-resolution faces
+from the camera's SD card.
+
+Given one or more cloud-photo filenames (or bare timestamps), for each:
+
+  1. map it to the 5-minute `_100` segment that contains that moment;
+  2. download the whole segment over P2P (`download=1`; measured 109 kB/s, so a
+     5-minute segment costs ~37 s, far cheaper than replaying forward to the
+     target second, because `offset` is ignored by this firmware);
+  3. with ffmpeg, sample frames across the segment **and** densely around the
+     target moment;
+  4. run the production face engine (YuNet + SFace + the four-part gate);
+  5. report every detected face with its measurements, and keep the best crops.
+
+The pilot's decisive question is step 5's counterpart: when several faces of
+the SAME person are recovered this way, do they resemble each other
+appreciably better than the 0.17-0.60 the live doorbell captures scored?
+
+Read-only with respect to the service: pulls files to /tmp, touches no state.
+Run on the Pi.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+WORK = Path("/tmp/sd_pilot")
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+# -- segment mapping --------------------------------------------------------
+
+#: name -> advertised byte count, filled by load_segments. Used to tell a
+#: complete transfer from a truncated one.
+SIZES: dict[str, int] = {}
+
+
+def load_segments(config) -> list[datetime.datetime]:
+    """All continuous segment start times, from the cached listing if present."""
+    cache = Path("/tmp/sdlist.json")
+    if cache.is_file():
+        d = json.loads(cache.read_text())
+        for r in d:
+            SIZES[r["name"]] = int(r.get("size") or 0)
+        segs = sorted(datetime.datetime.strptime(r["name"][:14], "%Y%m%d%H%M%S")
+                      for r in d if r["name"].endswith("_100.mp4"))
+        if segs:
+            log(f"segments from cache: {len(segs)} "
+                f"({segs[0]:%Y-%m-%d %H:%M} .. {segs[-1]:%Y-%m-%d %H:%M})")
+            return segs
+    from lib import clipfetch, sdclip  # noqa: PLC0415
+    session = clipfetch.connect(config, log=lambda m: log("  " + m))
+    try:
+        recs = sdclip.SdReplay(session).recordings(pages=0)
+    finally:
+        session.close()
+    for r in recs:
+        SIZES[r.name] = r.size
+    segs = sorted(datetime.datetime.strptime(r.name[:14], "%Y%m%d%H%M%S")
+                  for r in recs if r.name.endswith("_100.mp4"))
+    log(f"segments from camera: {len(segs)}")
+    return segs
+
+
+def segment_for(moment: datetime.datetime,
+                segs: list[datetime.datetime]) -> datetime.datetime | None:
+    import bisect
+    i = bisect.bisect_right(segs, moment) - 1
+    if i < 0:
+        return None
+    return segs[i]
+
+
+def parse_moment(text: str) -> datetime.datetime | None:
+    """Accept a cloud filename, a timestamp, or an ISO string."""
+    text = text.strip()
+    m = re.search(r"(\d{8})[_T]?(\d{6})", text)
+    if m:
+        try:
+            return datetime.datetime.strptime(m.group(1) + m.group(2),
+                                              "%Y%m%d%H%M%S")
+        except ValueError:
+            return None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%m-%d %H:%M:%S"):
+        try:
+            dt = datetime.datetime.strptime(text, fmt)
+            if fmt == "%m-%d %H:%M:%S":
+                dt = dt.replace(year=2026)
+            return dt
+        except ValueError:
+            continue
+    return None
+
+
+# -- fetching ---------------------------------------------------------------
+
+#: One replay cannot be extended: `offset` is ignored by this firmware, so the
+#: only way to get past second N is to stream N*3 seconds of wall clock in a
+#: single connection. A 5-minute segment can be 8 MB, which does not fit in a
+#: 300 s budget -- measured attempts came back at 3% of the listing. So each
+#: segment is requested as a number of `CHUNK`-second pulls that are
+#: concatenated, and a partial result is kept on disk so the next run resumes
+#: instead of starting over.
+CHUNK = 240.0
+#: Wall-clock budget for one chunk's transfer, generous relative to the ~110
+#: kB/s measured for a whole file.
+CHUNK_BUDGET = 300.0
+
+
+def _stitch(parts: list[Path], out: Path) -> None:
+    with out.open("wb") as fh:
+        for p in parts:
+            fh.write(p.read_bytes())
+
+
+def download_segment(config, name: str, out: Path, *,
+                     rounds: int = 3,
+                     expected: int | None = None,
+                     min_complete: float = 0.98,
+                     whole_budget: float = 300.0,
+                     slices: int = 14) -> Path | None:
+    """Pull a whole segment, resuming from whatever is already on disk.
+
+    `expected` is the byte count the card's listing advertises; anything under
+    `min_complete` of it is treated as truncated. `whole_budget` is the
+    single-connection budget: when it is large enough (>= 3 s per video second,
+    i.e. 915 s) one connection can carry the whole file, which is the fast
+    path. Otherwise `slices` connections are made, each one replaying from the
+    segment head and carrying the stream a bit further.
+
+    Measured on this camera: a 240 s slice returns only ~35 s of video (the
+    transfer is ~90 kB/s while the file is ~27 kB per video second), so the
+    default of 14 slices is what actually covers a 5-minute segment.
+    """
+    from lib import clipfetch, sdclip  # noqa: PLC0415
+    raw = out.with_suffix(".hevc")
+    target = expected or 0
+
+    # resumable: keep the best partial result across runs
+    have = raw.stat().st_size if raw.is_file() else 0
+    if target and have >= target * min_complete:
+        log(f"  already complete on disk ({have:,} B)")
+    else:
+        whole = whole_budget >= 3.0 * 305
+        budgets = ([whole_budget] if whole
+                   else [CHUNK_BUDGET] * max(1, slices))
+        parts: list[Path] = []
+        for ci, budget in enumerate(budgets, 1):
+            part = out.with_suffix(f".part{ci:02d}")
+            if part.is_file() and part.stat().st_size > 0:
+                if not whole and target and _slice_complete(part, target,
+                                                             len(budgets)):
+                    parts.append(part)
+                    log(f"  slice {ci}/{len(budgets)}: already on disk")
+                    continue
+                part.unlink()
+            ok = False
+            for attempt in range(1, rounds + 1):
+                log(f"  slice {ci}/{len(budgets)} attempt {attempt}/{rounds}")
+                session = None
+                try:
+                    session = clipfetch.connect(config,
+                                                log=lambda m: log("    " + m))
+                    replay = sdclip.SdReplay(session)
+                    t0 = time.time()
+                    stream = replay.fetch(name, seconds=310.0, offset=0,
+                                          budget=budget)
+                    dt = time.time() - t0
+                    if stream:
+                        part.write_bytes(stream)
+                        log(f"    {len(stream):,} B in {dt:.1f}s "
+                            f"({len(stream)/max(dt,0.1)/1024:.1f} kB/s)")
+                        ok = True
+                        break
+                    log("    empty replay (retryable)")
+                except Exception as exc:  # noqa: BLE001
+                    log(f"    error: {type(exc).__name__}: {str(exc)[:80]}")
+                finally:
+                    if session is not None:
+                        try:
+                            session.close()
+                        except Exception:  # noqa: BLE001
+                            pass
+                time.sleep(15)
+            if not ok:
+                log(f"  slice {ci} failed; keeping what is on disk")
+                break
+            parts.append(part)
+            _stitch(parts, raw)
+            got = raw.stat().st_size
+            if target and got >= target * min_complete:
+                log(f"  complete: {got:,} B of {target:,} B "
+                    f"({100*got/target:.0f}%)")
+                break
+        else:
+            if raw.is_file():
+                got = raw.stat().st_size
+                pct = f"{100*got/target:.0f}%" if target else "?"
+                log(f"  stopped at {got:,} B ({pct} of listing) after "
+                    f"{len(parts)} slice(s) — incomplete, will resume next run")
+
+    if not raw.is_file():
+        return None
+    got = raw.stat().st_size
+    if target and got < target * min_complete:
+        log(f"  leaving {raw.name} for a later run ({got:,}/{target:,} B)")
+        return None
+
+    mp4 = out.with_suffix(".mp4")
+    rc = subprocess.run(
+        ["ffmpeg", "-v", "error", "-fflags", "+genpts", "-r", "15",
+         "-i", str(raw), "-c", "copy", str(mp4), "-y"],
+        capture_output=True, text=True)
+    if rc.returncode != 0 or not mp4.is_file():
+        log(f"    remux failed: {rc.stderr.strip()[:120]}")
+        return None
+    for p in out.parent.glob(out.stem + ".part*"):
+        p.unlink(missing_ok=True)
+    raw.unlink(missing_ok=True)
+    return mp4
+
+
+def _slice_complete(part: Path, target: int, slices: int) -> bool:
+    """Whether a stored slice looks like a full pull, not a truncated one.
+
+    Judging a slice against its siblings is impossible before they exist, so
+    the test is against the listing's total divided by the slice count. A
+    little slack keeps a slightly-short-but-usable slice from being refetched.
+    """
+    return part.stat().st_size >= (target / max(1, slices)) * 0.75
+
+
+def extract_frames(mp4: Path, out_dir: Path, *, stride: int = 15) -> list[Path]:
+    """Every `stride`-th frame.
+
+    A 5-minute segment at 15 fps is 4,500 frames. At `stride=15` that is 300
+    frames of 2304x1296 -- and the Pi's /tmp is a 1.9 GB tmpfs, so a whole
+    batch will not fit at full quality. `-q:v 5` keeps a frame near 120 kB and
+    the caller deletes each segment's frames after analysing them, so peak
+    usage stays at one segment's worth.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rc = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(mp4),
+         "-vf", f"select=not(mod(n\\,{stride}))", "-vsync", "0",
+         "-q:v", "5", str(out_dir / "f%04d.jpg"), "-y"],
+        capture_output=True, text=True)
+    if rc.returncode != 0:
+        log(f"  frame extraction failed: {rc.stderr.strip()[:150]}")
+    return sorted(out_dir.glob("*.jpg"))
+
+
+# -- analysing --------------------------------------------------------------
+
+def analyse(frames: list[Path], engine, out_dir: Path, *,
+            detect_width: int = 1152) -> list[dict]:
+    """Detect on a downscaled copy, crop from the full-resolution original.
+
+    Detection at 2304x1296 costs ~830 ms/frame on a Pi 4 (README), so a
+    300-frame segment would spend seven minutes in the detector alone. YuNet
+    runs an order of magnitude faster on a half-size frame, and the boxes are
+    scaled back up before the crop is taken, so the pixels that reach the
+    embedder are still the full-resolution ones. This is the same
+    detect-small-then-crop-large shape the README recommends.
+    """
+    import cv2
+    found = []
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for path in frames:
+        full = cv2.imread(str(path))
+        if full is None:
+            continue
+        h_full, w_full = full.shape[:2]
+        if detect_width and w_full > detect_width:
+            scale = detect_width / w_full
+            img = cv2.resize(full, (detect_width, int(h_full * scale)),
+                             interpolation=cv2.INTER_AREA)
+        else:
+            img = full
+        for i, f in enumerate(engine.process(img, embed_rejected=True)):
+            if f.embedding is None:
+                continue
+            q = f.quality
+            x, y, w, h = f.box
+            # Map the box back onto the full-resolution frame. The detector ran
+            # on the downscaled copy, so `f.box` is in that coordinate space;
+            # the crop must not be, or the template loses the resolution this
+            # whole exercise exists to recover.
+            if img is not full:
+                r = w_full / float(img.shape[1])
+                x, y, w, h = (int(x * r), int(y * r),
+                              int(w * r), int(h * r))
+            h_img, w_img = full.shape[:2]
+            pad = int(0.35 * max(w, h))
+            crop = full[max(0, y - pad):min(h_img, y + h + pad),
+                        max(0, x - pad):min(w_img, x + w + pad)]
+            tag = f"{path.stem}_face{i}"
+            cv2.imwrite(str(out_dir / f"{tag}.jpg"), crop)
+            found.append({
+                "frame": path.name, "tag": tag, "box": [x, y, w, h],
+                "width_px": q.width_px, "sharpness": round(q.sharpness, 1),
+                "yaw": round(q.yaw, 3), "score": round(q.score, 3),
+                "ok": q.ok, "reasons": q.reasons,
+                "embedding": f.embedding,
+            })
+    return found
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("moments", nargs="+",
+                    help="cloud photo filename(s) or timestamp(s)")
+    ap.add_argument("--stride", type=int, default=15,
+                    help="keep every Nth frame; 1 = all of them")
+    ap.add_argument("--download-rounds", type=int, default=4,
+                    help="attempts per slice before moving on")
+    ap.add_argument("--whole-budget", type=float, default=900.0,
+                    help="wall seconds allowed for ONE connection. Must be "
+                         "generous: the transfer is ~90-120 kB/s, a segment is "
+                         "4-8 MB, and a budget that runs out mid-file is "
+                         "indistinguishable from a short replay. Measured: "
+                         "900 s delivered a complete 300.3 s / 4,505-frame "
+                         "segment.")
+    ap.add_argument("--slices", type=int, default=1,
+                    help="connections per segment. MUST stay 1 for continuous "
+                         "segments: `offset` is ignored, so a second connection "
+                         "replays the segment HEAD again and concatenating the "
+                         "two yields duplicated video, not more coverage. "
+                         "Verified: a 2-slice stitch held 4,159 frames of which "
+                         "only 104 were distinct.")
+    ap.add_argument("--no-download", action="store_true",
+                    help="reuse clips already in /tmp/sd_pilot")
+    args = ap.parse_args()
+
+    from lib.config import build_engine, load_config  # noqa: PLC0415
+
+    WORK.mkdir(parents=True, exist_ok=True)
+    config = load_config()
+    engine = build_engine(config)
+    segs = load_segments(config)
+
+    wanted: list[tuple[str, datetime.datetime, datetime.datetime]] = []
+    for text in args.moments:
+        moment = parse_moment(text)
+        if moment is None:
+            log(f"cannot parse: {text!r}")
+            continue
+        seg = segment_for(moment, segs)
+        if seg is None:
+            log(f"{text}: no segment covers {moment} (card starts "
+                f"{segs[0]:%Y-%m-%d %H:%M})")
+            continue
+        off = (moment - seg).total_seconds()
+        log(f"{text} -> {moment:%Y-%m-%d %H:%M:%S}  "
+            f"segment {seg:%H:%M:%S}  offset {off:.0f}s")
+        wanted.append((text, moment, seg))
+
+    if not wanted:
+        return 1
+
+    # one download per distinct segment
+    clips: dict[datetime.datetime, Path] = {}
+    for _text, _moment, seg in wanted:
+        if seg in clips:
+            continue
+        name = seg.strftime("%Y%m%d%H%M%S") + "_100.mp4"
+        target = WORK / seg.strftime("%Y%m%d_%H%M%S")
+        mp4 = target.with_suffix(".mp4")
+        if mp4.is_file() and mp4.stat().st_size > 100_000:
+            log(f"segment {seg:%H:%M:%S}: already downloaded")
+            clips[seg] = mp4
+            continue
+        if args.no_download:
+            log(f"segment {seg:%H:%M:%S}: --no-download and no local file")
+            continue
+        log(f"\n=== {name} ===")
+        got = download_segment(config, name, target,
+                               expected=SIZES.get(name) or None,
+                               rounds=args.download_rounds,
+                               whole_budget=args.whole_budget,
+                               slices=args.slices)
+        if got is None:
+            log(f"  FAILED to download {name}")
+            continue
+        clips[seg] = got
+        log(f"  saved {got} ({got.stat().st_size/1e6:.1f} MB)")
+
+    all_faces: list[dict] = []
+    for _text, moment, seg in wanted:
+        mp4 = clips.get(seg)
+        if mp4 is None:
+            continue
+        out_dir = WORK / f"{seg:%Y%m%d_%H%M%S}_frames"
+        faces_dir = WORK / f"{seg:%Y%m%d_%H%M%S}_faces"
+        log(f"\n--- {moment:%Y-%m-%d %H:%M:%S}  (segment {seg:%H:%M:%S}) ---")
+        frames = extract_frames(mp4, out_dir, stride=args.stride)
+        log(f"  frames sampled: {len(frames)}")
+        faces = analyse(frames, engine, faces_dir)
+        log(f"  faces detected: {len(faces)}  "
+            f"(usable {sum(1 for f in faces if f['ok'])})")
+        for f in faces:
+            log(f"    {f['frame']:>10} w={f['width_px']:4d} "
+                f"sharp={f['sharpness']:8.1f} yaw={f['yaw']:.2f} "
+                f"score={f['score']:.2f} ok={f['ok']} "
+                f"{','.join(f['reasons'])}")
+        for f in faces:
+            f["segment"] = seg.isoformat()
+            f["moment"] = moment.isoformat()
+        all_faces.extend(faces)
+        # /tmp is a 1.9 GB tmpfs on this Pi; 300 frames of 2304x1296 per
+        # segment will not fit for a whole batch. The face crops in faces_dir
+        # are what is kept.
+        import shutil
+        shutil.rmtree(out_dir, ignore_errors=True)
+
+    # the pilot's real question: do the recovered faces cohere?
+    log("\n=== same-person coherence among recovered faces ===")
+    usable = [f for f in all_faces if f["ok"]]
+    if len(usable) < 2:
+        log(f"only {len(usable)} usable face(s) — not enough to measure "
+            f"coherence")
+    else:
+        import numpy as np
+        M = np.stack([f["embedding"] for f in usable])
+        S = M @ M.T
+        np.fill_diagonal(S, -9)
+        log(f"usable faces: {len(usable)}")
+        log(f"  nearest-neighbour similarity: "
+            f"max={S.max():.3f} median={np.median(S.max(axis=1)):.3f}")
+        pairs = [(usable[i]['tag'], usable[j]['tag'], float(S[i, j]))
+                 for i in range(len(usable)) for j in range(i + 1, len(usable))]
+        pairs.sort(key=lambda p: -p[2])
+        log("  top pairs:")
+        for a, b, s in pairs[:10]:
+            log(f"    {s:.3f}  {a}  <->  {b}")
+        log(f"  pairs >= 0.55: {sum(1 for _a, _b, s in pairs if s >= 0.55)}")
+        log(f"  pairs >= 0.70: {sum(1 for _a, _b, s in pairs if s >= 0.70)}")
+
+    # strip the embeddings before writing json
+    for f in all_faces:
+        f.pop("embedding", None)
+    (WORK / "pilot_faces.json").write_text(
+        json.dumps(all_faces, ensure_ascii=False, indent=1))
+    log(f"\nwrote {WORK / 'pilot_faces.json'} and crops under {WORK}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

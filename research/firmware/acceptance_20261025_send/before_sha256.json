@@ -1,0 +1,7 @@
+{
+  "hi3861l_send_object.py": "267f1c61e1d0b818ee412486f95f22aa71ba5fa6bac669a8e7904d5318bcd7d5",
+  "send_object_evidence.json": "9b4cb954aa2c3a50bda8f90492af31f64dcd5aa9416152e56b14a42b871a862f",
+  "helper_evidence.json": "477b70e4b8aabb1c53657f3e024268a867559b397c472257ecdf9ef211d13e81",
+  "tests/test_hi3861l_send_object.py": "096e1fbc55f4ad0e121b437bb5e0f9116f9743127664d9906327a86cad5bd573",
+  "validate_hi3861l_acceptance.py": "8de0cca42a80139af7ab6f07855e5ce9345f12be0c023320126ab5ad480479c1"
+}

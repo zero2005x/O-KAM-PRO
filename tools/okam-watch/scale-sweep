@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""scale-sweep — how detection and recognition behave as a face shrinks.
+
+Why this exists
+---------------
+Measuring recognition in the corridor needs a cooperative person standing at
+known distances, which is not always available. This sweeps the same question
+in a controlled way instead: take a real face crop, composite it into a **real
+frame from this camera**, and measure detection, the quality gate and the
+matcher as the face shrinks through the sizes that correspond to distance.
+
+It is deliberately optimistic and says so:
+
+  * the face is composited sharp and frontal, so it isolates the *resolution*
+    variable and ignores motion blur, angle and lighting;
+  * the background is real, so JPEG compression and the camera's own noise
+    floor are realistic;
+  * therefore a real person will do **worse** than this curve, never better.
+
+That makes the result a ceiling, which is still useful: if recognition fails
+here at 3 m, it will certainly fail in the field. The floor is what the
+`measure` CLI establishes with a live subject.
+
+Pixel widths map to distance through the same model used elsewhere:
+    face_px = (frame_width / hfov_rad) * (0.16 m / distance_m)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
+from lib.config import build_engine, load_config, resolve_paths  # noqa: E402
+from lib.face import FaceEngine, cosine, normalize  # noqa: E402
+
+HFOV_DEG = 110.0
+FACE_WIDTH_M = 0.16
+
+
+def face_px_for_distance(width_px: int, distance_m: float) -> int:
+    return int((width_px / math.radians(HFOV_DEG)) * (FACE_WIDTH_M / distance_m))
+
+
+def composite(background: np.ndarray, face: np.ndarray, face_px: int,
+              x_frac: float, y_frac: float, reference_face_px: int) -> np.ndarray:
+    """Paste the reference crop so that the *face inside it* is `face_px` wide.
+
+    Scaling by the crop width is wrong and quietly halves the measurement: the
+    reference crop is mostly hair and background, so a "128 px face" produced a
+    41 px detection -- a factor of 0.32, exactly the face's share of the crop.
+    Everything downstream then rejected faces that were never as large as
+    intended.
+    """
+    scale = face_px / reference_face_px
+    width_px = max(8, int(face.shape[1] * scale))
+    h = max(8, int(face.shape[0] * scale))
+    resized = cv2.resize(face, (max(8, width_px), h), interpolation=cv2.INTER_AREA)
+    canvas = background.copy()
+    x = int(canvas.shape[1] * x_frac)
+    y = int(canvas.shape[0] * y_frac)
+    x = max(0, min(canvas.shape[1] - resized.shape[1], x))
+    y = max(0, min(canvas.shape[0] - resized.shape[0], y))
+    canvas[y:y + resized.shape[0], x:x + resized.shape[1]] = resized
+    return canvas
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-c", "--config", type=Path, required=True)
+    ap.add_argument("--background", type=Path, required=True,
+                    help="a real frame from the camera")
+    ap.add_argument("--face", type=Path, required=True,
+                    help="enrolled face crop, used as the ground truth identity")
+    ap.add_argument("--impostor", type=Path, default=None,
+                    help="a different person, to measure false accepts")
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+
+    config = resolve_paths(load_config(args.config))
+    engine = build_engine(config)
+
+    background = cv2.imread(str(args.background))
+    face = cv2.imread(str(args.face))
+    if background is None or face is None:
+        raise SystemExit("cannot read background or face image")
+
+    # Source face must itself be usable, otherwise the sweep measures nothing.
+    src_faces = engine.process(face)
+    usable = [f for f in src_faces if f.quality and f.quality.ok and f.embedding is not None]
+    if not usable:
+        reasons = [r for f in src_faces for r in (f.quality.reasons if f.quality else [])]
+        raise SystemExit(f"reference face fails the gate: {reasons}")
+    reference = max(usable, key=lambda f: f.width)
+    print(f"參考臉: {reference.width}px in {face.shape[1]}x{face.shape[0]}, "
+          f"yaw={reference.quality.yaw:.2f}, sharp={reference.quality.sharpness:.0f}")
+
+    impostor_emb = None
+    if args.impostor and Path(args.impostor).is_file():
+        imp = cv2.imread(str(args.impostor))
+        imp_faces = [f for f in engine.process(imp)
+                     if f.quality and f.quality.ok and f.embedding is not None]
+        if imp_faces:
+            impostor_emb = max(imp_faces, key=lambda f: f.width).embedding
+
+    rows = []
+    print()
+    print(f"{'距離':>6} {'臉寬':>6} {'偵測':>5} {'可用':>5} {'相似度':>8} {'判定':>8}  拒絕原因")
+    print("-" * 78)
+    for distance in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0):
+        width = face_px_for_distance(background.shape[1], distance)
+        frame = composite(background, face, width, 0.42, 0.28, reference.width)
+        found = engine.process(frame)
+        ok = [f for f in found if f.quality and f.quality.ok and f.embedding is not None]
+        best = max(found, key=lambda f: f.width) if found else None
+
+        similarity = None
+        verdict = "-"
+        if ok and best.embedding is not None:
+            similarity = cosine(normalize(reference.embedding), best.embedding)
+            verdict = "命中" if similarity >= 0.55 else ("低信心" if similarity >= 0.47
+                                                        else "未命中")
+        reasons = ""
+        if best and best.quality and not best.quality.ok:
+            reasons = "; ".join(best.quality.reasons)[:34]
+
+        imp_sim = None
+        if impostor_emb is not None and ok and best.embedding is not None:
+            imp_sim = cosine(normalize(impostor_emb), best.embedding)
+
+        rows.append({
+            "distance_m": distance, "target_px": width,
+            "detected": len(found), "usable": len(ok),
+            "measured_px": best.width if best else None,
+            "similarity": round(similarity, 4) if similarity is not None else None,
+            "verdict": verdict,
+            "impostor_similarity": round(imp_sim, 4) if imp_sim is not None else None,
+            "reasons": reasons,
+        })
+        print(f"{distance:>5.1f}m {width:>5}px {len(found):>5} {len(ok):>5} "
+              f"{(f'{similarity:.3f}' if similarity is not None else '-'):>8} "
+              f"{verdict:>8}  {reasons}")
+
+    out = args.out or (Path(config["paths"]["captures"]).parent /
+                       "measure" / "scale_sweep.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({
+        "background": str(args.background), "face": str(args.face),
+        "hfov_deg": HFOV_DEG, "face_width_m": FACE_WIDTH_M,
+        "match_threshold": 0.55,
+        "note": "optimistic ceiling: composited sharp and frontal, no motion blur",
+        "rows": rows,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n輸出: {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

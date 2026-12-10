@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""okam-bot — O-KAM Pro 門鈴事件通知機器人。
+
+輪詢相機 alarm_status / 警報日誌,偵測到事件(門鈴按壓/人物偵測/移動偵測)
+即抓快照並推播到 ntfy / Telegram / Discord webhook。
+
+用法:
+  python3 okam-bot --config bot.json          # 常駐輪詢
+  python3 okam-bot --once                     # 單次輪詢(測試)
+  python3 okam-bot --test                     # 對每個通道送測試訊息(含快照)
+設定檔範例:
+{
+  "poll_seconds": 15,
+  "cooldown_seconds": 90,
+  "save_dir": "shots",
+  "notify": {
+    "ntfy":     {"server": "https://ntfy.sh", "topic": "okam-<自訂>"},
+    "telegram": {"token": "<bot token>", "chat_id": "<chat id>"},
+    "discord":  {"webhook": "<webhook url>"}
+  }
+}
+憑證沿用 okam-cli 的機制(OKAM_CREDS 或專案預設 JSON)。
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+
+BRIDGE_SRC = os.environ.get(
+    "OKAM_BRIDGE_SRC",
+    os.path.join(REPO, "research", "reference", "okam-ha-native", "src"),
+)
+if BRIDGE_SRC not in sys.path:
+    sys.path.insert(0, BRIDGE_SRC)
+
+# Shared tool helpers (tools/lib). They know how to find the vendor SDK wake
+# constants without this file hardcoding them.
+TOOLS_LIB = os.path.join(REPO, "tools")
+if TOOLS_LIB not in sys.path:
+    sys.path.insert(0, TOOLS_LIB)
+
+from okam_native.cs2 import (  # noqa: E402
+    CS2Session,
+    CS2Timeout,
+    authenticate_camera,
+    make_cgi_request,
+    read_command,
+    write_command,
+)
+from lib.wake_credentials import lazy_wake_credentials  # noqa: E402
+from okam_native.p2p import get_service_parameter, resolve_client_id  # noqa: E402
+from okam_native.wakeup import wake_camera  # noqa: E402
+
+# Resolved on first use, not at import: a missing configuration should not turn
+# `--help` into an import error. See tools/lib/wake_credentials.py.
+WAKE = lazy_wake_credentials()
+
+ALARM_NAMES = {0: "無", 1: "移動偵測", 2: "輸入警報(門鈴)", 3: "感測器警報"}
+
+
+def log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def load_creds() -> tuple[str, str]:
+    path = os.environ.get("OKAM_CREDS") or os.path.join(
+        REPO, "research", "analysis", ".okam_test_creds.json"
+    )
+    with open(path, encoding="utf-8") as fh:
+        creds = json.load(fh)
+    return creds["uid"], creds["pwd"]
+
+
+# ---- camera ----------------------------------------------------------------
+def open_session(vid: str, pwd: str) -> CS2Session:
+    asyncio.run(wake_camera(vid, WAKE, timeout=12.0))
+    transport = resolve_client_id(vid)
+    service = get_service_parameter(transport)
+    last: Exception | None = None
+    for attempt in range(1, 5):
+        session = CS2Session(transport, service, prefer_relay=False)
+        try:
+            session.connect(timeout=55.0)
+            login = authenticate_camera(session, pwd)
+            log(f"session: {session.connect_path}, login result={login.result}")
+            return session
+        except Exception as error:  # noqa: BLE001
+            last = error
+            session.close()
+            time.sleep(15)
+    raise RuntimeError(f"cannot reach camera: {last}")
+
+
+def cgi(session: CS2Session, user: str, pwd: str, path: str, timeout: float = 8.0) -> bytes:
+    write_command(session, make_cgi_request(path, user, pwd))
+    _, payload = read_command(session, timeout=timeout)
+    return payload
+
+
+def read_status(session: CS2Session, pwd: str) -> dict[str, str]:
+    text = cgi(session, "admin", pwd, "get_status.cgi?").decode("latin1", "replace")
+    fields: dict[str, str] = {}
+    for m in re.finditer(r'var\s+(\w+)=("?)([^";]*)\2?;', text):
+        fields[m.group(1)] = m.group(3)
+    return fields
+
+
+def read_alarmlog(session: CS2Session, pwd: str) -> str:
+    text = cgi(session, "admin", pwd, "get_alarmlog.cgi?").decode("latin1", "replace")
+    m = re.search(r'log_text="(.*)"', text, re.S)
+    return m.group(1) if m else ""
+
+
+def snapshot(session: CS2Session, pwd: str) -> bytes:
+    payload = cgi(session, "admin", pwd, "snapshot.cgi?res=1&", timeout=15.0)
+    if not payload.startswith(b"\xff\xd8"):
+        raise RuntimeError(f"snapshot failed ({len(payload)}B, {payload[:40]!r})")
+    return payload
+
+
+# ---- notifiers -------------------------------------------------------------
+class Ntfy:
+    def __init__(self, cfg: dict):
+        self.server = cfg.get("server", "https://ntfy.sh").rstrip("/")
+        self.topic = cfg["topic"]
+        self.token = cfg.get("token", "")
+
+    def send(self, caption: str, jpg: bytes | None) -> bool:
+        url = f"{self.server}/{self.topic}"
+        req = urllib.request.Request(url, data=jpg or b"", method="POST")
+        req.add_header("Title", urllib.parse.quote("門鈴事件"))
+        req.add_header("Message", urllib.parse.quote(caption))
+        req.add_header("Filename", "snapshot.jpg") if jpg else None
+        req.add_header("Markdown", "no")
+        if self.token:
+            req.add_header("Authorization", f"Bearer {self.token}")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.status == 200
+
+
+class Telegram:
+    def __init__(self, cfg: dict):
+        self.token = cfg.get("token", "")
+        self.chat_id = str(cfg.get("chat_id", ""))
+        self.bot_name = cfg.get("bot_name", "")
+
+    def _api(self, method: str, **params) -> dict:
+        data = json.dumps(params).encode()
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{self.token}/{method}",
+            data=data,
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode())
+
+    def send(self, caption: str, jpg: bytes | None) -> bool:
+        boundary = "okambot123"
+        body = bytearray()
+        fields = {"chat_id": self.chat_id, "caption": caption}
+        for key, value in fields.items():
+            body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"{key}\"\r\n\r\n{value}\r\n".encode()
+        if jpg:
+            body += (
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"snap.jpg\"\r\n"
+                f"Content-Type: image/jpeg\r\n\r\n"
+            ).encode() + jpg + b"\r\n"
+        body += f"--{boundary}--\r\n".encode()
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{self.token}/sendPhoto",
+            data=bytes(body),
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            ok = json.loads(resp.read().decode()).get("ok", False)
+        return bool(ok)
+
+
+class Discord:
+    def __init__(self, cfg: dict):
+        self.webhook = cfg["webhook"]
+
+    def send(self, caption: str, jpg: bytes | None) -> bool:
+        # Discord webhooks cannot attach raw images; send caption + note.
+        payload = json.dumps({"content": f"**門鈴事件**\n{caption}"}).encode()
+        req = urllib.request.Request(
+            self.webhook, data=payload, headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.status in (200, 204)
+
+
+def build_notifiers(cfg: dict) -> list:
+    ncfg = cfg.get("notify", cfg)  # "notify" wrapper or bare entries both work
+    result = []
+    if ncfg.get("ntfy", {}).get("topic"):
+        result.append(Ntfy(ncfg["ntfy"]))
+    if ncfg.get("telegram", {}).get("token") and ncfg.get("telegram", {}).get("chat_id"):
+        result.append(Telegram(ncfg["telegram"]))
+    if ncfg.get("discord", {}).get("webhook"):
+        result.append(Discord(ncfg["discord"]))
+    return result
+
+
+# ---- main ------------------------------------------------------------------
+def poll_once(session: CS2Session, pwd: str) -> tuple[int, str]:
+    status = read_status(session, pwd)
+    alarm = int(status.get("alarm_status", 0) or 0)
+    logtext = read_alarmlog(session, pwd)
+    return alarm, logtext
+
+
+def keep_alive(session: CS2Session, pwd: str) -> threading.Event:
+    """門鈴約 15 秒無媒體流就會斷會話;持續排空 ch1 保活(同官方直播模式)。"""
+    stop = threading.Event()
+
+    def drain() -> None:
+        try:
+            cgi(session, "admin", pwd, "livestream.cgi?streamid=10&substream=2&", timeout=8.0)
+        except Exception:  # noqa: BLE001
+            return
+        while not stop.is_set():
+            try:
+                session.read_exact(1, 4096, timeout=1.0)
+            except CS2Timeout:
+                continue
+            except Exception:  # noqa: BLE001
+                break
+        try:
+            cgi(session, "admin", pwd, "livestream.cgi?streamid=16&substream=0&", timeout=5.0)
+        except Exception:  # noqa: BLE001
+            pass
+
+    threading.Thread(target=drain, daemon=True).start()
+    return stop
+
+
+def run_loop(args: argparse.Namespace, cfg: dict) -> None:
+    vid, pwd = load_creds()
+    notifiers = build_notifiers(cfg)
+    if not notifiers:
+        raise SystemExit("未設定任何通知通道(ntfy/telegram/discord)")
+    log(f"通知通道: {[type(n).__name__ for n in notifiers]}")
+
+    poll_seconds = max(5, int(cfg.get("poll_seconds", 15)))
+    cooldown = max(10, int(cfg.get("cooldown_seconds", 90)))
+    save_dir = cfg.get("save_dir") or "shots"
+
+    session = open_session(vid, pwd)
+    stop = keep_alive(session, pwd)
+    last_alarmlog = read_alarmlog(session, pwd)
+    last_event = 0.0
+
+    try:
+        while True:
+            try:
+                alarm, logtext = poll_once(session, pwd)
+            except Exception as error:  # noqa: BLE001
+                log(f"poll failed ({error.__class__.__name__}) — 60s 後重新連線")
+                stop.set()
+                try:
+                    session.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                time.sleep(60)
+                session = open_session(vid, pwd)
+                stop = keep_alive(session, pwd)
+                last_alarmlog = read_alarmlog(session, pwd)
+                continue
+            new_lines = [ln for ln in logtext.splitlines() if ln and ln not in last_alarmlog]
+            event = alarm > 0 or bool(new_lines)
+            if event and time.time() - last_event >= cooldown:
+                last_event = time.time()
+                os.makedirs(save_dir, exist_ok=True)
+                try:
+                    jpg = snapshot(session, pwd)
+                except Exception as error:  # noqa: BLE001
+                    log(f"snapshot failed: {error}")
+                    jpg = None
+                stamp = time.strftime("%Y%m%d_%H%M%S")
+                caption = f"[{stamp}] {ALARM_NAMES.get(alarm, '事件')}"
+                if new_lines:
+                    caption += " | " + " / ".join(new_lines[:2])[:80]
+                if jpg:
+                    path = os.path.join(save_dir, f"event_{stamp}.jpg")
+                    with open(path, "wb") as fh:
+                        fh.write(jpg)
+                    caption += f" (快照 {len(jpg) // 1024}KB)"
+                log(f"事件! {caption}")
+                for n in notifiers:
+                    try:
+                        ok = n.send(caption, jpg)
+                        log(f"{type(n).__name__}: {'ok' if ok else 'failed'}")
+                    except Exception as error:  # noqa: BLE001
+                        log(f"{type(n).__name__} error: {error}")
+            if new_lines:
+                last_alarmlog = logtext
+            time.sleep(poll_seconds)
+    except KeyboardInterrupt:
+        log("stopped")
+    finally:
+        session.close()
+
+
+def cmd_once(args: argparse.Namespace, cfg: dict) -> None:
+    vid, pwd = load_creds()
+    session = open_session(vid, pwd)
+    alarm, logtext = poll_once(session, pwd)
+    print(f"alarm_status={alarm} ({ALARM_NAMES.get(alarm, '?')})")
+    print(f"alarmlog lines={len(logtext.splitlines())}")
+    for line in logtext.splitlines()[:10]:
+        print("  |", line[:100])
+    session.close()
+
+
+def cmd_test(args: argparse.Namespace, cfg: dict) -> None:
+    vid, pwd = load_creds()
+    notifiers = build_notifiers(cfg)
+    if not notifiers:
+        raise SystemExit("未設定任何通知通道")
+    jpg = None
+    try:
+        session = open_session(vid, pwd)
+        jpg = snapshot(session, pwd)
+        session.close()
+    except Exception as error:  # noqa: BLE001
+        log(f"camera snapshot skipped: {error}")
+    caption = f"測試訊息 {time.strftime('%H:%M:%S')} — okam-bot 上線"
+    for n in notifiers:
+        try:
+            ok = n.send(caption, jpg)
+            log(f"{type(n).__name__}: {'ok' if ok else 'failed'}")
+        except Exception as error:  # noqa: BLE001
+            log(f"{type(n).__name__} error: {error}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="okam-bot", description="門鈴事件通知機器人")
+    parser.add_argument("--config", help="JSON 設定檔")
+    parser.add_argument("--once", action="store_true", help="單次輪詢後結束")
+    parser.add_argument("--test", action="store_true", help="送測試通知(含快照)")
+    args = parser.parse_args()
+
+    cfg: dict = {}
+    if args.config:
+        with open(args.config, encoding="utf-8") as fh:
+            cfg = json.load(fh)
+    elif os.path.exists(os.path.join(HERE, "bot.json")):
+        with open(os.path.join(HERE, "bot.json"), encoding="utf-8") as fh:
+            cfg = json.load(fh)
+
+    if args.test:
+        cmd_test(args, cfg)
+    elif args.once:
+        cmd_once(args, cfg)
+    else:
+        run_loop(args, cfg)
+
+
+if __name__ == "__main__":
+    main()

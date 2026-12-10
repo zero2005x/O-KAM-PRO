@@ -1,0 +1,10 @@
+{
+  "research/firmware/hi3861l_submit_completion.py": "e00dc133fbc5a24f4c220048d3bc7ce9b0d1612cc39573f9a74b1748406c4bbd",
+  "research/firmware/hi3861l_callback_paths.py": "e057005e6882aa7dce52d103f072433c4e441131edcd8101c798477e4968ace8",
+  "research/firmware/hi3861l_send_arithmetic.py": "98031587b028ccb7c9b5d4a339785d1d6aa9452351df44627980d6ad35142c4c",
+  "research/firmware/tests/test_hi3861l_submit_completion.py": "2b9f708d9d3e21eda833f010b5aa7900dd4d148e61732bee12bc8d9c59f40a39",
+  "research/firmware/submit_completion_evidence.json": "80c021f7a73c09c854584d9575544462c12b37d2fe36c729939ff10410ad2b5c",
+  "research/firmware/submit_completion_disassembly.asm": "e6280290ac7b84f651def96abb4b3eb240eb28e05b7f6bd28287b7152cdefbe5",
+  "docs/HI3861L_SUBMIT_ACCEPTANCE_2026-10-25.md": "8a8cb8ca27fdabfa571d2bf72d57a0b29ad5b82c29ab44ef21a7deb9951b4d9b",
+  "docs/HI3861L_ROM_ABI_NEXT_PROMPT_2026-10-25.md": "8270b166121eaee1f5432c5a283953309d0a7528d51ec9699375d7f7c981399b"
+}

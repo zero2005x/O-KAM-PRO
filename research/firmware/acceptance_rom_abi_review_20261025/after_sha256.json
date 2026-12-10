@@ -1,0 +1,9 @@
+{
+  "research/firmware/hi3861l_rom_abi_sources.py": "2957ebd5632017f9d91637ec9f455b9a20038ea88b7f583fedb94619be0bf52d",
+  "research/firmware/tests/test_hi3861l_rom_abi_sources.py": "eec54336e5bcde7b7130c9e870455647a432c699afd85e57e79cb0307d9c689d",
+  "research/firmware/rom_abi_source_matrix.json": "3a7b2722ba63e6e7b9c5a6376ad8dfcb6f9c1970de9a74ff32747b2cba9407e2",
+  "docs/HI3861L_ROM_ABI_SOURCES.md": "94428ce243ef08c93e06e652fe56ab346e1a3c997180c08226681fec1b86c073",
+  "docs/HI3861L_ROM_ABI_ACCEPTANCE_2026-10-25.md": "cd4acbe9cbb2001bb5d8957eeb0aea762a1b6f80b5279766352b86265bb825a9",
+  "docs/HI3861L_SDIO_HOST_NEXT_PROMPT_2026-10-25.md": "d8d0895a7a0ae26e46249870a081f600ccefdee9fb242d5846b93ab9f1e19dc9",
+  "docs/AGENT_HANDOFF.md": "37e5dbaea7b2a666b670089d0ade3c777340ee82b7ec5c4e8d9011c83b02e5a0"
+}

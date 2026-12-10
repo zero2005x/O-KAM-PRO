@@ -1,0 +1,59 @@
+<?xml version="1.0" ?>
+<resources>
+    <style name="Theme.CloudIris.Base" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/ci_accent</item>
+        <item name="colorPrimaryVariant">@color/ci_bg</item>
+        <item name="colorOnPrimary">@color/ci_bg</item>
+        <item name="colorSecondary">@color/ci_purple</item>
+        <item name="colorOnSecondary">@color/ci_bg</item>
+        <item name="colorSurface">@color/ci_surface</item>
+        <item name="colorOnSurface">@color/ci_text</item>
+        <item name="colorOnBackground">@color/ci_text</item>
+        <item name="colorError">@color/ci_error</item>
+        <item name="android:colorBackground">@color/ci_bg</item>
+        <item name="android:windowBackground">@color/ci_bg</item>
+        <item name="android:textColorPrimary">@color/ci_text</item>
+        <item name="android:textColorSecondary">@color/ci_muted</item>
+        <item name="colorControlNormal">@color/ci_muted</item>
+        <item name="colorControlActivated">@color/ci_accent</item>
+        <item name="android:statusBarColor">@color/ci_bg</item>
+        <item name="android:navigationBarColor">@color/ci_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="materialButtonStyle">@style/CiButton</item>
+        <item name="textInputStyle">@style/CiInput</item>
+        <item name="android:datePickerDialogTheme">@style/CiDatePicker</item>
+        <item name="materialAlertDialogTheme">@style/CiAlert</item>
+    </style>
+    <style name="Theme.OKamPro" parent="Theme.CloudIris.Base"/>
+    <style name="Theme.CloudIris.Photo" parent="Theme.CloudIris.Base">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+    <style name="CiDatePicker" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:datePickerStyle">@style/CiDateWidget</item>
+        <item name="android:colorAccent">@color/ci_accent</item>
+        <item name="android:colorBackground">@color/ci_surface</item>
+        <item name="android:windowBackground">@drawable/ci_card</item>
+        <item name="android:textColorPrimary">@color/ci_text</item>
+        <item name="android:textColorSecondary">@color/ci_muted</item>
+    </style>
+    <style name="CiAlert" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/ci_surface</item>
+        <item name="colorOnSurface">@color/ci_text</item>
+        <item name="android:textColorPrimary">@color/ci_text</item>
+        <item name="android:textColorSecondary">@color/ci_muted</item>
+    </style>
+    <style name="CiDateWidget" parent="android:style/Widget.Material.DatePicker">
+        <item name="android:headerBackground">@color/ci_surface_high</item>
+    </style>
+    <!-- The cloud clip player letterboxes 16:9 video, so the window itself must
+         be black rather than the app background. Setting it on the theme instead
+         of the layout means the window is painted once rather than twice, which
+         is also what keeps the overdraw lint check quiet. -->
+    <style name="Theme.CloudIris.CloudVideo" parent="Theme.CloudIris.Base">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

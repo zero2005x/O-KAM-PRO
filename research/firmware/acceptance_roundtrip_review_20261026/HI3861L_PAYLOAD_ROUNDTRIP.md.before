@@ -1,0 +1,327 @@
+# Hi3861L MCU header → host type1 payload roundtrip
+
+> TARGET：T5 `hi3861_code.bin` + T4 `hichannel.ko`  
+> MCU SHA-256：`e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7`  
+> Host SHA-256：`49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441`  
+> MODE：static；只讀原始 binaries；沒有連裝置、送 SDIO/netlink/CGI/P2P、dump ROM、寫分區或執行 target code  
+> 證據：[`payload_roundtrip_evidence.json`](../research/firmware/payload_roundtrip_evidence.json)  
+> 模型：[`hi3861l_payload_roundtrip.py`](../research/firmware/hi3861l_payload_roundtrip.py)  
+> 驗收：[`acceptance_payload_roundtrip/validation.json`](../research/firmware/acceptance_payload_roundtrip/validation.json)
+
+---
+
+## 0. 結論
+
+在下列假設同時成立時，**正常 G=0x40、type1、header 低六位 offset 未被截斷、host netbuf 長度足夠的路徑可以閉合**：
+
+- ROM copy helper `0x3fb822` 成功同步複製 application bytes 到 `P`；
+- ADMA candidate `0x3f2b5e` / `0x3f2b86` 以 `node+0=H`、`node+4=span` 為來源；
+- host SDIO 讀回 `H..H+span`，且 `wrapper+0 == netbuf+0xa4 == H`；
+- `G_pointer == G_header == 0x40`；
+- send 前置清 byte1 bits5/6，host header_len 因此為 `0x40`；
+- type1、`netbuf_len >= 0x40`、`payload_len` 不超過 transport 剩餘容量。
+
+此時：
+
+```text
+MCU:  H = P - 0x40
+      header at H
+      application at P = H + 0x40, length L
+Host: header at H
+      header_len = 0x40
+      strip -> sink start = H + 0x40 = P
+      sink length = payload_len = L
+```
+
+L4 version `18 0a 68 a6`、L2 wakeup/reset 的正常例子都是 **conditional-compatible**，不是 runtime/wire 已觀測。
+
+**不能閉合或只能條件式的地方：**
+
+| 條件 | 結果 |
+|---|---|
+| `G_pointer=0x18` | host header_len 仍 `0x40`，但 span `0x20` → 短路徑不 strip；sink 起點 `H`，P=`H+0x18`，差 `-0x18` |
+| `G_pointer=0x24` | host strip `0x40`，P=`H+0x24`，差 `+0x1c` |
+| `G_pointer=0x80` | header 低六位截斷（0x7c→0x3c），host 仍 `0x40`；P=`H+0x80`，差 `-0x40`；只是算術例子，不是正常 send |
+| `G_pointer=0x40, G_header=0x24` | host 指標/長度可相同（host 不用低六位），但 header 低六位 metadata 指向 `0x24`；標為 metadata conflict，不是完全自洽 frame |
+| `G_pointer=0x24, G_header=0x40` | host sink `H+0x40`，P=`H+0x24`，不相容 |
+| options8=1、G=0x40 | header `90 1d 40 00`；host 仍 strip `0x40`，pointer/length 相同；header offset 自洽 |
+| 舊 header byte1 bits5/6 非零且 send 未清 | host header_len `0x41..0x43`，sink 起點偏移，通常不相容 |
+| options0 不是 type1 | type0/其他 sink；不得套用本 type1 結果 |
+| netbuf 短於 header_len | 0x5e30/34 走短路徑，不 advance；sink 起點 `H`，不相容 |
+| field12 超過 transport 剩餘 | host 未證 payload-fit 拒絕；標 conditional-overread，不宣稱實機漏洞 |
+| wrapper+0 或 ADMA/copy 未成立 | unknown-boundary；不能宣稱 pointer/length |
+| `G_pointer`/`G_header` 兩次 getter 不相等 | 需分開看；只有 `G_pointer=0x40` 時 host 指標仍可相同，但 header offset metadata 可能衝突 |
+
+**最重要的缺口：** `wrapper+0`（header pointer）在已審查 host 函式內沒有被賦值；它來自 `ctx+0xc` 的外部 allocator callback。`oal_sdio_transfer_register` 沒有本地 caller，`oal_netbuf_alloc` 只設定 netbuf `+0xa4`，不是 wrapper `+0`。因此「wrapper+0 == netbuf data == H」是明列假設，不是已證實。
+
+---
+
+## 1. 精確 producer 座標
+
+### 1.1 MCU backing / P / H / span
+
+已沿用本輪 prompt 的修正事實：
+
+```text
+MCU base = 0x40d3c0
+obj+0xc = L + G_pointer
+node+4  = align_up(L + G_pointer, 32)
+H       = P - G_pointer
+```
+
+精確指令：
+
+| 位址 | 指令 | 意義 |
+|---|---|---|
+| `0x48d10c` | `c.lw a5,0x54(s0)` | 載入 copy 後的 payload pointer `P` |
+| `0x48d110` | `c.sub a5,a0` | `H = P - G_pointer` |
+| `0x48d12a` | `c.sw a5,0x54(s0)` | `object+0x54 = H` |
+| `0x48d436` | header builder entry | 在 `node+0=H` 寫 4 bytes |
+| `0x48cfd4..0x48cfe0` | node constructor | `node+4=align_up(obj+0xc,32)`（既有 send 證據） |
+| `0x48d5b2` | serializer/table walk | 走 `0xebd00` entries |
+| `0x48d560` | submit helper | 逐 entry 送 ADMA candidate |
+| `0x48d58e` | `lw a3,4(s2)` | 取 entry+4 = span |
+| `0x48d592` | `lw a2,0(s2)` | 取 entry+0 = H |
+| `0x48d598` | `jal` → `0x3f2b5e` | ADMA candidate（未驗 ROM bytes） |
+
+`0x48d5b2` 末尾對 `0x48d560` 的呼叫不是直接 header/payload copy；它把 table entry 的 H/span 交給 submit/ADMA candidate。
+
+### 1.2 Header builder `0x48d436`
+
+最終 stores：
+
+| byte | 位址 | 指令 | 來源 |
+|---:|---|---|---|
+| 0 | `0x48d4bc` | `c.sb a5,0(s0)` | type/options、offset bit0 |
+| 1 | `0x48d4c4` | `c.sb a0,1(s0)` | offset bits1..5 + 保留高位 |
+| 2 | `0x48d496` | `c.sb a5,2(s0)` | seq low + len low |
+| 3 | `0x48d488` | `c.sb a1,3(s0)` | len high |
+
+前置/intermediate：
+
+- `0x48d472`、`0x48d47e`：byte0 的 intermediate stores；最終 `0x48d4bc` 才加入 offset bit0。
+- `0x48d4a4`：`raw_offset = (G_header - options[8] - 4) & 0xff`。
+- `0x48d4b4`：`c.andi a0,0x1f`，只保留 `(raw_offset>>1)` 的低 5 bits。
+- `0x48d4c0`：`c.andi a5,-0x20`，保留舊 byte1 bits5..7。
+- send 前置 `0x48d138`：`andi a4,a4,-0x61`（清 bits5/6，保留 bit7）；`0x48d13c` 寫回 byte1。
+
+Header 欄位：
+
+| byte | bits | 寫入 | host 用途 |
+|---:|---|---|---|
+| 0 | 0-3 | `options[4]&0xf` | 不使用 |
+| 0 | 4-6 | `options[0]&7` | `type=(b0>>4)&7` |
+| 0 | 7 | `offset&1` | 不參與 type |
+| 1 | 0-4 | `(offset>>1)&0x1f` | **host 不使用低六位 offset** |
+| 1 | 5-6 | 舊 header 保留；send 清為 0 | `header_len=0x40+((b1>>5)&3)` |
+| 1 | 7 | 舊 header 保留 | host header_len 不使用 |
+| 2 | 0-3 | `seq&0xf` | 不使用 |
+| 2 | 4-7 | `L&0xf` | `payload_len` 低 4 bits |
+| 3 | 0-7 | `L>>4` | `payload_len` 高 8 bits |
+
+等價：
+
+```text
+raw = (G_header - options[8] - 4) & 0xff
+encoded = raw & 0x3f
+H+4+encoded+options[8] == P
+    iff G_pointer == G_header and raw < 0x40
+```
+
+Host 的 header_len 不是由 encoded offset 還原，而是 `0x40 + byte1[5:6]`；正常 send 先清 5/6，所以是 `0x40`。
+
+### 1.3 例子
+
+| 條件 | header | host type | header_len | payload_len |
+|---|---|---:|---:|---:|
+| L4 version, G=0x40, opt0=1, seq=0 | `10 1e 40 00` | 1 | 0x40 | 4 |
+| L2 wakeup, G=0x40 | `10 1e 20 00` | 1 | 0x40 | 2 |
+| L2 reset, G=0x40 | `10 1e 20 00` | 1 | 0x40 | 2 |
+| L4, G=0x18 | `10 0a 40 00` | 1 | 0x40 | 4 |
+| L4, G=0x24 | `10 10 40 00` | 1 | 0x40 | 4 |
+| L4, G=0x80（算術） | `10 1e 40 00` | 1 | 0x40 | 4 |
+| L4, G=0x40, opt8=1 | `90 1d 40 00` | 1 | 0x40 | 4 |
+| L4, G=0x40, 舊 byte1=0x60，未清 | `10 7e 40 00` | 1 | 0x43 | 4 |
+
+`10 1e 40 00` 等是 **特定 options/seq/G/zeroed-header 條件下的靜態例子**，不是固定實機 frame。
+
+---
+
+## 2. Host pointer chain
+
+### 2.1 Host parser 讀取
+
+`hcc_adapt_rx_data_process`（`0x5da4`）：
+
+| 位址 | 指令 | 角色 |
+|---|---|---|
+| `0x5dbc` | `lw $2,0($4)` | wrapper+0 = header pointer |
+| `0x5dc0` | `lbu $3,0($2)` | header byte0 |
+| `0x5e10` | `lw $17,8($16)` | wrapper+8 = netbuf |
+| `0x5e20` | `lw $4,0x50($17)` | netbuf+0x50 = len |
+| `0x5e30` | `sltu` | `len < header_len` |
+| `0x5e34` | `beq $5,$0,0x5ef0` | 不短才 strip |
+| `0x5e50` | `sw $5,0x50($17)` | field12 → len |
+| `0x5ef0` | `lw $5,0xa4($17)` | netbuf+0xa4 = data pointer |
+| `0x5ef8` | `addu` | `data += header_len` |
+| `0x5efc` | `sw $4,0x50($17)` | len -= header_len |
+| `0x5f00` | `sw $3,0xa4($17)` | data 更新 |
+
+`hcc_transfer_rx_data_handler`（`0x352c`）：
+
+- `0x3708` `lw $30,0($16)`：wrapper+0 header pointer。
+- `0x370c` `lbu $2,0($30)`：讀 header byte0。
+
+Host 的 **type1 sink** 使用 `data`（正常 strip 後）與 `payload_len`；`type0` 走 `wal_rx_data_proc`，不是同一 sink。
+
+### 2.2 Wrapper 來源缺口
+
+已審查：
+
+- `hcc_transfer_rx_handler` 只把 wrapper 接到 list `+0x18`，沒有寫 wrapper `+0`。
+- `oal_sdio_build_rx_list` 的 wrapper 來自 `ctx+0xc->+4` callback（`0x98a8/98b0`）；本地沒有寫 wrapper `+0`。
+- `oal_sdio_transfer_register`（`0xadc8`）只把 ops table 寫到 `ctx+0xc`（`0xadd0`）；本地沒有 caller。
+- `oal_netbuf_alloc`（`0x278`）設定 netbuf `+0xa4`/`+0x98`，不是 wrapper `+0`。
+
+所以：
+
+```text
+wrapper+0 == netbuf+0xa4 == H
+```
+
+是 **external allocator/bus 的明列假設**。若 false，正常 L4/L2 也不能宣稱 sink 取得原 application bytes；應回 unknown-boundary。
+
+---
+
+## 3. 合成 roundtrip
+
+模型以 `H=0`、`P=G_pointer` 的相對座標；application bytes 放在 `P`，host netbuf 長度預設 `span=align_up(L+G,32)`。
+
+判定順序：
+
+```text
+type != 1 -> different-sink
+copy/ADMA/wrapper 任一不成立 -> unknown-boundary
+host start != P -> short-strip 或 pointer mismatch
+host length != L -> length mismatch
+field12 超過 transport -> conditional-overread
+否則 conditional-compatible
+```
+
+### 3.1 正常案例
+
+| case | app | G | span | host start | host len | P | start Δ | length Δ | decision |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| L4 version | `18 0a 68 a6` | 0x40 | 0x60 | 0x40 | 4 | 0x40 | 0 | 0 | conditional-compatible |
+| L2 wakeup | `14 42`（reason 為例子） | 0x40 | 0x60 | 0x40 | 2 | 0x40 | 0 | 0 | conditional-compatible |
+| L2 reset | `1f 01`（flag 為例子） | 0x40 | 0x60 | 0x40 | 2 | 0x40 | 0 | 0 | conditional-compatible |
+
+### 3.2 不相容 / 條件式
+
+| case | header | span | host start | P | start Δ | decision |
+|---|---|---|---:|---:|---:|---|
+| L4 G=0x18 | `100a4000` | 0x20 | 0（短） | 0x18 | -0x18 | incompatible-short-strip |
+| L4 G=0x24 | `10104000` | 0x40 | 0x40 | 0x24 | +0x1c | incompatible-pointer |
+| L4 G=0x80 | `101e4000` | 0xa0 | 0x40 | 0x80 | -0x40 | incompatible-pointer |
+| Gp=0x40, Gh=0x24 | `10104000` | 0x60 | 0x40 | 0x40 | 0 | conditional-compatible-header-metadata-conflict |
+| Gp=0x24, Gh=0x40 | `101e4000` | 0x40 | 0x40 | 0x24 | +0x1c | incompatible-pointer |
+| opt8=1, G=0x40 | `901d4000` | 0x60 | 0x40 | 0x40 | 0 | conditional-compatible |
+| 舊 byte1=0x60，已清 | `101e4000` | 0x60 | 0x40 | 0x40 | 0 | conditional-compatible |
+| 舊 byte1=0x60，未清 | `107e4000` | 0x60 | 0x43 | 0x40 | +3 | incompatible-pointer |
+| type0 | `001e4000` 類 | 0x60 | — | 0x40 | — | different-sink |
+| 短 netbuf（test-only netbuf） | `101e4000` | 0x20（node span 0x60） | 0 | 0x40 | -0x40 | incompatible-short-strip |
+| field12 超剩餘（test-only netbuf） | `101e0003` | 0x60（node span 0x70） | 0x40 | 0x40 | 0 | conditional-overread |
+| wrapper 未證 | 正常 | 0x60 | 0x40 | 0x40 | 0 | unknown-boundary |
+| ADMA 未證 | 正常 | 0x60 | 0x40 | 0x40 | 0 | unknown-boundary |
+| ROM copy 未證 | 正常 | 0x60 | 0x40 | 0x40 | 0 | unknown-boundary |
+
+**重點：**
+
+- G=0x18 是「短 netbuf → 不 strip」的具體反例；host 仍讀 field12，不能說它已拒絕。
+- G=0x24 是「strip 0x40 但 payload 在 0x24」的 pointer mismatch。
+- G=0x80 是「低六位 offset 截斷」的算術例子；send 還有 `H>=B` 等前置，不能當可達 frame。
+- Gp=0x40/Gh=0x24 雖 host pointer/length 相同，但 header 低六位 metadata 指向 0x24；host 不使用該低六位，所以不能把「host 不看」說成「header 自洽」。
+- 舊 bits5/6 未清時 header_len 0x43；這是 host 解析與 send 前置的耦合，不是 payload_len 問題。
+
+---
+
+## 4. 正常路徑閉合條件
+
+正常 L4/L2 要閉合，需全部成立：
+
+1. `G_pointer=G_header=0x40`。
+2. send 清 byte1 bits5/6，host header_len 為 0x40。
+3. `span=align_up(L+0x40,32)`；host netbuf len >=0x40。
+4. HCC type1（`options[0]&7==1`），payload_len=L。
+5. `header_len + payload_len <= transport`。
+6. MCU copy 成功、P 有 application bytes。
+7. ADMA/read path 以 H 起始，host wrapper header pointer/data 均為 H。
+8. Host `wrapper+0 == netbuf+0xa4`；此項目前沒有本地實作。
+
+若 1-6 成立但 7/8 未知，只能說 **conditional compatibility**，不能說 sink 已取得原 buffer。
+
+若 G=0x24/0x18/0x80，或 header_len 被舊 bits5/6 改成 0x41..0x43，則在 copy/ADMA/wrapper 假設成立時也不相容；這是比 wrapper 缺口更強的反例。
+
+---
+
+## 5. L2/L1 邊界
+
+| 項目 | 等級 |
+|---|---|
+| header stores、preclear、byte1 preserve、offset/low6 | **L2 static** |
+| host header type/header_len/payload_len/strip/short path | **L2 static** |
+| relative pointer/length model（H=0, P=G） | **L2 conditional** |
+| normal G=0x40 type1 same start/length | **L2 conditional**（需 ROM/ADMA/wrapper） |
+| `wrapper+0 == netbuf+0xa4 == H` | **L1 / missing** |
+| ADMA source H、ROM copy success、bus mapping | **L1 / assumptions** |
+| runtime G_pointer/G_header、preclear 是否執行、netbuf len | **L1 / runtime** |
+| wire frame | **未採集；不是 L3** |
+
+沒有 runtime、沒有 wire、沒有 target execution；所有 hex 例子都是 static arithmetic，不是實機 frame。
+
+---
+
+## 6. 未解與下一個最小物證
+
+- `wrapper+0` 的實際 writer / allocator callback（最關鍵）。
+- `oal_sdio_transfer_register` 的外部 caller 與 `ctx+0xc` ops table 實作。
+- `0x3fb822` copy helper 的實際 ABI/成功回傳與同步性。
+- `0x3f2b5e` / `0x3f2b86` ADMA/complete 的實際 H/span 綁定。
+- host SDIO `0x30..0x7f` 到 CPU `0x130..0x17f` 的 bus translation（本輪沿用候選 mapping，不強解）。
+- runtime `G_pointer`/`G_header` 是否相等、setter 是否走 0x24、preclear 是否必經。
+- netbuf 實際 len 與 field12 fit；host 未證 payload-fit 拒絕。
+- 一筆 L4 version 的 runtime/wire 對照（若要 L3）。
+
+最小下一步：取得 host allocator/transfer registration 的實作（或 runtime wrapper+0/netbuf+0xa4/H 三者），以及 ROM ADMA/copy 的實際 ABI；在此之前，正常 roundtrip 只能停在 conditional compatibility。
+
+---
+
+## 7. 變更與測試
+
+新增：
+
+- [HI3861L_PAYLOAD_ROUNDTRIP.md](HI3861L_PAYLOAD_ROUNDTRIP.md)
+- [payload_roundtrip_evidence.json](../research/firmware/payload_roundtrip_evidence.json)
+- [hi3861l_payload_roundtrip.py](../research/firmware/hi3861l_payload_roundtrip.py)
+- [test_hi3861l_payload_roundtrip.py](../research/firmware/tests/test_hi3861l_payload_roundtrip.py)
+
+更新：
+
+- `validate_hi3861l_acceptance.py` 加入 roundtrip analyzer normal/force 路徑。
+- `AGENT_HANDOFF.md`、`HI3861L_SDIO_HOST_CONSUMER.md`、`HI3861L_HOST_ACCEPTANCE_2026-10-26.md`、`HI3861L_SEND_ACCEPTANCE_2026-10-25.md`、`HI3861L_SEND_OBJECT.md`。
+
+驗證：
+
+```text
+baseline: 154 tests / OK
+final:    175 tests / OK
+runs:     21
+forced:   9 (all rc=1)
+inputs:   unchanged before/after
+```
+
+- MCU SHA：`e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7`
+- Host SHA：`49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441`
+- 反例包含 G=0x18、G=0x24、G=0x80、Gp/Gh 不一致、opt8、舊 bits5/6、type0、短 netbuf、field12 超容量、wrapper/ADMA/copy unknown。
+- mutation 包含 host pointer advance（`0x5ef8 addu→subu`）與 header bit instruction（`0x48d4a8`），不是只測 SHA。
+- 沒有 runtime、wire、ROM dump 或 target code execution。

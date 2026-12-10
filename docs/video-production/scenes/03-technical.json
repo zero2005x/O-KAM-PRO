@@ -1,0 +1,754 @@
+{
+ "vid": "03-technical",
+ "topic": "technical",
+ "title": {
+  "zh": "專有 P2P 上的歷史回放：Android 實機上的五個坑與內容驗證",
+  "en": "Historical replay over a proprietary P2P transport: five Android failures and content verification"
+ },
+ "chapter_label": {
+  "zh": "結語",
+  "en": "Closing"
+ },
+ "thumbnail": {
+  "zh": {
+   "accent": "purple",
+   "eyebrow": "技術成果 · 2026",
+   "headline": "App → 通道 → 解碼 → 歷史畫面",
+   "sub": "五個只在真機上才出現的問題，以及各自的驗證方式",
+   "chip": "已實機驗證"
+  },
+  "en": {
+   "accent": "purple",
+   "eyebrow": "TECHNICAL RESULT · 2026",
+   "headline": "App → channel →\ndecode → replay",
+   "sub": "Five problems that only appear on real hardware, and how each was verified",
+   "chip": "VERIFIED ON DEVICE"
+  }
+ },
+ "title_card": {
+  "zh": {
+   "kicker": "O-KAM Pro 逆向研究 · 技術版",
+   "text": "專有 P2P 上的歷史回放",
+   "sub": "一條資料流動線，五個只在真機上才出現的問題，以及每一個是怎麼被驗證的。",
+   "audience": "略懂 Android、Linux 與資安"
+  },
+  "en": {
+   "kicker": "O-KAM Pro REVERSE ENGINEERING · TECHNICAL",
+   "text": "Historical replay over proprietary P2P",
+   "sub": "One data path, five problems that only appear on real hardware, and how each one was verified.",
+   "audience": "Some Android, Linux and security background"
+  }
+ },
+ "end_card": {
+  "zh": {
+   "text": "五個問題的共同形狀",
+   "sub": "成功訊息與正確內容是兩件事；能區分它們的，只有內容本身。",
+   "note": "本片只描述受測範圍內實作與已驗證的行為，不提供任何可直接操作的路徑、參數、憑證或位址。合作敘述為事後整理，非原始對話紀錄。"
+  },
+  "en": {
+   "text": "The shape all five share",
+   "sub": "A success message and correct content are two different claims; only the content can separate them.",
+   "note": "This video describes implemented and verified behaviour inside the tested scope only. It provides no operable path, parameter, credential or address. The collaboration account is a post-hoc reconstruction."
+  }
+ },
+ "scenes": [
+  {
+   "sid": "goal",
+   "chapter": {
+    "zh": "目標",
+    "en": "Goal"
+   },
+   "zh": [
+    "這支影片講一條資料流動線：從 App 的帳號與憑證，經過專有 P2P 通道，到 HEVC 解碼，最後拿到記憶卡上的歷史畫面。",
+    "這條線先用 Python 在 Pi 端走通，再移植到 Android，過程中出現五個問題，它們全部只在真機上才會出現。",
+    "五個問題有同一個形狀：程式回報成功，行為卻是錯的。所以驗證方式也一樣——不看回報，看它實際送出來的東西。"
+   ],
+   "en": [
+    "This video is about one data path: from the app's account and credential, through a proprietary P2P transport, into HEVC decoding, and out to the historical recording on the memory card.",
+    "The path was first made to work on a Pi with Python, then ported to Android. The port produced five problems, and all five only appear on real hardware.",
+    "The five share one shape: the code reports success while the behaviour is wrong, so the verification is the same for all of them — never the report, always what actually came out."
+   ],
+   "visual": {
+    "kind": "flow",
+    "data": {},
+    "zh": {
+     "title": "整條資料流動線",
+     "stages": [
+      {
+       "label": "App",
+       "detail": "帳號與控制"
+      },
+      {
+       "label": "憑證與會話",
+       "detail": "喚醒、解析、登入"
+      },
+      {
+       "label": "P2P 通道",
+       "detail": "控制、即時、回放"
+      },
+      {
+       "label": "HEVC 解碼",
+       "detail": "Annex-B 判型"
+      },
+      {
+       "label": "歷史畫面",
+       "detail": "烙印時間戳"
+      }
+     ],
+     "caption": "每一個箭頭都是一個可以單獨出錯的地方"
+    },
+    "en": {
+     "title": "The whole data path",
+     "stages": [
+      {
+       "label": "App",
+       "detail": "Account and control"
+      },
+      {
+       "label": "Credential and session",
+       "detail": "Wake, resolve, log in"
+      },
+      {
+       "label": "P2P transport",
+       "detail": "Control, live, replay"
+      },
+      {
+       "label": "HEVC decode",
+       "detail": "Annex-B type check"
+      },
+      {
+       "label": "Historical picture",
+       "detail": "Burned-in timestamp"
+      }
+     ],
+     "caption": "Every arrow is a place that can fail on its own"
+    }
+   }
+  },
+  {
+   "sid": "session",
+   "chapter": {
+    "zh": "憑證與會話",
+    "en": "Credential and session"
+   },
+   "zh": [
+    "相機是電池裝置，平常在睡覺，所以連線不是打開 socket 就好：要喚醒、解析傳輸位址、建立原生 P2P 會話，再登入。",
+    "這一段有三個實測限制：相機同時只服務一個 P2P 客戶端；被拒絕之後不一定馬上恢復；連續使用後會拒絕開新會話，實測連續四次失敗、需要等三分半。"
+   ],
+   "en": [
+    "The camera is a battery device that sleeps, so connecting means waking it, resolving the transport address, establishing the native P2P session, then logging in.",
+    "Three measured limits live here: the camera serves one P2P client at a time; a refusal does not necessarily clear quickly; and after continuous use it refuses new sessions, with four consecutive failures needing a three and a half minute wait."
+   ],
+   "visual": {
+    "kind": "chain",
+    "data": {},
+    "zh": {
+     "title": "建立一個可用的會話",
+     "steps": [
+      {
+       "label": "喚醒",
+       "detail": "請喚醒服務把裝置叫起來"
+      },
+      {
+       "label": "解析",
+       "detail": "取得實際的傳輸位址"
+      },
+      {
+       "label": "連線",
+       "detail": "建立原生 P2P 會話，注意忙碌與冷卻"
+      },
+      {
+       "label": "登入",
+       "detail": "取得後續指令的權限"
+      }
+     ]
+    },
+    "en": {
+     "title": "Establishing a usable session",
+     "steps": [
+      {
+       "label": "Wake",
+       "detail": "Ask the wake service to wake the device"
+      },
+      {
+       "label": "Resolve",
+       "detail": "Obtain the transport address"
+      },
+      {
+       "label": "Connect",
+       "detail": "Establish the native P2P session; mind busy and cooldown"
+      },
+      {
+       "label": "Log in",
+       "detail": "Obtain permission for subsequent commands"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "channels",
+   "chapter": {
+    "zh": "通道分工",
+    "en": "Channel roles"
+   },
+   "zh": [
+    "這條傳輸把不同用途的資料分在幾條通道上，而通道編號是協定的一部分：控制指令走一條，即時影像走另一條，而歷史回放走一條獨立的通道，不是媒體通道。",
+    "回放還有一個代價很高的限制：速度相當於每三秒牆鐘換一秒影片，而且一次回放之後，相機大約五十秒不再回應指令。所以只要用到回放，即時監控就會有一段空窗，必須事先安排。"
+   ],
+   "en": [
+    "This transport splits different kinds of data across several channels, and the channel numbers are part of the protocol: control commands use one, the live picture another, and historical replay a separate channel rather than the media channel.",
+    "Replay also has an expensive limit: roughly one second of video per three seconds of wall clock, and after a replay the camera stops acknowledging commands for about fifty seconds. So any use of replay blinds live monitoring for a while, and that has to be scheduled for."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "通道分工（示意）",
+     "left": {
+      "tag": "控制與即時",
+      "head": "指令通道、媒體通道",
+      "mock": "指令：可用",
+      "body": "登入、查詢與即時畫面走既有的通道。"
+     },
+     "right": {
+      "tag": "歷史回放",
+      "head": "另一條獨立通道",
+      "mock": "回放：獨立通道",
+      "body": "回覆不在媒體通道上，這是第一次失敗的原因。"
+     }
+    },
+    "en": {
+     "title": "Channel roles (schematic)",
+     "left": {
+      "tag": "Control and live",
+      "head": "Command channel, media channel",
+      "mock": "Commands: available",
+      "body": "Login, queries and the live picture use the existing channels."
+     },
+     "right": {
+      "tag": "Historical replay",
+      "head": "A separate channel",
+      "mock": "Replay: separate channel",
+      "body": "The reply is not on the media channel; that was the first failure."
+     }
+    }
+   }
+  },
+  {
+   "sid": "listing",
+   "chapter": {
+    "zh": "清單",
+    "en": "Listing"
+   },
+   "zh": [
+    "回放之前要先知道卡上有什麼，而清單是分頁介面，有兩個實測陷阱。",
+    "第一個：只讀第一頁會拿到剛好兩百筆，看起來完全健康；實際的卡上有五十二頁、一萬多筆。這種失敗不會自己現形，所以程式預設走完所有頁面。",
+    "第二個：非分頁的查詢形式在這台韌體上是死的，參數被接受然後忽略。還有一個逾時問題：預設五秒太短，卡在寫入時相機會慢到超過逾時，而那會被讀成「相機失聯」；現在一頁給二十秒。"
+   ],
+   "en": [
+    "Before replaying you have to know what is on the card, and the listing is a paged interface with two measured traps.",
+    "First, reading only the first page returns exactly two hundred entries and looks healthy; the card actually had fifty two pages and more than ten thousand entries. That failure never announces itself, so the code walks every advertised page.",
+    "Second, the non-paged query forms are dead on this firmware and their parameters are accepted then ignored. There is also a timeout problem: five seconds is too short, the camera gets slow while writing, and a timeout is read as unreachable."
+   ],
+   "visual": {
+    "kind": "metrics",
+    "data": {},
+    "zh": {
+     "title": "清單的兩個陷阱",
+     "items": [
+      {
+       "value": "200",
+       "label": "只讀第一頁拿到的筆數",
+       "detail": "看起來完全健康"
+      },
+      {
+       "value": "10,396",
+       "label": "同一張卡的實際筆數",
+       "detail": "52 頁、48 個日期，2026-09-19"
+      },
+      {
+       "value": "20 s",
+       "label": "現在給一頁清單的逾時",
+       "detail": "原本是 SDK 預設的 5 秒"
+      }
+     ],
+     "caption": "卡上的總數每天在變，不能寫死"
+    },
+    "en": {
+     "title": "Two traps in the listing",
+     "items": [
+      {
+       "value": "200",
+       "label": "Entries from reading page one only",
+       "detail": "Looks completely healthy"
+      },
+      {
+       "value": "10,396",
+       "label": "What the same card actually held",
+       "detail": "52 pages, 48 days, 2026-09-19"
+      },
+      {
+       "value": "20 s",
+       "label": "Timeout now allowed for one listing page",
+       "detail": "Was the SDK default of 5 s"
+      }
+     ],
+     "caption": "The card total changes daily; never hard-code it"
+    }
+   }
+  },
+  {
+   "sid": "replay",
+   "chapter": {
+    "zh": "回放",
+    "en": "Replay"
+   },
+   "zh": [
+    "回放的資料格式很單純：三十二位元組的標頭，加上原始 HEVC，但有兩個細節會讓人做錯。",
+    "第一，串流裡交錯著音訊記錄，標頭一模一樣，payload 卻完全不是 Annex-B。即時通道靠標頭的 class byte 分辨音訊與影像，但回放通道的那個位置是記錄索引，所以「payload 非空即為影像」會把音訊送進 HEVC 解碼器。",
+    "第二，現在要求 payload 裡真的出現 Annex-B NAL 才算影像，這同時解決另一個問題：解碼器在收到參數集之前不顯示任何圖片。"
+   ],
+   "en": [
+    "The replay payload format is simple: a thirty two byte header and raw HEVC. But two details invite mistakes.",
+    "First, the stream interleaves audio records with an identical header whose payload is not Annex-B at all. The live channel uses the class byte to tell audio from video, but on the replay channel that position is a record index, so the rule that a non-empty payload is video feeds audio into the HEVC decoder.",
+    "Second, the replay path now requires an actual Annex-B NAL before treating a payload as video, which also closes a second problem: the decoder must show no picture before it has received the parameter sets."
+   ],
+   "visual": {
+    "kind": "code",
+    "data": {},
+    "zh": {
+     "title": "判型與丟棄",
+     "file": "示意片段 · 只節錄必要幾行 · 值已遮蔽",
+     "lines": [
+      {
+       "text": "val payload = record.payload"
+      },
+      {
+       "text": "if (!hasAnnexBNal(payload)) return  // audio record, drop",
+       "dim": true
+      },
+      {
+       "text": "if (!sawParameterSets) return     // no VPS/SPS/PPS yet"
+      },
+      {
+       "text": "decode(payload)"
+      },
+      {
+       "text": "camera.uid = ",
+       "before": "camera.uid = ",
+       "redact": "‹redacted›"
+      }
+     ],
+     "caption": "先問「這是不是影像」，再問「能不能解碼」"
+    },
+    "en": {
+     "title": "Type check and discard",
+     "file": "Illustrative fragment · only a few lines · values redacted",
+     "lines": [
+      {
+       "text": "val payload = record.payload"
+      },
+      {
+       "text": "if (!hasAnnexBNal(payload)) return  // audio record, drop",
+       "dim": true
+      },
+      {
+       "text": "if (!sawParameterSets) return     // no VPS/SPS/PPS yet"
+      },
+      {
+       "text": "decode(payload)"
+      },
+      {
+       "text": "camera.uid = ",
+       "before": "camera.uid = ",
+       "redact": "‹redacted›"
+      }
+     ],
+     "caption": "Ask “is this video?” first, then “can it be decoded?”"
+    }
+   }
+  },
+  {
+   "sid": "five",
+   "chapter": {
+    "zh": "真機上的五個問題",
+    "en": "The five on-device problems"
+   },
+   "zh": [
+    "接著是這支影片的重點：五個只在真機上出現的問題。",
+    "第一個，每個連線至多一次有效回放。同一次連線的第二次到第六次全部零位元組，而每一次都回報成功；修正是在回放前重開會話。",
+    "但這不是「重開就一定成功」：同一輪實測裡，一條全新連線的第一次回放也是零位元組，而恢復期不會因為重連而歸零。所以修正後的流程是重開、等待、再一次。",
+    "第二個，編碼型別判錯。舊版只讀 payload 的第一個位元組，HEVC 的型別四和型別一會讀成 AVC 的參數集與切片，解碼器因此先用 H.264 建立、下一格才重建為 HEVC；重建丟掉參考幀，而一秒的事件片段沒有第二個關鍵幀，畫面就停在上一段。"
+   ],
+   "en": [
+    "Now the centre of this video: five problems that only appear on real hardware.",
+    "First, at most one effective replay per connection. Replays two through six on the same connection returned zero bytes each, and every one reported success. The fix is to reopen the session before replaying.",
+    "That is not “reopening always works”: in the same measurement a brand-new session's first replay also returned zero bytes, and the recovery window is not reset by reconnecting. The corrected procedure is reopen, wait, ask once more.",
+    "Second, the codec type is misread. The old version read only the first byte of the payload, and HEVC types four and one look like an AVC parameter set and slice, so the decoder was created as H.264 and rebuilt as HEVC a frame later, discarding its reference frames; a one second clip has no second key frame and the screen keeps the previous picture."
+   ],
+   "visual": {
+    "kind": "chain",
+    "data": {},
+    "zh": {
+     "title": "問題一：一次會話只服務一次回放",
+     "steps": [
+      {
+       "label": "第一次回放",
+       "detail": "新會話，取回 410,710 bytes，解碼成功"
+      },
+      {
+       "label": "第二次回放",
+       "detail": "同會話，0 bytes，回報仍是成功"
+      },
+      {
+       "label": "第 2 至 6 次",
+       "detail": "全部 0 bytes，六次回報全部成功"
+      },
+      {
+       "label": "修正",
+       "detail": "回放前重開會話，第二次取回 561,523 bytes"
+      }
+     ]
+    },
+    "en": {
+     "title": "Problem one: a session serves one replay",
+     "steps": [
+      {
+       "label": "First replay",
+       "detail": "New session, 410,710 bytes, decoded"
+      },
+      {
+       "label": "Second replay",
+       "detail": "Same session, 0 bytes, still reported success"
+      },
+      {
+       "label": "Replays 2 to 6",
+       "detail": "All 0 bytes, all six reported success"
+      },
+      {
+       "label": "After reopening",
+       "detail": "561,523 bytes retrieved and decoded"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sid": "five2",
+   "chapter": {
+    "zh": "第三與第四個",
+    "en": "Third and fourth"
+   },
+   "zh": [
+    "第三個，音訊被當成影像，也就是那個全綠畫面：亮度正確、色度全失。實際原因是音訊記錄被送進 HEVC 解碼器，大約每三個記錄就有一個。",
+    "第四個，「讀不到」被顯示成「卡是空的」。相機在回放後大約五十秒不回應，而舊版畫面會說記憶卡上沒有錄影，當時卡上有上萬個檔案。",
+    "現在未讀完的清單會被標記為截斷，畫面改成要求重連後重試；只有真的讀完卡片的走訪，才可以說卡是空的。"
+   ],
+   "en": [
+    "Third, audio fed to the video decoder, which is the all-green picture: correct luma, no chroma at all. The cause is audio records reaching the HEVC decoder, roughly one record in three.",
+    "Fourth, unreachable was displayed as the card being empty. The camera stops acknowledging for about fifty seconds after a replay, and the old screen said there were no recordings while the card held more than ten thousand files.",
+    "A walk that did not finish is now flagged as truncated and asks for a reconnect and retry; only a walk that really read the card may say the card is empty."
+   ],
+   "visual": {
+    "kind": "compare",
+    "data": {},
+    "zh": {
+     "title": "兩個症狀，兩個不同的原因",
+     "left": {
+      "tag": "問題三",
+      "head": "全綠畫面",
+      "mock": "色度：全失",
+      "body": "音訊記錄被當成影像送進解碼器。"
+     },
+     "right": {
+      "tag": "問題四",
+      "head": "顯示「卡是空的」",
+      "mock": "清單：未讀到",
+      "body": "相機沒回應被寫成卡片沒有錄影。"
+     }
+    },
+    "en": {
+     "title": "Two symptoms, two different causes",
+     "left": {
+      "tag": "Problem three",
+      "head": "The all-green picture",
+      "mock": "Chroma: all gone",
+      "body": "Audio records were fed to the video decoder."
+     },
+     "right": {
+      "tag": "Problem four",
+      "head": "“The card is empty”",
+      "mock": "Listing: not read",
+      "body": "An unanswered camera was written up as no recordings."
+     }
+    }
+   }
+  },
+  {
+   "sid": "five3",
+   "chapter": {
+    "zh": "第五個",
+    "en": "The fifth"
+   },
+   "zh": [
+    "第五個是下載，而它是兩個獨立問題疊在一起。",
+    "第一，下載也是一次回放，卻沒有先重開會話，所以最常見的「先看再存」會排在前一次回放的恢復期之後，直接失敗。",
+    "第二，時間預算是用影片長度乘三估算的，但真正要搬的是檔案大小；手機實測吞吐大約每秒六十一 kB，五秒的事件片段給十五秒預算並不夠。",
+    "修正之後：下載重開會話、依大小給預算、等待恢復後再試一次。"
+   ],
+   "en": [
+    "The fifth is downloading, and it is two independent problems stacked.",
+    "First, a download is also a replay but it did not reopen the session, so the common flow of watching a clip and then saving it queued behind the previous replay's recovery and failed outright.",
+    "Second, the time budget was estimated as three times the video length, while what has to move is the file size. The phone measured about sixty one kilobytes per second, so a five second clip given fifteen seconds did not have enough.",
+    "After the fix the download reopens the session, budgets from the size, and waits out the recovery before retrying."
+   ],
+   "visual": {
+    "kind": "metrics",
+    "data": {},
+    "zh": {
+     "title": "下載的兩個獨立問題",
+     "items": [
+      {
+       "value": "0 B",
+       "label": "先看再存時的實收位元組",
+       "detail": "回放額度已在播放時用完"
+      },
+      {
+       "value": "61 kB/s",
+       "label": "手機實測吞吐",
+       "detail": "3,624,372 bytes 約 59 秒"
+      },
+      {
+       "value": "300.4 s",
+       "label": "驗證用的五分鐘片段實際長度",
+       "detail": "4,506 幀、3,653,063 bytes"
+      }
+     ],
+     "caption": "預算要依大小給，不是依長度給"
+    },
+    "en": {
+     "title": "Two independent download problems",
+     "items": [
+      {
+       "value": "0 B",
+       "label": "Bytes received when saving after watching",
+       "detail": "The allowance was used by the playback"
+      },
+      {
+       "value": "61 kB/s",
+       "label": "Measured phone throughput",
+       "detail": "3,624,372 bytes in about 59 s"
+      },
+      {
+       "value": "300.4 s",
+       "label": "Actual length of the five-minute test segment",
+       "detail": "4,506 frames, 3,653,063 bytes"
+      }
+     ],
+     "caption": "Budget by size, not by duration"
+    }
+   }
+  },
+  {
+   "sid": "verify",
+   "chapter": {
+    "zh": "怎麼驗證",
+    "en": "How each was verified"
+   },
+   "zh": [
+    "這五個問題的驗證方式其實是同一套。",
+    "不看回報，看你實際收到的東西：回放用通道上的位元組數評分，位元組為零的「成功」不算成功。",
+    "內容用畫面自己驗證：解碼一格、讀出烙印時間、跟指定檔名比對，這是唯一能區分歷史與即時的方法。",
+    "修正前後都要留下數字；而單元測試只覆蓋純邏輯，九十九項通過不代表真機可運作。"
+   ],
+   "en": [
+    "The verification for all five is really one method.",
+    "Do not read the report; read what you actually received. Replay is scored by the bytes on the channel, and a success carrying zero bytes is not a success.",
+    "Verify content with the picture itself: decode one frame, read the burned-in time, compare it with the requested file name.",
+    "Keep numbers for both sides of a fix, and remember that unit tests cover pure logic only."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "同一套驗證方式",
+     "items": [
+      "回放：用通道上實際收到的位元組數評分，不看回報。",
+      "內容：解碼畫面的烙印時間，與指定檔案的宣稱時間比對。",
+      "修正：同一個檔案、同一支手機，留下修正前後的數字。",
+      "單元測試只覆蓋純邏輯；99 項通過不等於真機可運作。"
+     ],
+     "highlight": "成功訊息與正確內容是兩個不同的宣稱"
+    },
+    "en": {
+     "title": "One verification method",
+     "items": [
+      "Replay: score by the bytes actually received, never by the response.",
+      "Content: compare the burned-in time of the decoded picture with the claimed file time.",
+      "Fix: same file, same phone, keep the numbers from before and after.",
+      "Unit tests cover pure logic only; 99 passing tests are not device behaviour."
+     ],
+     "highlight": "A success message and correct content are two different claims"
+    }
+   }
+  },
+  {
+   "sid": "security",
+   "chapter": {
+    "zh": "資安觀察",
+    "en": "Security observation"
+   },
+   "zh": [
+    "資安面的觀察限於受測範圍，而且我不給操作配方。",
+    "在自有的受測相機上，我取得了最高權限，沒有燒錄任何分割區。讓它成立的不是記憶體漏洞，而是原廠自己的除錯介面：它把呼叫者提供的參數交給一個特權行程執行。",
+    "前提條件是相機自己的連線憑證，而同一份雲端 API 會把該憑證以明文回給任何持有帳號權杖的人。",
+    "我不會示範路徑、參數或位址，也不會說其他機型或韌體可以比照。"
+   ],
+   "en": [
+    "The security observations stay inside the tested scope, and I am not giving a recipe.",
+    "On the owned test camera I obtained the highest privilege available, without flashing any partition. What made it possible was not a memory corruption bug but the vendor's own debug interface, which hands a caller-supplied parameter to a privileged process.",
+    "The precondition is the camera's own connection credential, and the same cloud API returns it in clear text to anyone holding an account token.",
+    "I will not demonstrate the path, the parameter or the address, and I will not claim other models or firmware behave the same."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "資安觀察的邊界",
+     "items": [
+      "範圍：一台自有受測相機，未燒錄任何分割區。",
+      "層級：原廠除錯介面把參數交給特權行程；不是記憶體漏洞。",
+      "前提：需要相機自己的連線憑證，而雲端 API 會把它明文回給帳號權杖持有者。",
+      "本片不示範路徑、參數或位址，也不宣稱其他機型或韌體可比照。"
+     ],
+     "highlight": "留下判讀方式，不留下操作配方"
+    },
+    "en": {
+     "title": "The boundary of the security observations",
+     "items": [
+      "Scope: one owned test camera, no partition flashed.",
+      "Level: the vendor debug interface hands a parameter to a privileged process; not a memory bug.",
+      "Precondition: it needs the camera's own credential, which the cloud API returns in clear text.",
+      "This film shows no path, parameter or address, and claims nothing about other firmware."
+     ],
+     "highlight": "Leave behind how to read the evidence, not how to reproduce it"
+    }
+   }
+  },
+  {
+   "sid": "limits",
+   "chapter": {
+    "zh": "還沒解決的",
+    "en": "Still open"
+   },
+   "zh": [
+    "最後是還沒解決的部分，因為它們決定這條路能不能被別人重用。",
+    "第一，完整段下載的成功率不穩定：一批六段只有一段完整，失敗的最長只取回一百三十秒。",
+    "第二，同一段影片分兩次連線抓再拼接是錯的，實測四千多幀裡只有一百多幀是相異的。",
+    "第三，回放期間即時監控是空窗。第四，主機穩定性仍有缺口。"
+   ],
+   "en": [
+    "Finally, what is still open, because it decides whether anyone else can reuse this path.",
+    "First, complete-segment download is not reliably reproducible: one batch of six produced one complete file, and failures never exceeded one hundred and thirty seconds.",
+    "Second, fetching the same segment over two connections and concatenating is wrong: of more than four thousand frames only about one hundred were distinct.",
+    "Third, live monitoring is blind while a replay runs, and host stability still has gaps."
+   ],
+   "visual": {
+    "kind": "bullets",
+    "data": {},
+    "zh": {
+     "title": "四個已知、未關閉的問題",
+     "items": [
+      "完整段下載成功率不穩定（一批 1/6，失敗段最長 130 秒）。",
+      "同一段用兩次連線拼接無效：4,159 幀中只有 104 幀相異。",
+      "回放期間即時監控為空窗，目前以保守的盲窗公告處理。",
+      "主機穩定性缺口；跨重開機的吞吐量不能歸因給相機。"
+     ],
+     "highlight": "已知、已記錄，但還沒修完"
+    },
+    "en": {
+     "title": "Four known, unclosed problems",
+     "items": [
+      "Complete-segment download is not reproducible (1 in 6 in one batch; failures capped at 130 s).",
+      "Splicing two fetches of the same segment does nothing: only 104 of 4,159 frames were distinct.",
+      "Live monitoring is blind while a replay runs; handled today by announcing a conservative window.",
+      "Host stability still has gaps; throughput measured across reboots cannot be attributed to the camera."
+     ],
+     "highlight": "Known, recorded, and not yet closed"
+    }
+   }
+  },
+  {
+   "sid": "close",
+   "chapter": {
+    "zh": "結語",
+    "en": "Closing"
+   },
+   "zh": [
+    "這五個問題值得留下來的原因不是它們難，而是它們全都是同一種難：程式回報成功，行為卻是錯的，而且錯誤不會自己現形。",
+    "能區分它們的只有內容本身：通道上的位元組數，以及畫面裡烙印的時間。"
+   ],
+   "en": [
+    "These five problems are worth keeping not because they are hard, but because they are hard in the same way: the code reports success while the behaviour is wrong, and the error never announces itself.",
+    "Only the content separates them: the bytes on the channel, and the time burned into the picture."
+   ],
+   "visual": {
+    "kind": "statement",
+    "data": {},
+    "zh": {
+     "kicker": "五個問題的共同形狀",
+     "text": "成功訊息與正確內容，是兩個不同的宣稱。",
+     "sub": "能區分它們的只有內容本身：通道上的位元組數，與畫面裡烙印的時間。"
+    },
+    "en": {
+     "kicker": "What all five share",
+     "text": "A success message and correct content are two different claims.",
+     "sub": "Only the content separates them: the bytes on the channel, and the time in the picture."
+    }
+   }
+  }
+ ],
+ "youtube": {
+  "zh": {
+   "title": "專有 P2P 上的歷史回放：Android 實機上的五個坑與內容驗證方法",
+   "hook": "程式回報成功，行為卻是錯的——而且錯誤不會自己現形。這支影片講五個只在真機上出現的問題。",
+   "paragraphs": [
+    "這支影片面向略懂 Android、Linux 與資安的觀眾，用一條資料流動線說明 App → 憑證與會話 → P2P 通道 → HEVC 解碼 → 記憶卡歷史回放。",
+    "五個實機問題各有明確的驗證方式：會話只服務一次回放（同連線第 2–6 次全部 0 bytes，而每次回報都是成功；重開會話後取回 561,523 bytes 並完成解碼）；編碼型別誤判（只讀第一個位元組會把 HEVC 讀成 AVC，解碼器重建丟掉參考幀，一秒片段因此停在上一段）；音訊被當成影像（回放通道的標頭 class byte 位置是記錄索引，音訊記錄進了 HEVC 解碼器，畫面變成「亮度正確、色度全失」的綠色）；「讀不到」被顯示成「卡是空的」（當時卡上有上萬筆）；以及下載的預算與會話問題。",
+    "驗證方式全片一致：回放用通道上實際收到的位元組數評分，內容用解碼畫面裡烙印的時間戳核對；單元測試只覆蓋純邏輯，99 項通過不等於真機可運作。",
+    "資安觀察限於受測範圍：只談範圍、證據層級與影響，不提供任何可直接操作的路徑、參數、位址或憑證，也不宣稱其他機型或韌體可比照。"
+   ],
+   "chapters_intro": "章節：",
+   "tags_line": "關鍵詞：Android、P2P、HEVC、Annex-B、MediaCodec、會話生命週期、內容驗證",
+   "hashtags": [
+    "Android",
+    "ReverseEngineering",
+    "VideoCodec",
+    "P2P"
+   ]
+  },
+  "en": {
+   "title": "Historical replay over a proprietary P2P transport: five Android failures and one verification method",
+   "hook": "The code reported success and the behaviour was wrong — and the error never announces itself. Five problems that only appear on real hardware.",
+   "paragraphs": [
+    "For viewers with some Android, Linux and security background. One data path: app → credential and session → P2P transport → HEVC decode → historical replay from the memory card.",
+    "Each of the five on-device problems has a specific verification. One replay per session (replays two to six on the same connection returned zero bytes each while every one reported success; reopening the session returned 561,523 bytes and decoded). Codec type misread from a single byte (HEVC types four and one look like an AVC parameter set and slice, the decoder is rebuilt one frame later and loses its reference frames, and a one second clip with no second key frame keeps the previous picture). Audio fed to the video decoder (on the replay channel the header's class byte position is a record index, so audio records reached the HEVC decoder and produced a green picture with correct luma and no chroma). Unreachable displayed as an empty card, while the card held more than ten thousand files. And two independent download problems: a missing session reopen plus a budget derived from duration instead of size.",
+    "The verification is the same throughout: score replay by the bytes actually received, verify content against the timestamp burned into the decoded frame, and keep unit tests and device behaviour as separate claims — ninety nine passing tests do not mean the device works.",
+    "The security observations stay inside the tested scope: scope, evidence level and impact only, with no operable path, parameter, address or credential, and no claim about other models or firmware."
+   ],
+   "chapters_intro": "Chapters:",
+   "tags_line": "Keywords: Android, P2P, HEVC, Annex-B, MediaCodec, session lifecycle, content verification",
+   "hashtags": [
+    "Android",
+    "ReverseEngineering",
+    "VideoCodec",
+    "P2P"
+   ]
+  }
+ },
+ "opening_label": {
+  "zh": "目標",
+  "en": "Goal"
+ }
+}

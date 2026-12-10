@@ -1,0 +1,1483 @@
+{
+  "schema": "okam.hi3861l.sdio_host_consumer_evidence.v2",
+  "inputs": {
+    "module": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko",
+      "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441",
+      "size": 110149
+    },
+    "mcu_code": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_code.bin",
+      "sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+      "size": 613008
+    }
+  },
+  "module_elf": {
+    "type": "ET_REL",
+    "machine": "MIPS",
+    "flags": "noreorder, o32, mips32",
+    "text_section_file_offset": 96,
+    "text_size": 50128
+  },
+  "functions": {
+    "oal_sdio_do_isr": {
+      "module_addr": 44976,
+      "file_offset": 45072,
+      "size": 600,
+      "section": ".text"
+    },
+    "oal_sdio_build_rx_list": {
+      "module_addr": 38936,
+      "file_offset": 39032,
+      "size": 1356,
+      "section": ".text"
+    },
+    "oal_sdio_get_credit": {
+      "module_addr": 44368,
+      "file_offset": 44464,
+      "size": 120,
+      "section": ".text"
+    },
+    "oal_sdio_msg_irq": {
+      "module_addr": 43492,
+      "file_offset": 43588,
+      "size": 876,
+      "section": ".text"
+    },
+    "oal_sdio_send_msg": {
+      "module_addr": 32912,
+      "file_offset": 33008,
+      "size": 548,
+      "section": ".text"
+    },
+    "hcc_adapt_rx_data_process": {
+      "module_addr": 23972,
+      "file_offset": 24068,
+      "size": 1256,
+      "section": ".text"
+    },
+    "hcc_transfer_rx_data_handler": {
+      "module_addr": 13612,
+      "file_offset": 13708,
+      "size": 1628,
+      "section": ".text"
+    }
+  },
+  "address_translation": {
+    "rule": "candidate mapping: host sdio function-relative offset + 0x100 = CPU FUN1 offset; CPU 0x40340000 base",
+    "status": "cross-end structural candidate; explicit bus/CPU address-translation source not established",
+    "table": [
+      {
+        "host_offset": 12,
+        "cpu_offset": 268,
+        "api": "sdio_readl",
+        "source": "SDIO_AHB_XFER_COUNT"
+      },
+      {
+        "host_offset": 36,
+        "cpu_offset": 292,
+        "api": "sdio_writel",
+        "source": "SDIO_HOST_MSG"
+      },
+      {
+        "host_offset": 40,
+        "cpu_offset": 296,
+        "api": "sdio_readl",
+        "source": "SDIO_ARM_HOST"
+      },
+      {
+        "host_offset": 48,
+        "cpu_offset": 304,
+        "api": "sdio_memcpy_fromio",
+        "source": "block read base (0x30..0x7f)"
+      },
+      {
+        "host_offset": 60,
+        "cpu_offset": 316,
+        "api": "sdio_memcpy_fromio",
+        "source": "SDIO_FUN1_CREDIT_INFO_BASE"
+      },
+      {
+        "host_offset": 56,
+        "cpu_offset": 312,
+        "api": "block+0x08",
+        "source": "host total field; MCU write path unproven"
+      },
+      {
+        "host_offset": 64,
+        "cpu_offset": 320,
+        "api": "block+0x10",
+        "source": "SDIO_FUN1_EXTEND_REG_BASE"
+      }
+    ],
+    "evidence": "host 0x3c vs CPU 0x4034013c, host 0x24 vs CPU 0x40340124, host 0x28 vs CPU 0x40340128"
+  },
+  "host_reads": [
+    {
+      "function": "oal_sdio_do_isr",
+      "site": 45180,
+      "target": "sdio_memcpy_fromio",
+      "args": {
+        "a0": null,
+        "a1": null,
+        "a2": 48,
+        "a3": 80
+      },
+      "delay_slot": "addiu $7, $0, 80",
+      "covers": "CPU 0x130..0x17f; block+0x10 = CPU 0x140 comm_reg"
+    },
+    {
+      "function": "oal_sdio_get_credit",
+      "site": 44424,
+      "target": "sdio_memcpy_fromio",
+      "args": {
+        "a0": null,
+        "a1": null,
+        "a2": 60,
+        "a3": 4
+      },
+      "delay_slot": "addiu $7, $0, 4",
+      "covers": "CPU 0x13c credit_info (4 bytes)"
+    },
+    {
+      "function": "oal_sdio_msg_irq",
+      "site": 43556,
+      "target": "sdio_readl",
+      "args": {
+        "a0": null,
+        "a1": 40,
+        "a2": null,
+        "a3": null
+      },
+      "delay_slot": "sw $0, 48($29)",
+      "covers": "CPU 0x128 host message register"
+    }
+  ],
+  "host_decode": {
+    "function": "oal_sdio_build_rx_list",
+    "anchors": {
+      "block_read_site": 45180,
+      "block_read_offset": 48,
+      "block_read_len": 80,
+      "credit_read_site": 44424,
+      "credit_read_offset": 60,
+      "credit_read_len": 4,
+      "msg_read_site": 43556,
+      "msg_read_offset": 40,
+      "send_write_site": 33036,
+      "send_write_offset": 36,
+      "build_byte_load": "lbu $2, 16($2)",
+      "build_shift": 5,
+      "build_limit": 64,
+      "build_total_load": "lw $2, 8($8)",
+      "build_zero_branch": "beq $2, $0, 34",
+      "build_total_compare": "bne $4, $2, 222",
+      "reviewed_instruction_words": [
+        {
+          "section_offset": "0x9874",
+          "expected": "21980000",
+          "actual": "21980000",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9878",
+          "expected": "21b80000",
+          "actual": "21b80000",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9884",
+          "expected": "40001524",
+          "actual": "40001524",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9890",
+          "expected": "21101701",
+          "actual": "21101701",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9894",
+          "expected": "10004290",
+          "actual": "10004290",
+          "matches": true
+        },
+        {
+          "section_offset": "0x989c",
+          "expected": "40390200",
+          "actual": "40390200",
+          "matches": true
+        },
+        {
+          "section_offset": "0x98a0",
+          "expected": "22004010",
+          "actual": "22004010",
+          "matches": true
+        },
+        {
+          "section_offset": "0x98b4",
+          "expected": "21986702",
+          "actual": "21986702",
+          "matches": true
+        },
+        {
+          "section_offset": "0x991c",
+          "expected": "0100f726",
+          "actual": "0100f726",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9920",
+          "expected": "d9fff516",
+          "actual": "d9fff516",
+          "matches": true
+        },
+        {
+          "section_offset": "0x992c",
+          "expected": "0002702e",
+          "actual": "0002702e",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9930",
+          "expected": "16000016",
+          "actual": "16000016",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9934",
+          "expected": "03006426",
+          "actual": "03006426",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9938",
+          "expected": "ff016426",
+          "actual": "ff016426",
+          "matches": true
+        },
+        {
+          "section_offset": "0x993c",
+          "expected": "00fe0224",
+          "actual": "00fe0224",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9940",
+          "expected": "24208200",
+          "actual": "24208200",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9944",
+          "expected": "0800028d",
+          "actual": "0800028d",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9948",
+          "expected": "de008214",
+          "actual": "de008214",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9950",
+          "expected": "0000c48f",
+          "actual": "0000c48f",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9954",
+          "expected": "2618c403",
+          "actual": "2618c403",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9958",
+          "expected": "eaff0224",
+          "actual": "eaff0224",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9980",
+          "expected": "0b100300",
+          "actual": "0b100300",
+          "matches": true
+        },
+        {
+          "section_offset": "0x998c",
+          "expected": "fcff0224",
+          "actual": "fcff0224",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9990",
+          "expected": "ecff0010",
+          "actual": "ecff0010",
+          "matches": true
+        },
+        {
+          "section_offset": "0x9994",
+          "expected": "24208200",
+          "actual": "24208200",
+          "matches": true
+        }
+      ],
+      "build_align4_add": "addiu $4, $19, 3",
+      "build_align512_add": "addiu $4, $19, 511",
+      "build_align_mask": "addiu $2, $0, -512",
+      "hcc_byte1_load": "lbu $3, 1($2)",
+      "hcc_header_add": 64,
+      "hcc_byte2_load": "lbu $3, 2($2)",
+      "hcc_byte3_load": "lbu $5, 3($2)",
+      "hcc_data_ptr_load": "lw $5, 164($17)",
+      "hcc_data_advance": "addu",
+      "hcc_header_shift": 5,
+      "hcc_header_mask": 3,
+      "hcc_field_shift2": 4,
+      "hcc_field_shift3": 4,
+      "hcc_data_sub": "subu",
+      "hcc_len_store": "sw $4, 80($17)",
+      "hcc_ptr_store": "sw $3, 164($17)"
+    },
+    "algorithm": "for i<64: b=block[0x10+i]; if b==0 stop; span=b<<5; total+=span; aligned=align4(total) if total<0x200 else align512(total); compare aligned to u32le(block[0x8])",
+    "count_source": "zero byte termination, not a count field",
+    "success_scope": "length comparison plus final nonempty list required; allocation/error paths not modeled",
+    "max_entries": 64,
+    "zero_terminator": true,
+    "total_compare": "block+0x8",
+    "total_field_cpu_offset": "0x138",
+    "total_field_origin": "unproven: MCU writes g_sdio_info+0x30 (RAM), not a reviewed SDIO 0x138 write"
+  },
+  "hcc_header": {
+    "function": "hcc_adapt_rx_data_process",
+    "type": "(byte0>>4)&7",
+    "header_len": "0x40+((byte1>>5)&3)",
+    "field12": "payload_len = ((byte2>>4)|(byte3<<4))&0xfff (host parser; existing kernel bridge doc)",
+    "data_advance": "netbuf data pointer + header_len",
+    "payload_boundary": "type1: if netbuf length >= header_len, advance data by header_len; short path skips strip but still uses field12; payload-fit rejection not established; type0 goes to wal_rx_data_proc",
+    "app_payload_from_span": "no: span is the transport netbuf size; host strips header_len before application processing"
+  },
+  "decoder_cases": {
+    "n1": {
+      "count": 1,
+      "spans": [
+        96
+      ],
+      "total": 96,
+      "aligned_total": 96,
+      "total_field": 96,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "n4": {
+      "count": 4,
+      "spans": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "total": 384,
+      "aligned_total": 384,
+      "total_field": 384,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "n31": {
+      "count": 31,
+      "spans": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+      ],
+      "total": 2976,
+      "aligned_total": 3072,
+      "total_field": 3072,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "n32": {
+      "count": 32,
+      "spans": [
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96,
+        96
+      ],
+      "total": 3072,
+      "aligned_total": 3072,
+      "total_field": 3072,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "mixed": {
+      "count": 4,
+      "spans": [
+        32,
+        64,
+        96,
+        128
+      ],
+      "total": 320,
+      "aligned_total": 320,
+      "total_field": 320,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "zero": {
+      "count": 0,
+      "spans": [],
+      "total": 0,
+      "aligned_total": 0,
+      "total_field": 0,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": false,
+      "modeled_return": -22,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "zero_with_trailing_nonzero": {
+      "count": 1,
+      "spans": [
+        32
+      ],
+      "total": 32,
+      "aligned_total": 32,
+      "total_field": 32,
+      "total_matches": true,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "truncated64": {
+      "count": 64,
+      "spans": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "total": 2048,
+      "aligned_total": 2048,
+      "total_field": 2048,
+      "total_matches": true,
+      "zero_terminated": false,
+      "truncated_at_limit": true,
+      "length_field_matches": true,
+      "accepts": true,
+      "modeled_return": 0,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "mismatch": {
+      "count": 1,
+      "spans": [
+        96
+      ],
+      "total": 96,
+      "aligned_total": 96,
+      "total_field": 64,
+      "total_matches": false,
+      "zero_terminated": true,
+      "truncated_at_limit": false,
+      "length_field_matches": false,
+      "accepts": false,
+      "modeled_return": null,
+      "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+    },
+    "raw_unaligned": {
+      "encoded": "00010102000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "decoded": {
+        "count": 0,
+        "spans": [],
+        "total": 0,
+        "aligned_total": 0,
+        "total_field": 0,
+        "total_matches": true,
+        "zero_terminated": true,
+        "truncated_at_limit": false,
+        "length_field_matches": true,
+        "accepts": false,
+        "modeled_return": -22,
+        "assumptions": "valid initially empty list and nonnull context; allocations/IRQ helpers succeed; only length check and final empty-list return modeled"
+      }
+    }
+  },
+  "relocations": {
+    "oal_sdio_do_isr": [
+      {
+        "offset": 45024,
+        "type": 5,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 45032,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 45028,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 45036,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 45060,
+        "type": 5,
+        "symbol": "$LC56"
+      },
+      {
+        "offset": 45064,
+        "type": 6,
+        "symbol": "$LC56"
+      },
+      {
+        "offset": 45072,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 45104,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 45076,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 45112,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 45168,
+        "type": 5,
+        "symbol": "sdio_memcpy_fromio"
+      },
+      {
+        "offset": 45176,
+        "type": 6,
+        "symbol": "sdio_memcpy_fromio"
+      },
+      {
+        "offset": 45276,
+        "type": 5,
+        "symbol": "oal_sdio_data_sg_irq"
+      },
+      {
+        "offset": 45284,
+        "type": 6,
+        "symbol": "oal_sdio_data_sg_irq"
+      },
+      {
+        "offset": 45296,
+        "type": 5,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 45304,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 45300,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 45308,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 45340,
+        "type": 5,
+        "symbol": "$LC57"
+      },
+      {
+        "offset": 45344,
+        "type": 6,
+        "symbol": "$LC57"
+      },
+      {
+        "offset": 45356,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 45384,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 45352,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 45388,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 45244,
+        "type": 5,
+        "symbol": "oal_sdio_msg_irq"
+      },
+      {
+        "offset": 45436,
+        "type": 6,
+        "symbol": "oal_sdio_msg_irq"
+      },
+      {
+        "offset": 45464,
+        "type": 5,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 45472,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 45468,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 45476,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 45508,
+        "type": 5,
+        "symbol": "$LC58"
+      },
+      {
+        "offset": 45512,
+        "type": 6,
+        "symbol": "$LC58"
+      },
+      {
+        "offset": 45520,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 45548,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 45524,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 45556,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      }
+    ],
+    "oal_sdio_get_credit": [
+      {
+        "offset": 44380,
+        "type": 5,
+        "symbol": "sdio_claim_host"
+      },
+      {
+        "offset": 44392,
+        "type": 6,
+        "symbol": "sdio_claim_host"
+      },
+      {
+        "offset": 44412,
+        "type": 5,
+        "symbol": "sdio_memcpy_fromio"
+      },
+      {
+        "offset": 44420,
+        "type": 6,
+        "symbol": "sdio_memcpy_fromio"
+      },
+      {
+        "offset": 44436,
+        "type": 5,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 44440,
+        "type": 6,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 44452,
+        "type": 5,
+        "symbol": "schedule"
+      },
+      {
+        "offset": 44456,
+        "type": 6,
+        "symbol": "schedule"
+      }
+    ],
+    "oal_sdio_msg_irq": [
+      {
+        "offset": 44188,
+        "type": 5,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 43532,
+        "type": 5,
+        "symbol": "sdio_readl"
+      },
+      {
+        "offset": 43548,
+        "type": 6,
+        "symbol": "sdio_readl"
+      },
+      {
+        "offset": 43616,
+        "type": 5,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 43620,
+        "type": 6,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 43672,
+        "type": 5,
+        "symbol": "find_next_bit"
+      },
+      {
+        "offset": 44356,
+        "type": 5,
+        "symbol": "find_next_bit"
+      },
+      {
+        "offset": 43684,
+        "type": 6,
+        "symbol": "find_next_bit"
+      },
+      {
+        "offset": 43708,
+        "type": 5,
+        "symbol": "cpu_clock"
+      },
+      {
+        "offset": 43712,
+        "type": 6,
+        "symbol": "cpu_clock"
+      },
+      {
+        "offset": 43808,
+        "type": 5,
+        "symbol": "sdio_claim_host"
+      },
+      {
+        "offset": 43812,
+        "type": 6,
+        "symbol": "sdio_claim_host"
+      },
+      {
+        "offset": 43924,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 43920,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 43928,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 43968,
+        "type": 5,
+        "symbol": "$LC52"
+      },
+      {
+        "offset": 43972,
+        "type": 6,
+        "symbol": "$LC52"
+      },
+      {
+        "offset": 43984,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 44008,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 43988,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 44016,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 44036,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 44076,
+        "type": 5,
+        "symbol": "$LC53"
+      },
+      {
+        "offset": 44080,
+        "type": 6,
+        "symbol": "$LC53"
+      },
+      {
+        "offset": 44084,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 44112,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 43612,
+        "type": 5,
+        "symbol": "oal_disable_sdio_state"
+      },
+      {
+        "offset": 44172,
+        "type": 6,
+        "symbol": "oal_disable_sdio_state"
+      },
+      {
+        "offset": 43668,
+        "type": 5,
+        "symbol": "cpu_clock"
+      },
+      {
+        "offset": 44204,
+        "type": 6,
+        "symbol": "cpu_clock"
+      },
+      {
+        "offset": 44232,
+        "type": 5,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 44240,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 44236,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 44244,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 44284,
+        "type": 5,
+        "symbol": "$LC54"
+      },
+      {
+        "offset": 44288,
+        "type": 6,
+        "symbol": "$LC54"
+      },
+      {
+        "offset": 44296,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 44320,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 44300,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 44328,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 43576,
+        "type": 5,
+        "symbol": "$LC0"
+      }
+    ],
+    "oal_sdio_send_msg": [
+      {
+        "offset": 33212,
+        "type": 5,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 33172,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 32996,
+        "type": 5,
+        "symbol": "sdio_claim_host"
+      },
+      {
+        "offset": 33000,
+        "type": 6,
+        "symbol": "sdio_claim_host"
+      },
+      {
+        "offset": 33016,
+        "type": 5,
+        "symbol": "sdio_writel"
+      },
+      {
+        "offset": 33020,
+        "type": 6,
+        "symbol": "sdio_writel"
+      },
+      {
+        "offset": 33052,
+        "type": 5,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 33056,
+        "type": 6,
+        "symbol": "sdio_release_host"
+      },
+      {
+        "offset": 33096,
+        "type": 5,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 33104,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 33100,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 33108,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 33148,
+        "type": 5,
+        "symbol": "$LC15"
+      },
+      {
+        "offset": 33152,
+        "type": 6,
+        "symbol": "$LC15"
+      },
+      {
+        "offset": 33164,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 33188,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 33196,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 33228,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 33224,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 33232,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 33264,
+        "type": 5,
+        "symbol": "$LC14"
+      },
+      {
+        "offset": 33268,
+        "type": 6,
+        "symbol": "$LC14"
+      },
+      {
+        "offset": 33280,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 33284,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 33276,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 33308,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 33332,
+        "type": 5,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 33340,
+        "type": 6,
+        "symbol": "$LC0"
+      },
+      {
+        "offset": 33336,
+        "type": 5,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 33344,
+        "type": 6,
+        "symbol": "strrchr"
+      },
+      {
+        "offset": 33376,
+        "type": 5,
+        "symbol": "$LC13"
+      },
+      {
+        "offset": 33380,
+        "type": 6,
+        "symbol": "$LC13"
+      },
+      {
+        "offset": 33392,
+        "type": 5,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 33396,
+        "type": 6,
+        "symbol": "oal_print_nlogs"
+      },
+      {
+        "offset": 33388,
+        "type": 5,
+        "symbol": ""
+      },
+      {
+        "offset": 33420,
+        "type": 6,
+        "symbol": ""
+      },
+      {
+        "offset": 32992,
+        "type": 5,
+        "symbol": "$LC0"
+      }
+    ]
+  },
+  "sdio_call_scan": {
+    "calls": [
+      {
+        "function": "oal_sdio_do_isr",
+        "site": 45180,
+        "target": "sdio_memcpy_fromio",
+        "args": {
+          "a0": null,
+          "a1": null,
+          "a2": 48,
+          "a3": 80
+        },
+        "delay_slot": "addiu $7, $0, 80",
+        "offset": 48
+      },
+      {
+        "function": "oal_sdio_get_credit",
+        "site": 44424,
+        "target": "sdio_memcpy_fromio",
+        "args": {
+          "a0": null,
+          "a1": null,
+          "a2": 60,
+          "a3": 4
+        },
+        "delay_slot": "addiu $7, $0, 4",
+        "offset": 60
+      },
+      {
+        "function": "oal_sdio_msg_irq",
+        "site": 43556,
+        "target": "sdio_readl",
+        "args": {
+          "a0": null,
+          "a1": 40,
+          "a2": null,
+          "a3": null
+        },
+        "delay_slot": "sw $0, 48($29)",
+        "offset": 40
+      },
+      {
+        "function": "oal_sdio_send_msg",
+        "site": 33036,
+        "target": "sdio_writel",
+        "args": {
+          "a0": null,
+          "a1": null,
+          "a2": 36,
+          "a3": null
+        },
+        "delay_slot": "addiu $7, $29, 48",
+        "offset": 36
+      },
+      {
+        "function": "oal_sdio_data_sg_irq",
+        "site": 44708,
+        "target": "sdio_readl",
+        "args": {
+          "a0": null,
+          "a1": 12,
+          "a2": null,
+          "a3": null
+        },
+        "delay_slot": "sw $0, 48($29)",
+        "offset": 12
+      },
+      {
+        "function": "oal_sdio_dev_init",
+        "site": 41068,
+        "target": "sdio_writeb",
+        "args": {
+          "a0": null,
+          "a1": 7,
+          "a2": 8,
+          "a3": null
+        },
+        "delay_slot": "addu",
+        "offset": 8
+      },
+      {
+        "function": "oal_sdio_dev_init",
+        "site": 41224,
+        "target": "sdio_writel",
+        "args": {
+          "a0": null,
+          "a1": 4180,
+          "a2": 36,
+          "a3": null
+        },
+        "delay_slot": "addu",
+        "offset": 36
+      },
+      {
+        "function": "oal_sdio_dev_init",
+        "site": 41612,
+        "target": "sdio_readl",
+        "args": {
+          "a0": null,
+          "a1": 12,
+          "a2": null,
+          "a3": null
+        },
+        "delay_slot": "addu",
+        "offset": 12
+      },
+      {
+        "function": "oal_sdio_dev_init",
+        "site": 42340,
+        "target": "sdio_readl",
+        "args": {
+          "a0": null,
+          "a1": 12,
+          "a2": null,
+          "a3": null
+        },
+        "delay_slot": "addu",
+        "offset": 12
+      },
+      {
+        "function": "oal_sdio_transfer_rx_reserved_buff",
+        "site": 34176,
+        "target": "sdio_readsb",
+        "args": {
+          "a0": null,
+          "a1": null,
+          "a2": 0,
+          "a3": null
+        },
+        "delay_slot": "addiu $29, $29, 56",
+        "offset": 0
+      },
+      {
+        "function": "oal_sdio_tranfer_commit_memory",
+        "site": 35008,
+        "target": "sdio_readsb",
+        "args": {
+          "a0": null,
+          "a1": null,
+          "a2": 0,
+          "a3": null
+        },
+        "delay_slot": "addu",
+        "offset": 0
+      },
+      {
+        "function": "oal_sdio_tranfer_commit_memory",
+        "site": 35352,
+        "target": "sdio_writesb",
+        "args": {
+          "a0": null,
+          "a1": 0,
+          "a2": null,
+          "a3": null
+        },
+        "delay_slot": "addu",
+        "offset": null
+      }
+    ],
+    "direct_extend_hits": [],
+    "coverage": "exact reloc-resolved SDIO calls in reviewed functions; not all indirect calls"
+  },
+  "checks": {
+    "module_sha256": true,
+    "reviewed_math_words_match": true,
+    "code_sha256": true,
+    "et_rel_mips": true,
+    "block_read_offset_30": true,
+    "block_read_len_50": true,
+    "credit_offset_3c": true,
+    "credit_len_4": true,
+    "msg_offset_28": true,
+    "write_offset_24": true,
+    "build_shift_5": true,
+    "build_byte_10": true,
+    "build_limit_64": true,
+    "build_zero_branch": true,
+    "build_total_compare": true,
+    "build_align4": true,
+    "build_align512": true,
+    "build_align_mask": true,
+    "decode_n1": true,
+    "decode_n4": true,
+    "decode_n31": true,
+    "decode_n32": true,
+    "decode_mixed": true,
+    "decode_zero": true,
+    "decode_zero_trailing_ignored": true,
+    "decode_truncated_64": true,
+    "decode_mismatch_rejected": true,
+    "unaligned_span_not_representable": true,
+    "hcc_header_0x40": true,
+    "hcc_type_0": true,
+    "hcc_header_shift_5": true,
+    "hcc_header_mask_3": true,
+    "hcc_field_shift2_4": true,
+    "hcc_field_shift3_4": true,
+    "hcc_data_advance_addu": true,
+    "hcc_len_store_50": true,
+    "hcc_ptr_store_a4": true,
+    "direct_extend_scan_empty": true
+  },
+  "limitations": [
+    "ET_REL module-relative addresses are not loaded runtime VAs.",
+    "No runtime/RAM/wire observation; host and MCU are not executed.",
+    "Host block+0x8 total maps to CPU 0x138; the MCU write path to 0x138 is not proven (MCU source writes g_sdio_info+0x30, not a register).",
+    "Host block+0x10 to CPU 0x140 is a structural cross-end candidate: +0x100 is inferred, not an explicit bus mapping proof.",
+    "HCC payload_len is the host parser's 12-bit field (see HI3861L_KERNEL_BRIDGE.md); the MCU-side producer of the same field is outside this module.",
+    "No direct 0x140/0x13c hit was resolved in the listed functions/local windows; unresolved calls, nonzero addends, alias and other functions remain uncovered."
+  ]
+}

@@ -1,0 +1,2 @@
+<?xml version="1.0" ?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="76dp" android:gravity="center_vertical" android:padding="18dp" android:background="@drawable/ci_card" android:textColor="@color/ci_text" android:textSize="15sp" android:lineSpacingExtra="6dp" app:drawableEndCompat="@drawable/ic_ci_chevron" android:drawablePadding="12dp"/>

@@ -1,0 +1,599 @@
+#!/usr/bin/env python3
+"""protocol — guided live recognition-rate measurement.
+
+`measure` answers "what does the pipeline see over the next N minutes?".
+This answers the question the feasibility study left open:
+
+    At the distances this corridor actually has, with a real person moving,
+    does the enrolled subject get recognised -- and does anyone else not?
+
+It differs from `measure` in the two ways that make an accuracy number
+trustworthy:
+
+* **Guided stations.** The operator is walked through (distance, pose) pairs
+  and cued when each sample is taken, so every sample has real ground truth
+  instead of a post-hoc guess.
+* **Genuine *and* impostor scores per sample.** When the gallery holds more
+  than the subject, the runner records the subject's similarity (genuine) and
+  the best similarity among everyone else (impostor). That is what turns a
+  pile of similarities into a threshold decision with a measured error rate,
+  rather than a threshold that merely looked reasonable.
+
+Why the stream is never left unread
+-----------------------------------
+The operator may take half a minute to walk to the far station. Reading only
+while sampling loses framing alignment permanently (see `lib/stream.py`), so
+the drain loop runs the whole time and throws away what it does not need.
+`--settle` exists because a person who has just pressed Enter is still moving.
+
+Preconditions
+-------------
+* The camera must be rested. It refuses sessions after heavy use; run
+  `okam-watch doctor` first and do not loop this script.
+* The subject must be enrolled, with consent, before their first run.
+* One run is long (a 12-station default at 5 samples is ~4 minutes of stream).
+  Do not run it twice in a row for the same reason `MIN_SECONDS_BETWEEN_SESSIONS`
+  exists.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import statistics
+import sys
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import cv2  # noqa: E402
+
+from lib.capture import Capturer  # noqa: E402
+from lib.face import crop_with_margin, upscale_for_display  # noqa: E402
+from lib.gallery import Gallery  # noqa: E402
+from lib.session import CameraSession  # noqa: E402
+from lib.stream import FrameBuffer, StreamSampler  # noqa: E402
+
+#: Distances chosen around the two measured boundaries: the 48 px gate floor
+#: (which the scale sweep put near 4 m) and the 2304x1296 framing.
+DEFAULT_STATIONS = "frontal:0.5,1,2,3,4,5;turn:2;stranger:2"
+
+PROMPTS = {
+    "frontal": "面向相機站直，雙手自然下垂，不要遮臉",
+    "turn": "頭向左轉約 35-40 度（像在看旁邊的門），身體保持面向相機",
+    "profile": "頭轉到接近側面（約 60 度）",
+    "stranger": "由**未註冊**的人站定位（用於量測誤接受率）",
+    "approach": "從走廊遠端自然走向相機，不要停",
+}
+
+#: Threshold sweep for the error-rate table. The shipped default is 0.55.
+THRESHOLDS = [round(0.30 + 0.05 * i, 2) for i in range(13)]
+
+
+@dataclass
+class Station:
+    pose: str
+    distance_m: float
+
+    @property
+    def key(self) -> str:
+        return f"{self.pose}@{self.distance_m:g}m"
+
+    @property
+    def label(self) -> str:
+        return self.key
+
+    @property
+    def instruction(self) -> str:
+        return PROMPTS.get(self.pose, "站定位")
+
+
+def parse_stations(spec: str) -> list[Station]:
+    """Parse ``pose:d1,d2;pose2:d3`` into stations, preserving order.
+
+    Raises SystemExit rather than ValueError: a typo here should stop the run
+    before the camera is woken, not after.
+    """
+    stations: list[Station] = []
+    for chunk in spec.split(";"):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if ":" not in chunk:
+            raise SystemExit(
+                f"bad --stations chunk {chunk!r}: expected pose:d1,d2 (e.g. frontal:1,2,3)")
+        pose, _, distances = chunk.partition(":")
+        pose = pose.strip()
+        if pose not in PROMPTS:
+            raise SystemExit(
+                f"unknown pose {pose!r}: choose from {', '.join(sorted(PROMPTS))}")
+        for raw in distances.split(","):
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                stations.append(Station(pose, float(raw)))
+            except ValueError:
+                raise SystemExit(f"bad distance {raw!r} in chunk {chunk!r}") from None
+    if not stations:
+        raise SystemExit("--stations produced no stations")
+    return stations
+
+
+class PromptWaiter:
+    """Wait for Enter on a thread while the caller keeps draining the stream.
+
+    A blocking ``input()`` in the drain loop would stop reading the socket for
+    as long as the operator takes to walk to the far station -- which is exactly
+    the desync this project already paid for once.
+    """
+
+    def __init__(self) -> None:
+        self._event = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self, prompt: str) -> None:
+        self._event.clear()
+
+        def _wait() -> None:
+            try:
+                input(prompt)
+            except (EOFError, KeyboardInterrupt):
+                pass
+            self._event.set()
+
+        self._thread = threading.Thread(target=_wait, daemon=True)
+        self._thread.start()
+
+    @property
+    def ready(self) -> bool:
+        return self._event.is_set()
+
+
+@dataclass
+class Sample:
+    station: str
+    pose: str
+    distance_m: float
+    taken_at: str
+    frame: list[int]
+    faces: int
+    usable: int
+    width_px: int | None
+    sharpness: float | None
+    yaw: float | None
+    reject_reasons: list[str] = field(default_factory=list)
+    genuine: float | None = None
+    impostor: float | None = None
+    impostor_id: str | None = None
+    matched: str | None = None
+    confirmed: bool | None = None
+    crop: str | None = None
+
+    def as_dict(self) -> dict:
+        return {k: v for k, v in self.__dict__.items()}
+
+
+@dataclass
+class StationResult:
+    station: Station
+    samples: list[Sample] = field(default_factory=list)
+
+    @property
+    def usable(self) -> list[Sample]:
+        return [s for s in self.samples if s.usable and s.width_px]
+
+    def summary(self) -> dict:
+        widths = [s.width_px for s in self.usable if s.width_px]
+        genuine = [s.genuine for s in self.samples if s.genuine is not None]
+        impostor = [s.impostor for s in self.samples if s.impostor is not None]
+        return {
+            "station": self.station.key,
+            "pose": self.station.pose,
+            "distance_m": self.station.distance_m,
+            "attempts": len(self.samples),
+            "detected": sum(1 for s in self.samples if s.faces),
+            "usable": len(self.usable),
+            "detect_rate": _rate(sum(1 for s in self.samples if s.faces), len(self.samples)),
+            "usable_rate": _rate(len(self.usable), len(self.samples)),
+            "width_px_median": int(statistics.median(widths)) if widths else None,
+            "width_px_min": min(widths) if widths else None,
+            "genuine_median": round(statistics.median(genuine), 4) if genuine else None,
+            "genuine_min": round(min(genuine), 4) if genuine else None,
+            "genuine_n": len(genuine),
+            "impostor_max": round(max(impostor), 4) if impostor else None,
+            "reject_reasons": _tally(r for s in self.samples for r in s.reject_reasons),
+        }
+
+
+def _rate(n: int, total: int) -> float | None:
+    return round(n / total, 4) if total else None
+
+
+def _tally(items) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for item in items:
+        out[item] = out.get(item, 0) + 1
+    return out
+
+
+def _threshold_table(samples: list[Sample]) -> list[dict]:
+    """Sweep thresholds; report TAR and the impostor accept rate at each.
+
+    Only usable samples count. A sample with no genuine score (unrecognised
+    subject, or the subject was never enrolled) cannot contribute to TAR, and
+    the row says how many samples it was actually computed from.
+    """
+    genuine = [s.genuine for s in samples if s.genuine is not None]
+    impostor = [s.impostor for s in samples if s.impostor is not None]
+    rows = []
+    for t in THRESHOLDS:
+        tar = _rate(sum(1 for g in genuine if g >= t), len(genuine)) if genuine else None
+        far = _rate(sum(1 for i in impostor if i >= t), len(impostor)) if impostor else None
+        rows.append({"threshold": t, "tar": tar, "far": far,
+                     "genuine_n": len(genuine), "impostor_n": len(impostor)})
+    return rows
+
+
+def _verdict(results: list[StationResult], threshold: float) -> list[str]:
+    lines = []
+    for r in results:
+        s = r.summary()
+        if s["usable"] == 0:
+            lines.append(f"{s['station']:<16} 無法判定 —— 沒有任何可用樣本")
+            continue
+        if s["genuine_median"] is None:
+            lines.append(
+                f"{s['station']:<16} 未註冊行走者，僅供誤接受率參考"
+                f"（最高冒名相似度 {s['impostor_max']}）")
+            continue
+        ok = s["genuine_min"] is not None and s["genuine_min"] >= threshold
+        lines.append(
+            f"{s['station']:<16} {'命中' if ok else '未達門檻'}"
+            f"  相似度 中位數={s['genuine_median']} 最低={s['genuine_min']}"
+            f"  臉寬中位數={s['width_px_median']}px"
+            f"  偵測率={s['detect_rate']}")
+    return lines
+
+
+def _markdown(report: dict) -> str:
+    lines = [
+        "# 真實場景辨識率實測報告",
+        "",
+        f"- 受測者：`{report['subject'] or '(未指定 / 未註冊)'}`",
+        f"- 開始：{report['started']}　結束：{report['ended']}",
+        f"- 名單人數：{report['gallery_people']}　門檻：{report['threshold']}",
+        f"- 每站樣本數：{report['samples_per_station']}　取樣間隔：{report['interval_s']}s",
+        f"- 影格：{report.get('frame') or '未知'}",
+        "",
+        "## 每站結果",
+        "",
+        "| 站點 | 距離 | 姿勢 | 臉寬中位數 | 偵測率 | 可用率 | 本人相似度(中位/最低) | 冒名者最高 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for s in report["stations"]:
+        g = (f"{s['genuine_median']} / {s['genuine_min']}"
+             if s["genuine_median"] is not None else "—")
+        lines.append(
+            f"| {s['station']} | {s['distance_m']:g} m | {s['pose']} | "
+            f"{_px(s['width_px_median'])} | {_pct(s['detect_rate'])} | "
+            f"{_pct(s['usable_rate'])} | {g} | {s['impostor_max'] if s['impostor_max'] is not None else '—'} |")
+
+    lines += ["", "## 門檻掃描", "",
+              "| 門檻 | 本人命中率 (TAR) | 冒名接受率 (FAR) |", "| --- | --- | --- |"]
+    for row in report["thresholds"]:
+        lines.append(f"| {row['threshold']:.2f} | {_pct(row['tar'])} | {_pct(row['far'])} |")
+
+    lines += ["", "## 判定", ""]
+    lines += [f"- {v}" for v in report["verdict"]]
+
+    if report.get("notes"):
+        lines += ["", "## 備註", ""] + [f"- {n}" for n in report["notes"]]
+
+    lines += ["", "---", "",
+              "取樣影格為 HEVC 主碼流解碼後之單張 JPEG；每筆樣本已記錄當下的",
+              "臉部品質閘門結果，被閘門拒絕的樣本仍計入偵測率但不計入相似度。"]
+    return "\n".join(lines) + "\n"
+
+
+def _pct(value: float | None) -> str:
+    return "—" if value is None else f"{value * 100:.1f}%"
+
+
+def _px(value: int | None) -> str:
+    return "—" if value is None else f"{value} px"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="protocol", description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-c", "--config", type=Path, required=True)
+    parser.add_argument("--subject", default="",
+                        help="gallery person_id of the person who will walk (required "
+                             "unless every station is a 'stranger' station)")
+    parser.add_argument("--gallery", type=Path, default=None)
+    parser.add_argument("--stations", default=DEFAULT_STATIONS,
+                        help=f"pose:d1,d2;pose:d3 (default: {DEFAULT_STATIONS})")
+    parser.add_argument("--samples", type=int, default=5,
+                        help="samples per station (default 5)")
+    parser.add_argument("--interval", type=float, default=2.5,
+                        help="seconds between samples (default 2.5)")
+    parser.add_argument("--settle", type=float, default=3.0,
+                        help="seconds to drain after Enter before sampling, so a "
+                             "person who has just stopped walking is still (default 3)")
+    parser.add_argument("--threshold", type=float, default=None,
+                        help="threshold to judge against (default: config rules)")
+    parser.add_argument("--outdir", type=Path, default=None)
+    parser.add_argument("--save-crops", action="store_true")
+    parser.add_argument("--yes", action="store_true",
+                        help="skip the Enter prompts and use --settle as a countdown")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="validate config/gallery/stations and print the plan "
+                             "without contacting the camera")
+    args = parser.parse_args()
+
+    from lib.config import build_engine, load_config, resolve_paths  # noqa: PLC0415
+
+    stations = parse_stations(args.stations)
+    config = resolve_paths(load_config(args.config))
+    threshold = args.threshold
+    if threshold is None:
+        threshold = (config.get("rules") or {}).get("match_threshold", 0.55)
+
+    gallery = Gallery.load(args.gallery) if args.gallery else Gallery(
+        Path(config["paths"]["gallery"]))
+    if not gallery.people:
+        raise SystemExit(
+            f"gallery is empty ({config['paths']['gallery']}). Enrol the subject first:\n"
+            f"  okam-watch enroll --id <id> --name <name> --consent ...")
+
+    subject = args.subject
+    stranger_only = all(s.pose == "stranger" for s in stations)
+    if subject and subject not in gallery.people:
+        raise SystemExit(
+            f"subject {subject!r} is not in the gallery "
+            f"({', '.join(sorted(gallery.people))}). Enrol them first.")
+    if not subject and not stranger_only:
+        raise SystemExit(
+            "--subject is required unless every station is a 'stranger' station "
+            "(without it there is no genuine score, which is the whole point).")
+
+    others = [pid for pid in gallery.people if pid != subject]
+    notes: list[str] = []
+    if subject and not others:
+        notes.append(
+            "名單只有受測者一人，因此沒有冒名者分數，門檻掃描的 FAR 欄位會是空的。"
+            "要得到誤接受率，名單至少需要第二位（已同意）的人。")
+
+    engine = build_engine(config)
+    outdir = args.outdir or Path(config["paths"]["captures"]).parent / "protocol"
+    crops_dir = outdir / "crops"
+
+    print(f"受測者      : {subject or '(未註冊)'}")
+    print(f"名單        : {len(gallery.people)} 人"
+          f"（其他人 {', '.join(others) if others else '無'}）")
+    print(f"站點        : {len(stations)} 站 × {args.samples} 樣本"
+          f" = {len(stations) * args.samples} 筆，約需 "
+          f"{len(stations) * (args.samples * args.interval + args.settle) / 60:.1f} 分鐘")
+    for st in stations:
+        print(f"  - {st.key:<16} {st.instruction}")
+    print(f"門檻        : {threshold}")
+    print(f"輸出        : {outdir}")
+
+    if args.dry_run:
+        print("\n--dry-run：不連線相機，設定檢查通過。")
+        return 0
+
+    outdir.mkdir(parents=True, exist_ok=True)
+    if args.save_crops:
+        crops_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    jsonl_path = outdir / f"protocol_{stamp}.jsonl"
+
+    report: dict = {
+        "started": dt.datetime.now().isoformat(timespec="seconds"),
+        "subject": subject,
+        "threshold": threshold,
+        "gallery_people": len(gallery.people),
+        "stations_spec": args.stations,
+        "samples_per_station": args.samples,
+        "interval_s": args.interval,
+        "settle_s": args.settle,
+        "samples": [],
+        "notes": notes,
+        "frame": None,
+    }
+    results: list[StationResult] = []
+    waiter = PromptWaiter()
+
+    WAIT, SETTLE, SAMPLE = "wait", "settle", "sample"
+    state = WAIT
+    station_idx = 0
+    settle_until = 0.0
+    next_sample = 0.0
+    taken = 0
+    current: StationResult | None = None
+
+    def begin_station(idx: int) -> None:
+        nonlocal current, state, settle_until, taken
+        current = StationResult(stations[idx])
+        results.append(current)
+        print(f"\n[{idx + 1}/{len(stations)}] {current.station.key} —— "
+              f"{current.station.instruction}")
+        if args.yes:
+            print(f"  {args.settle:.0f} 秒後開始取樣…")
+            settle_until = time.time() + args.settle
+            state = SETTLE
+        else:
+            waiter.start(f"  站好後按 Enter 開始取樣（{args.samples} 張）… ")
+            state = WAIT
+
+    with CameraSession(config) as session:
+        capturer = Capturer(session, config)
+        sampler = StreamSampler(config, capturer)
+        try:
+            sampler.start()
+            print("串流已建立，開始暖機…")
+            began = time.time()
+            while time.time() - began < 6.0:
+                sampler.read_frame(3.0)
+            print("暖機完成。")
+            buffer = FrameBuffer()
+            begin_station(0)
+
+            while station_idx < len(stations):
+                try:
+                    payload, _ft = sampler.read_frame(1.0)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  讀取失敗：{type(exc).__name__}: {str(exc)[:70]}")
+                    buffer.clear()
+                    time.sleep(0.5)
+                    continue
+                buffer.add(payload)
+
+                if state is WAIT:
+                    if waiter.ready:
+                        settle_until = time.time() + args.settle
+                        state = SETTLE
+                        print(f"  收到，{args.settle:.0f} 秒後取樣…")
+                    continue
+
+                if state is SETTLE:
+                    if time.time() >= settle_until:
+                        state = SAMPLE
+                        taken = 0
+                        next_sample = time.time()
+                    continue
+
+                if time.time() < next_sample:
+                    continue
+                next_sample = time.time() + args.interval
+
+                jpeg = buffer.decode_jpeg(capturer.ffmpeg, sampler.codec)
+                if jpeg is None:
+                    print("  （此輪影格無法解碼，跳過）")
+                    continue
+                capture = capturer._to_capture(
+                    jpeg, f"stream:sub{capturer.substream}:{sampler.codec}", 0.0)
+                report["frame"] = report["frame"] or [capture.width, capture.height]
+                faces = engine.process(capture.image)
+                taken += 1
+                sample = _record(
+                    current.station, capture, faces, gallery, subject, others,
+                    crops_dir if args.save_crops else None, len(current.samples))
+                current.samples.append(sample)
+                report["samples"].append(sample.as_dict())
+                with jsonl_path.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(sample.as_dict(), ensure_ascii=False) + "\n")
+
+                bits = f"{taken}/{args.samples}"
+                if sample.usable:
+                    g = "—" if sample.genuine is None else f"{sample.genuine:.3f}"
+                    i = "—" if sample.impostor is None else f"{sample.impostor:.3f}"
+                    print(f"  [{bits}] {sample.width_px}px  本人={g}  冒名最高={i}"
+                          f"  判定={'命中' if sample.confirmed else '未命中'}")
+                elif sample.faces:
+                    print(f"  [{bits}] 閘門拒絕：{', '.join(sample.reject_reasons)}")
+                else:
+                    print(f"  [{bits}] 未偵測到臉")
+
+                if taken >= args.samples:
+                    station_idx += 1
+                    if station_idx < len(stations):
+                        begin_station(station_idx)
+                    else:
+                        state = "done"
+        finally:
+            sampler.stop()
+            buffer = None
+
+    report["ended"] = dt.datetime.now().isoformat(timespec="seconds")
+    report["stations"] = [r.summary() for r in results]
+    report["thresholds"] = _threshold_table(
+        [s for r in results for s in r.samples])
+    report["verdict"] = _verdict(results, threshold)
+
+    (outdir / f"protocol_{stamp}_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    md_path = outdir / f"protocol_{stamp}_report.md"
+    md_path.write_text(_markdown(report), encoding="utf-8")
+
+    print()
+    print("=" * 66)
+    print("\n".join(report["verdict"]))
+    print()
+    print("門檻掃描（本人命中率 / 冒名接受率）")
+    for row in report["thresholds"]:
+        mark = "  <- 目前門檻" if abs(row["threshold"] - threshold) < 1e-9 else ""
+        print(f"  {row['threshold']:.2f}   {_pct(row['tar']):>7}   {_pct(row['far']):>7}{mark}")
+    for note in notes:
+        print(f"\n注意：{note}")
+    print(f"\n報告：{md_path}")
+    print(f"原始：{jsonl_path}")
+    return 0
+
+
+def _record(station: Station, capture, faces, gallery: Gallery, subject: str,
+            others: list[str], crops_dir: Path | None, index: int) -> Sample:
+    """Turn one frame's faces into one labelled sample.
+
+    The largest face wins: stations are single-person by construction, and a
+    distant bystander should not become the measurement.
+    """
+    sample = Sample(
+        station=station.key, pose=station.pose, distance_m=station.distance_m,
+        taken_at=dt.datetime.now().isoformat(timespec="seconds"),
+        frame=[capture.width, capture.height],
+        faces=len(faces), usable=0, width_px=None, sharpness=None, yaw=None,
+    )
+    if not faces:
+        return sample
+
+    face = max(faces, key=lambda f: f.width)
+    sample.width_px = int(face.width)
+    q = face.quality
+    if q is not None:
+        sample.sharpness = round(float(getattr(q, "sharpness", 0.0)), 2)
+        sample.yaw = round(float(getattr(q, "yaw", 0.0)), 4)
+        sample.reject_reasons = [
+            r.split("(")[0].strip() for r in q.reasons]
+
+    if face.embedding is None:
+        return sample
+    if q is not None and not q.ok:
+        return sample
+
+    sample.usable = 1
+    if subject and subject in gallery.people:
+        sample.genuine = round(
+            gallery.people[subject].similarity(face.embedding), 4)
+    if others:
+        best_id, best_sim = None, -1.0
+        for pid in others:
+            sim = gallery.people[pid].similarity(face.embedding)
+            if sim > best_sim:
+                best_id, best_sim = pid, sim
+        sample.impostor = round(best_sim, 4)
+        sample.impostor_id = best_id
+
+    match = gallery.match(face.embedding)
+    if match is not None:
+        sample.matched = match.person_id
+        sample.confirmed = match.confirmed
+
+    if crops_dir is not None:
+        crop = upscale_for_display(crop_with_margin(capture.image, face.box), 240)
+        name = f"{station.pose}_{station.distance_m:g}m_{index:02d}_{sample.width_px}px.jpg"
+        path = crops_dir / name
+        cv2.imwrite(str(path), crop)
+        sample.crop = name
+    return sample
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

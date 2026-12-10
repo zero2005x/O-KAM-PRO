@@ -1,0 +1,41 @@
+okam-hub test summary — 2026-10-24 22:45 (+08:00), M1.1
+
+[unit + integration]
+cd tools/okam-hub && .venv/bin/python -m pytest -q
+50 passed, 1 skipped, 1 warning in 9.53s
+
+[end-to-end with real mediamtx + ffmpeg]
+OKAM_HUB_E2E=1 .venv/bin/python -m pytest -q tests/test_e2e_rtsp.py
+1 passed, 1 warning in 33.49s
+
+[on the Pi, same checkout]
+45 passed, 1 skipped (at deployment time; two later host-only additions make 46)
+
+Covered by the suite:
+  quota scope and reservations (20 threads -> 10 admitted, no overshoot)
+  per-clip hard cap and rejected-file cleanup
+  ring byte cap and stale-snapshot refusal
+  clip coverage contract (pre 5 / post 10, gaps, 15-21 s)
+  disk guard (free space below min_free_bytes)
+  single-client contract (ingest=true or managed: no direct recorder calls,
+  including while the worker is stopped)
+  quota refusal keeps the event and skips media
+  slow/failed S3 does not block events or /health; explicit s3-check only
+  capacity boundary and stress table
+  24 h byte accounting (JSON1 sum of meta.bytes)
+  ingest disk guard (paused, no writer)
+  stopped-worker still counts as single-client
+  timestamp-based ring window (pre/post coverage, no shrinking pre-roll)
+  full E2E: single pull, ring, republish, pre-roll clip, async upload, UI,
+  motion trigger, mediamtx loss + ingest restart, ring_live reachability
+
+Not covered here (requires hardware): real camera, real phone, 72 h soak,
+7-day retention run, physical network cut. See STABLE_CAMERA_DELIVERY §8.
+
+[version consistency 2026-10-25 00:10]
+per-file sha256 aggregate (hub/*.py + tests/*.py), local == Pi:
+  a48fc8f71cabfe3f14ba15bfd416743e9d22672b5b712ce10d666a76b12f08f6
+  a48fc8f71cabfe3f14ba15bfd416743e9d22672b5b712ce10d666a76b12f08f6
+Hardening phases A-C were captured before the timestamp-window change;
+phase E re-validated the new 5/10 s coverage on the Pi, and the affected
+tests (media/budget/single_client/capacity/ingest_guard, 28) pass on the Pi.

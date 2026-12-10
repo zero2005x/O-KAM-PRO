@@ -1,0 +1,35 @@
+The app said success. So did you get the clip you asked for, or something else entirely?
+
+In everyday words: what actually happens between a doorbell camera, a phone app, cloud photos and the videos on its memory card, and how I checked.
+It demonstrates three habits you can use immediately. When something reports success, ask whether it said which recording. To check content, read the time printed on the picture rather than the file name. And when you see a rate, ask what its denominator is: one attempt in three failing is a per-attempt rate, not the success rate of the feature.
+It also shows a failure worth keeping. Digging high resolution faces out of the memory card works technically — one retrieved face measured 269 px wide, sharp and unmasked — but across 2,250 sampled frames only about two were unmasked, and downloading a whole segment succeeded once in six tries, so it is not a practical main approach.
+Every figure carries its date and conditions, including the listing read on the phone on 2026-09-19: 52 pages, 10,396 recordings.
+
+Chapters:
+
+00:00 Opening
+00:23 What is in the house
+01:08 What I wanted
+02:01 How to check
+02:24 The trap
+02:50 Another wrong picture
+03:16 Watch the denominator
+03:55 Why it failed
+04:31 The route I tried
+05:17 The lesson
+05:44 How it was done
+06:22 What to take away
+06:58 Closing
+
+Keywords: doorbell camera, memory card, event photo, timestamp, denominators
+
+#SmartHome #CameraSecurity #Privacy #HowTo
+
+── Scope and limits ──
+Every measurement in this video was made on one owned doorbell, one phone and one cloud account. It does not automatically apply to other models or firmware. Each figure carries its date and test conditions, and the parts that are not yet established or not yet measured are stated explicitly.
+
+This video contains no operable path, command, parameter, credential, device address or identifying data, and it does not teach how to control a device that is not yours.
+
+Nature of the account: the collaboration narrative is a post-hoc reconstruction from session logs and repository artefacts, not an original dialogue record, and no prompt text is reproduced. Every visual is redrawn, diagrammatic or synthetic: no faces, homes, accounts or identifiers.
+
+Subtitles and assets: an SRT file is provided for upload. Fonts are Noto Sans TC (SIL OFL 1.1) and DejaVu Sans (Bitstream Vera licence). No third-party music or imagery is used.

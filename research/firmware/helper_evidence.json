@@ -1,0 +1,2031 @@
+{
+  "schema": "okam.hi3861l.helper_evidence.v1",
+  "code_sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+  "helpers": {
+    "reason_getter": {
+      "range": [
+        "0x421836",
+        "0x421840"
+      ],
+      "cfg": {
+        "range": [
+          "0x00421836",
+          "0x00421840"
+        ],
+        "instructions": [
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07141c0e00",
+            "word": "0x000e1c14079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 924692,
+            "imm_hex": "0x000e1c14",
+            "imm_signed": 924692,
+            "text": "l.li a5, 0x000e1c14",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4331574,
+            "image_offset": 83062,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8843",
+            "addr": 4331580,
+            "image_offset": 83068,
+            "mnemonic": "c.lw",
+            "op_str": "a0, 0(a5)",
+            "text": "c.lw a0, 0(a5)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8280",
+            "addr": 4331582,
+            "image_offset": 83070,
+            "mnemonic": "c.jr",
+            "op_str": "ra",
+            "text": "c.jr ra",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "jump"
+            ],
+            "branch_target": null
+          }
+        ],
+        "blocks": [
+          {
+            "start": "0x00421836",
+            "end": "0x00421840",
+            "instructions": [
+              {
+                "addr": "0x00421836",
+                "bytes": "9f07141c0e00",
+                "text": "l.li a5, 0x000e1c14",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042183c",
+                "bytes": "8843",
+                "text": "c.lw a0, 0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042183e",
+                "bytes": "8280",
+                "text": "c.jr ra",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07141c0e0088438280",
+            "terminator": "c.jr ra",
+            "terminator_bytes": "8280",
+            "branch_condition": "c.jr ra",
+            "successors": [],
+            "unknown_count": 0
+          }
+        ],
+        "unknown": []
+      },
+      "semantics": "return *(u32*)0xe1c14"
+    },
+    "reason_setter": {
+      "range": [
+        "0x421840",
+        "0x42184a"
+      ],
+      "cfg": {
+        "range": [
+          "0x00421840",
+          "0x0042184a"
+        ],
+        "instructions": [
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07141c0e00",
+            "word": "0x000e1c14079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 924692,
+            "imm_hex": "0x000e1c14",
+            "imm_signed": 924692,
+            "text": "l.li a5, 0x000e1c14",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4331584,
+            "image_offset": 83072,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "88c3",
+            "addr": 4331590,
+            "image_offset": 83078,
+            "mnemonic": "c.sw",
+            "op_str": "a0, 0(a5)",
+            "text": "c.sw a0, 0(a5)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8280",
+            "addr": 4331592,
+            "image_offset": 83080,
+            "mnemonic": "c.jr",
+            "op_str": "ra",
+            "text": "c.jr ra",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "jump"
+            ],
+            "branch_target": null
+          }
+        ],
+        "blocks": [
+          {
+            "start": "0x00421840",
+            "end": "0x0042184a",
+            "instructions": [
+              {
+                "addr": "0x00421840",
+                "bytes": "9f07141c0e00",
+                "text": "l.li a5, 0x000e1c14",
+                "unknown": false
+              },
+              {
+                "addr": "0x00421846",
+                "bytes": "88c3",
+                "text": "c.sw a0, 0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00421848",
+                "bytes": "8280",
+                "text": "c.jr ra",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07141c0e0088c38280",
+            "terminator": "c.jr ra",
+            "terminator_bytes": "8280",
+            "branch_condition": "c.jr ra",
+            "successors": [],
+            "unknown_count": 0
+          }
+        ],
+        "unknown": []
+      },
+      "semantics": "*(u32*)0xe1c14 = a0"
+    },
+    "reset_flag_helper": {
+      "range": [
+        "0x422432",
+        "0x422496"
+      ],
+      "cfg": {
+        "range": [
+          "0x00422432",
+          "0x00422496"
+        ],
+        "instructions": [
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "ef822dc1",
+            "addr": 4334642,
+            "image_offset": 86130,
+            "mnemonic": "jal",
+            "op_str": "t0, -0x27bee",
+            "text": "jal t0, -0x27bee",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fa844"
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07181c0e00",
+            "word": "0x000e1c18079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 924696,
+            "imm_hex": "0x000e1c18",
+            "imm_signed": 924696,
+            "text": "l.li a5, 0x000e1c18",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334646,
+            "image_offset": 86134,
+            "branch_target": null
+          },
+          {
+            "kind": "custom16",
+            "length": 2,
+            "bytes": "8423",
+            "mnemonic": "c.lbu",
+            "rd": 9,
+            "rd_name": "s1",
+            "rs1": 15,
+            "rs1_name": "a5",
+            "uimm": 0,
+            "text": "c.lbu s1, 0(a5)",
+            "semantics": "zero_extend(load_u8(rs1+uimm))",
+            "source": "Huawei C.LBU extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334652,
+            "image_offset": 86140,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8547",
+            "addr": 4334654,
+            "image_offset": 86142,
+            "mnemonic": "c.li",
+            "op_str": "a5, 1",
+            "text": "c.li a5, 1",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "6399f404",
+            "addr": 4334656,
+            "image_offset": 86144,
+            "mnemonic": "bne",
+            "op_str": "s1, a5, 0x52",
+            "text": "bne s1, a5, 0x52",
+            "unknown": false,
+            "groups": [
+              "branch_relative",
+              "jump"
+            ],
+            "branch_target": "0x00422492"
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f077c1c0e00",
+            "word": "0x000e1c7c079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 924796,
+            "imm_hex": "0x000e1c7c",
+            "imm_signed": 924796,
+            "text": "l.li a5, 0x000e1c7c",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334660,
+            "image_offset": 86148,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "dc43",
+            "addr": 4334666,
+            "image_offset": 86154,
+            "mnemonic": "c.lw",
+            "op_str": "a5, 4(a5)",
+            "text": "c.lw a5, 4(a5)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "2a84",
+            "addr": 4334668,
+            "image_offset": 86156,
+            "mnemonic": "c.mv",
+            "op_str": "s0, a0",
+            "text": "c.mv s0, a0",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "9305f002",
+            "addr": 4334670,
+            "image_offset": 86158,
+            "mnemonic": "addi",
+            "op_str": "a1, zero, 0x2f",
+            "text": "addi a1, zero, 0x2f",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "1cc1",
+            "addr": 4334674,
+            "image_offset": 86162,
+            "mnemonic": "c.sw",
+            "op_str": "a5, 0(a0)",
+            "text": "c.sw a5, 0(a0)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "1f05a4574900",
+            "word": "0x004957a4051f",
+            "opcode": "0x1f",
+            "rd": 10,
+            "rd_name": "a0",
+            "imm": 4806564,
+            "imm_hex": "0x004957a4",
+            "imm_signed": 4806564,
+            "text": "l.li a0, 0x004957a4",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334676,
+            "image_offset": 86164,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "ef90adb3",
+            "addr": 4334682,
+            "image_offset": 86170,
+            "mnemonic": "jal",
+            "op_str": "-0x26cc6",
+            "text": "jal -0x26cc6",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fb794"
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07a4574900",
+            "word": "0x004957a4079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 4806564,
+            "imm_hex": "0x004957a4",
+            "imm_signed": 4806564,
+            "text": "l.li a5, 0x004957a4",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334686,
+            "image_offset": 86174,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "01c9",
+            "addr": 4334692,
+            "image_offset": 86180,
+            "mnemonic": "c.beqz",
+            "op_str": "a0, 0x10",
+            "text": "c.beqz a0, 0x10",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "branch_relative",
+              "jump"
+            ],
+            "branch_target": "0x00422474"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "3e85",
+            "addr": 4334694,
+            "image_offset": 86182,
+            "mnemonic": "c.mv",
+            "op_str": "a0, a5",
+            "text": "c.mv a0, a5",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "9305f002",
+            "addr": 4334696,
+            "image_offset": 86184,
+            "mnemonic": "addi",
+            "op_str": "a1, zero, 0x2f",
+            "text": "addi a1, zero, 0x2f",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "ef908db2",
+            "addr": 4334700,
+            "image_offset": 86188,
+            "mnemonic": "jal",
+            "op_str": "-0x26cd8",
+            "text": "jal -0x26cd8",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fb794"
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "93071500",
+            "addr": 4334704,
+            "image_offset": 86192,
+            "mnemonic": "addi",
+            "op_str": "a5, a0, 1",
+            "text": "addi a5, a0, 1",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "1840",
+            "addr": 4334708,
+            "image_offset": 86196,
+            "mnemonic": "c.lw",
+            "op_str": "a4, 0(s0)",
+            "text": "c.lw a4, 0(s0)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f0624564900",
+            "word": "0x00495624069f",
+            "opcode": "0x1f",
+            "rd": 13,
+            "rd_name": "a3",
+            "imm": 4806180,
+            "imm_hex": "0x00495624",
+            "imm_signed": 4806180,
+            "text": "l.li a3, 0x00495624",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334710,
+            "image_offset": 86198,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "13067011",
+            "addr": 4334716,
+            "image_offset": 86204,
+            "mnemonic": "addi",
+            "op_str": "a2, zero, 0x117",
+            "text": "addi a2, zero, 0x117",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "be85",
+            "addr": 4334720,
+            "image_offset": 86208,
+            "mnemonic": "c.mv",
+            "op_str": "a1, a5",
+            "text": "c.mv a1, a5",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "1f0570574900",
+            "word": "0x00495770051f",
+            "opcode": "0x1f",
+            "rd": 10,
+            "rd_name": "a0",
+            "imm": 4806512,
+            "imm_hex": "0x00495770",
+            "imm_signed": 4806512,
+            "text": "l.li a0, 0x00495770",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4334722,
+            "image_offset": 86210,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "ef804d82",
+            "addr": 4334728,
+            "image_offset": 86216,
+            "mnemonic": "jal",
+            "op_str": "-0x27fdc",
+            "text": "jal -0x27fdc",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fa4ac"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "2685",
+            "addr": 4334732,
+            "image_offset": 86220,
+            "mnemonic": "c.mv",
+            "op_str": "a0, s1",
+            "text": "c.mv a0, s1",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "6f80adbd",
+            "addr": 4334734,
+            "image_offset": 86222,
+            "mnemonic": "j",
+            "op_str": "-0x27c26",
+            "text": "j -0x27c26",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fa868"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8144",
+            "addr": 4334738,
+            "image_offset": 86226,
+            "mnemonic": "c.li",
+            "op_str": "s1, 0",
+            "text": "c.li s1, 0",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "e5bf",
+            "addr": 4334740,
+            "image_offset": 86228,
+            "mnemonic": "c.j",
+            "op_str": "-8",
+            "text": "c.j -8",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "jump"
+            ],
+            "branch_target": "0x0042248c"
+          }
+        ],
+        "blocks": [
+          {
+            "start": "0x00422432",
+            "end": "0x00422436",
+            "instructions": [
+              {
+                "addr": "0x00422432",
+                "bytes": "ef822dc1",
+                "text": "jal t0, -0x27bee",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "ef822dc1",
+            "terminator": "jal t0, -0x27bee",
+            "terminator_bytes": "ef822dc1",
+            "branch_condition": "jal t0, -0x27bee",
+            "successors": [
+              "0x00422436"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00422436",
+            "end": "0x00422444",
+            "instructions": [
+              {
+                "addr": "0x00422436",
+                "bytes": "9f07181c0e00",
+                "text": "l.li a5, 0x000e1c18",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042243c",
+                "bytes": "8423",
+                "text": "c.lbu s1, 0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042243e",
+                "bytes": "8547",
+                "text": "c.li a5, 1",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422440",
+                "bytes": "6399f404",
+                "text": "bne s1, a5, 0x52",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07181c0e00842385476399f404",
+            "terminator": "bne s1, a5, 0x52",
+            "terminator_bytes": "6399f404",
+            "branch_condition": "bne s1, a5, 0x52",
+            "successors": [
+              "0x00422492",
+              "0x00422444"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00422444",
+            "end": "0x0042245e",
+            "instructions": [
+              {
+                "addr": "0x00422444",
+                "bytes": "9f077c1c0e00",
+                "text": "l.li a5, 0x000e1c7c",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042244a",
+                "bytes": "dc43",
+                "text": "c.lw a5, 4(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042244c",
+                "bytes": "2a84",
+                "text": "c.mv s0, a0",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042244e",
+                "bytes": "9305f002",
+                "text": "addi a1, zero, 0x2f",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422452",
+                "bytes": "1cc1",
+                "text": "c.sw a5, 0(a0)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422454",
+                "bytes": "1f05a4574900",
+                "text": "l.li a0, 0x004957a4",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042245a",
+                "bytes": "ef90adb3",
+                "text": "jal -0x26cc6",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f077c1c0e00dc432a849305f0021cc11f05a4574900ef90adb3",
+            "terminator": "jal -0x26cc6",
+            "terminator_bytes": "ef90adb3",
+            "branch_condition": "jal -0x26cc6",
+            "successors": [
+              "0x0042245e"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x0042245e",
+            "end": "0x00422466",
+            "instructions": [
+              {
+                "addr": "0x0042245e",
+                "bytes": "9f07a4574900",
+                "text": "l.li a5, 0x004957a4",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422464",
+                "bytes": "01c9",
+                "text": "c.beqz a0, 0x10",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07a457490001c9",
+            "terminator": "c.beqz a0, 0x10",
+            "terminator_bytes": "01c9",
+            "branch_condition": "c.beqz a0, 0x10",
+            "successors": [
+              "0x00422474",
+              "0x00422466"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00422466",
+            "end": "0x00422470",
+            "instructions": [
+              {
+                "addr": "0x00422466",
+                "bytes": "3e85",
+                "text": "c.mv a0, a5",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422468",
+                "bytes": "9305f002",
+                "text": "addi a1, zero, 0x2f",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042246c",
+                "bytes": "ef908db2",
+                "text": "jal -0x26cd8",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "3e859305f002ef908db2",
+            "terminator": "jal -0x26cd8",
+            "terminator_bytes": "ef908db2",
+            "branch_condition": "jal -0x26cd8",
+            "successors": [
+              "0x00422470"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00422470",
+            "end": "0x00422474",
+            "instructions": [
+              {
+                "addr": "0x00422470",
+                "bytes": "93071500",
+                "text": "addi a5, a0, 1",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "93071500",
+            "terminator": "addi a5, a0, 1",
+            "terminator_bytes": "93071500",
+            "branch_condition": null,
+            "successors": [
+              "0x00422474"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00422474",
+            "end": "0x0042248c",
+            "instructions": [
+              {
+                "addr": "0x00422474",
+                "bytes": "1840",
+                "text": "c.lw a4, 0(s0)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422476",
+                "bytes": "9f0624564900",
+                "text": "l.li a3, 0x00495624",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042247c",
+                "bytes": "13067011",
+                "text": "addi a2, zero, 0x117",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422480",
+                "bytes": "be85",
+                "text": "c.mv a1, a5",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422482",
+                "bytes": "1f0570574900",
+                "text": "l.li a0, 0x00495770",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422488",
+                "bytes": "ef804d82",
+                "text": "jal -0x27fdc",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "18409f062456490013067011be851f0570574900ef804d82",
+            "terminator": "jal -0x27fdc",
+            "terminator_bytes": "ef804d82",
+            "branch_condition": "jal -0x27fdc",
+            "successors": [
+              "0x0042248c"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x0042248c",
+            "end": "0x00422492",
+            "instructions": [
+              {
+                "addr": "0x0042248c",
+                "bytes": "2685",
+                "text": "c.mv a0, s1",
+                "unknown": false
+              },
+              {
+                "addr": "0x0042248e",
+                "bytes": "6f80adbd",
+                "text": "j -0x27c26",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "26856f80adbd",
+            "terminator": "j -0x27c26",
+            "terminator_bytes": "6f80adbd",
+            "branch_condition": "j -0x27c26",
+            "successors": [
+              "0x003fa868"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00422492",
+            "end": "0x00422496",
+            "instructions": [
+              {
+                "addr": "0x00422492",
+                "bytes": "8144",
+                "text": "c.li s1, 0",
+                "unknown": false
+              },
+              {
+                "addr": "0x00422494",
+                "bytes": "e5bf",
+                "text": "c.j -8",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "8144e5bf",
+            "terminator": "c.j -8",
+            "terminator_bytes": "e5bf",
+            "branch_condition": "c.j -8",
+            "successors": [
+              "0x0042248c"
+            ],
+            "unknown_count": 0
+          }
+        ],
+        "unknown": []
+      },
+      "semantics": "status = *(u8*)0xe1c18; if status != 1 return 0; else *out = *(u32*)0xe1c80; return 1"
+    },
+    "headroom_getter": {
+      "range": [
+        "0x48d408",
+        "0x48d412"
+      ],
+      "cfg": {
+        "range": [
+          "0x0048d408",
+          "0x0048d412"
+        ],
+        "instructions": [
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07e00b0e00",
+            "word": "0x000e0be0079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 920544,
+            "imm_hex": "0x000e0be0",
+            "imm_signed": 920544,
+            "text": "l.li a5, 0x000e0be0",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4772872,
+            "image_offset": 524360,
+            "branch_target": null
+          },
+          {
+            "kind": "custom16",
+            "length": 2,
+            "bytes": "8823",
+            "mnemonic": "c.lbu",
+            "rd": 10,
+            "rd_name": "a0",
+            "rs1": 15,
+            "rs1_name": "a5",
+            "uimm": 0,
+            "text": "c.lbu a0, 0(a5)",
+            "semantics": "zero_extend(load_u8(rs1+uimm))",
+            "source": "Huawei C.LBU extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4772878,
+            "image_offset": 524366,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8280",
+            "addr": 4772880,
+            "image_offset": 524368,
+            "mnemonic": "c.jr",
+            "op_str": "ra",
+            "text": "c.jr ra",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "jump"
+            ],
+            "branch_target": null
+          }
+        ],
+        "blocks": [
+          {
+            "start": "0x0048d408",
+            "end": "0x0048d412",
+            "instructions": [
+              {
+                "addr": "0x0048d408",
+                "bytes": "9f07e00b0e00",
+                "text": "l.li a5, 0x000e0be0",
+                "unknown": false
+              },
+              {
+                "addr": "0x0048d40e",
+                "bytes": "8823",
+                "text": "c.lbu a0, 0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x0048d410",
+                "bytes": "8280",
+                "text": "c.jr ra",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07e00b0e0088238280",
+            "terminator": "c.jr ra",
+            "terminator_bytes": "8280",
+            "branch_condition": "c.jr ra",
+            "successors": [],
+            "unknown_count": 0
+          }
+        ],
+        "unknown": []
+      },
+      "semantics": "return *(u8*)0xe0be0; static image byte 0x40"
+    },
+    "headroom_setter": {
+      "range": [
+        "0x48d3fe",
+        "0x48d408"
+      ],
+      "cfg": {
+        "range": [
+          "0x0048d3fe",
+          "0x0048d408"
+        ],
+        "instructions": [
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07e00b0e00",
+            "word": "0x000e0be0079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 920544,
+            "imm_hex": "0x000e0be0",
+            "imm_signed": 920544,
+            "text": "l.li a5, 0x000e0be0",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4772862,
+            "image_offset": 524350,
+            "branch_target": null
+          },
+          {
+            "kind": "custom16",
+            "length": 2,
+            "bytes": "88a3",
+            "mnemonic": "c.sb",
+            "rs2": 10,
+            "rs2_name": "a0",
+            "rs1": 15,
+            "rs1_name": "a5",
+            "uimm": 0,
+            "text": "c.sb a0, 0(a5)",
+            "semantics": "store_u8(rs1+uimm, rs2[7:0])",
+            "source": "Huawei C.SB extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4772868,
+            "image_offset": 524356,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8280",
+            "addr": 4772870,
+            "image_offset": 524358,
+            "mnemonic": "c.jr",
+            "op_str": "ra",
+            "text": "c.jr ra",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "jump"
+            ],
+            "branch_target": null
+          }
+        ],
+        "blocks": [
+          {
+            "start": "0x0048d3fe",
+            "end": "0x0048d408",
+            "instructions": [
+              {
+                "addr": "0x0048d3fe",
+                "bytes": "9f07e00b0e00",
+                "text": "l.li a5, 0x000e0be0",
+                "unknown": false
+              },
+              {
+                "addr": "0x0048d404",
+                "bytes": "88a3",
+                "text": "c.sb a0, 0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x0048d406",
+                "bytes": "8280",
+                "text": "c.jr ra",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07e00b0e0088a38280",
+            "terminator": "c.jr ra",
+            "terminator_bytes": "8280",
+            "branch_condition": "c.jr ra",
+            "successors": [],
+            "unknown_count": 0
+          }
+        ],
+        "unknown": []
+      },
+      "semantics": "*(u8*)0xe0be0 = a0; observed caller 0x48dbe2 passes 0x24"
+    },
+    "post_adjust": {
+      "range": [
+        "0x424ae4",
+        "0x424b3c"
+      ],
+      "cfg": {
+        "range": [
+          "0x00424ae4",
+          "0x00424b3c"
+        ],
+        "instructions": [
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "ef521dd6",
+            "addr": 4344548,
+            "image_offset": 96036,
+            "mnemonic": "jal",
+            "op_str": "t0, -0x2a2a0",
+            "text": "jal t0, -0x2a2a0",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fa844"
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "b7d71100",
+            "addr": 4344552,
+            "image_offset": 96040,
+            "mnemonic": "lui",
+            "op_str": "a5, 0x11d",
+            "text": "lui a5, 0x11d",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "03a7077c",
+            "addr": 4344556,
+            "image_offset": 96044,
+            "mnemonic": "lw",
+            "op_str": "a4, 0x7c0(a5)",
+            "text": "lw a4, 0x7c0(a5)",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "4111",
+            "addr": 4344560,
+            "image_offset": 96048,
+            "mnemonic": "c.addi",
+            "op_str": "sp, -0x10",
+            "text": "c.addi sp, -0x10",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "3e84",
+            "addr": 4344562,
+            "image_offset": 96050,
+            "mnemonic": "c.mv",
+            "op_str": "s0, a5",
+            "text": "c.mv s0, a5",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "3ac6",
+            "addr": 4344564,
+            "image_offset": 96052,
+            "mnemonic": "c.swsp",
+            "op_str": "a4, 0xc(sp)",
+            "text": "c.swsp a4, 0xc(sp)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "1f07b0300e00",
+            "word": "0x000e30b0071f",
+            "opcode": "0x1f",
+            "rd": 14,
+            "rd_name": "a4",
+            "imm": 929968,
+            "imm_hex": "0x000e30b0",
+            "imm_signed": 929968,
+            "text": "l.li a4, 0x000e30b0",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4344566,
+            "image_offset": 96054,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "1443",
+            "addr": 4344572,
+            "image_offset": 96060,
+            "mnemonic": "c.lw",
+            "op_str": "a3, 0(a4)",
+            "text": "c.lw a3, 0(a4)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "0d47",
+            "addr": 4344574,
+            "image_offset": 96062,
+            "mnemonic": "c.li",
+            "op_str": "a4, 3",
+            "text": "c.li a4, 3",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "6396e602",
+            "addr": 4344576,
+            "image_offset": 96064,
+            "mnemonic": "bne",
+            "op_str": "a3, a4, 0x2c",
+            "text": "bne a3, a4, 0x2c",
+            "unknown": false,
+            "groups": [
+              "branch_relative",
+              "jump"
+            ],
+            "branch_target": "0x00424b2c"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8547",
+            "addr": 4344580,
+            "image_offset": 96068,
+            "mnemonic": "c.li",
+            "op_str": "a5, 1",
+            "text": "c.li a5, 1",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8a85",
+            "addr": 4344582,
+            "image_offset": 96070,
+            "mnemonic": "c.mv",
+            "op_str": "a1, sp",
+            "text": "c.mv a1, sp",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "4800",
+            "addr": 4344584,
+            "image_offset": 96072,
+            "mnemonic": "c.addi4spn",
+            "op_str": "a0, sp, 4",
+            "text": "c.addi4spn a0, sp, 4",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "3ec0",
+            "addr": 4344586,
+            "image_offset": 96074,
+            "mnemonic": "c.swsp",
+            "op_str": "a5, 0(sp)",
+            "text": "c.swsp a5, 0(sp)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "efc0a45b",
+            "addr": 4344588,
+            "image_offset": 96076,
+            "mnemonic": "jal",
+            "op_str": "0x4c5ba",
+            "text": "jal 0x4c5ba",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x004710c6"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8d47",
+            "addr": 4344592,
+            "image_offset": 96080,
+            "mnemonic": "c.li",
+            "op_str": "a5, 3",
+            "text": "c.li a5, 3",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "09e5",
+            "addr": 4344594,
+            "image_offset": 96082,
+            "mnemonic": "c.bnez",
+            "op_str": "a0, 0xa",
+            "text": "c.bnez a0, 0xa",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "branch_relative",
+              "jump"
+            ],
+            "branch_target": "0x00424b1c"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8247",
+            "addr": 4344596,
+            "image_offset": 96084,
+            "mnemonic": "c.lwsp",
+            "op_str": "a5, 0(sp)",
+            "text": "c.lwsp a5, 0(sp)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "93b71700",
+            "addr": 4344598,
+            "image_offset": 96086,
+            "mnemonic": "seqz",
+            "op_str": "a5, a5",
+            "text": "seqz a5, a5",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "8907",
+            "addr": 4344602,
+            "image_offset": 96090,
+            "mnemonic": "c.addi",
+            "op_str": "a5, 2",
+            "text": "c.addi a5, 2",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "3e85",
+            "addr": 4344604,
+            "image_offset": 96092,
+            "mnemonic": "c.mv",
+            "op_str": "a0, a5",
+            "text": "c.mv a0, a5",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "3247",
+            "addr": 4344606,
+            "image_offset": 96094,
+            "mnemonic": "c.lwsp",
+            "op_str": "a4, 0xc(sp)",
+            "text": "c.lwsp a4, 0xc(sp)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "8327047c",
+            "addr": 4344608,
+            "image_offset": 96096,
+            "mnemonic": "lw",
+            "op_str": "a5, 0x7c0(s0)",
+            "text": "lw a5, 0x7c0(s0)",
+            "unknown": false,
+            "groups": [],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "6309f700",
+            "addr": 4344612,
+            "image_offset": 96100,
+            "mnemonic": "beq",
+            "op_str": "a4, a5, 0x12",
+            "text": "beq a4, a5, 0x12",
+            "unknown": false,
+            "groups": [
+              "branch_relative",
+              "jump"
+            ],
+            "branch_target": "0x00424b36"
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "ef100de9",
+            "addr": 4344616,
+            "image_offset": 96104,
+            "mnemonic": "jal",
+            "op_str": "-0x2e970",
+            "text": "jal -0x2e970",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003f61b8"
+          },
+          {
+            "kind": "lli",
+            "length": 6,
+            "bytes": "9f07ac300e00",
+            "word": "0x000e30ac079f",
+            "opcode": "0x1f",
+            "rd": 15,
+            "rd_name": "a5",
+            "imm": 929964,
+            "imm_hex": "0x000e30ac",
+            "imm_signed": 929964,
+            "text": "l.li a5, 0x000e30ac",
+            "source": "Huawei LLI extension, commit-pinned spec",
+            "unknown": false,
+            "addr": 4344620,
+            "image_offset": 96108,
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "9c43",
+            "addr": 4344626,
+            "image_offset": 96114,
+            "mnemonic": "c.lw",
+            "op_str": "a5, 0(a5)",
+            "text": "c.lw a5, 0(a5)",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "e5b7",
+            "addr": 4344628,
+            "image_offset": 96116,
+            "mnemonic": "c.j",
+            "op_str": "-0x18",
+            "text": "c.j -0x18",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC",
+              "jump"
+            ],
+            "branch_target": "0x00424b1c"
+          },
+          {
+            "kind": "std",
+            "length": 2,
+            "bytes": "4101",
+            "addr": 4344630,
+            "image_offset": 96118,
+            "mnemonic": "c.addi",
+            "op_str": "sp, 0x10",
+            "text": "c.addi sp, 0x10",
+            "unknown": false,
+            "groups": [
+              "hasStdExtC"
+            ],
+            "branch_target": null
+          },
+          {
+            "kind": "std",
+            "length": 4,
+            "bytes": "6f501dd3",
+            "addr": 4344632,
+            "image_offset": 96120,
+            "mnemonic": "j",
+            "op_str": "-0x2a2d0",
+            "text": "j -0x2a2d0",
+            "unknown": false,
+            "groups": [
+              "call"
+            ],
+            "branch_target": "0x003fa868"
+          }
+        ],
+        "blocks": [
+          {
+            "start": "0x00424ae4",
+            "end": "0x00424ae8",
+            "instructions": [
+              {
+                "addr": "0x00424ae4",
+                "bytes": "ef521dd6",
+                "text": "jal t0, -0x2a2a0",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "ef521dd6",
+            "terminator": "jal t0, -0x2a2a0",
+            "terminator_bytes": "ef521dd6",
+            "branch_condition": "jal t0, -0x2a2a0",
+            "successors": [
+              "0x00424ae8"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424ae8",
+            "end": "0x00424b04",
+            "instructions": [
+              {
+                "addr": "0x00424ae8",
+                "bytes": "b7d71100",
+                "text": "lui a5, 0x11d",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424aec",
+                "bytes": "03a7077c",
+                "text": "lw a4, 0x7c0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424af0",
+                "bytes": "4111",
+                "text": "c.addi sp, -0x10",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424af2",
+                "bytes": "3e84",
+                "text": "c.mv s0, a5",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424af4",
+                "bytes": "3ac6",
+                "text": "c.swsp a4, 0xc(sp)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424af6",
+                "bytes": "1f07b0300e00",
+                "text": "l.li a4, 0x000e30b0",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424afc",
+                "bytes": "1443",
+                "text": "c.lw a3, 0(a4)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424afe",
+                "bytes": "0d47",
+                "text": "c.li a4, 3",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b00",
+                "bytes": "6396e602",
+                "text": "bne a3, a4, 0x2c",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "b7d7110003a7077c41113e843ac61f07b0300e0014430d476396e602",
+            "terminator": "bne a3, a4, 0x2c",
+            "terminator_bytes": "6396e602",
+            "branch_condition": "bne a3, a4, 0x2c",
+            "successors": [
+              "0x00424b2c",
+              "0x00424b04"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b04",
+            "end": "0x00424b10",
+            "instructions": [
+              {
+                "addr": "0x00424b04",
+                "bytes": "8547",
+                "text": "c.li a5, 1",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b06",
+                "bytes": "8a85",
+                "text": "c.mv a1, sp",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b08",
+                "bytes": "4800",
+                "text": "c.addi4spn a0, sp, 4",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b0a",
+                "bytes": "3ec0",
+                "text": "c.swsp a5, 0(sp)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b0c",
+                "bytes": "efc0a45b",
+                "text": "jal 0x4c5ba",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "85478a8548003ec0efc0a45b",
+            "terminator": "jal 0x4c5ba",
+            "terminator_bytes": "efc0a45b",
+            "branch_condition": "jal 0x4c5ba",
+            "successors": [
+              "0x00424b10"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b10",
+            "end": "0x00424b14",
+            "instructions": [
+              {
+                "addr": "0x00424b10",
+                "bytes": "8d47",
+                "text": "c.li a5, 3",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b12",
+                "bytes": "09e5",
+                "text": "c.bnez a0, 0xa",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "8d4709e5",
+            "terminator": "c.bnez a0, 0xa",
+            "terminator_bytes": "09e5",
+            "branch_condition": "c.bnez a0, 0xa",
+            "successors": [
+              "0x00424b1c",
+              "0x00424b14"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b14",
+            "end": "0x00424b1c",
+            "instructions": [
+              {
+                "addr": "0x00424b14",
+                "bytes": "8247",
+                "text": "c.lwsp a5, 0(sp)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b16",
+                "bytes": "93b71700",
+                "text": "seqz a5, a5",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b1a",
+                "bytes": "8907",
+                "text": "c.addi a5, 2",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "824793b717008907",
+            "terminator": "c.addi a5, 2",
+            "terminator_bytes": "8907",
+            "branch_condition": null,
+            "successors": [
+              "0x00424b1c"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b1c",
+            "end": "0x00424b28",
+            "instructions": [
+              {
+                "addr": "0x00424b1c",
+                "bytes": "3e85",
+                "text": "c.mv a0, a5",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b1e",
+                "bytes": "3247",
+                "text": "c.lwsp a4, 0xc(sp)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b20",
+                "bytes": "8327047c",
+                "text": "lw a5, 0x7c0(s0)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b24",
+                "bytes": "6309f700",
+                "text": "beq a4, a5, 0x12",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "3e8532478327047c6309f700",
+            "terminator": "beq a4, a5, 0x12",
+            "terminator_bytes": "6309f700",
+            "branch_condition": "beq a4, a5, 0x12",
+            "successors": [
+              "0x00424b36",
+              "0x00424b28"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b28",
+            "end": "0x00424b2c",
+            "instructions": [
+              {
+                "addr": "0x00424b28",
+                "bytes": "ef100de9",
+                "text": "jal -0x2e970",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "ef100de9",
+            "terminator": "jal -0x2e970",
+            "terminator_bytes": "ef100de9",
+            "branch_condition": "jal -0x2e970",
+            "successors": [
+              "0x00424b2c"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b2c",
+            "end": "0x00424b36",
+            "instructions": [
+              {
+                "addr": "0x00424b2c",
+                "bytes": "9f07ac300e00",
+                "text": "l.li a5, 0x000e30ac",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b32",
+                "bytes": "9c43",
+                "text": "c.lw a5, 0(a5)",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b34",
+                "bytes": "e5b7",
+                "text": "c.j -0x18",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "9f07ac300e009c43e5b7",
+            "terminator": "c.j -0x18",
+            "terminator_bytes": "e5b7",
+            "branch_condition": "c.j -0x18",
+            "successors": [
+              "0x00424b1c"
+            ],
+            "unknown_count": 0
+          },
+          {
+            "start": "0x00424b36",
+            "end": "0x00424b3c",
+            "instructions": [
+              {
+                "addr": "0x00424b36",
+                "bytes": "4101",
+                "text": "c.addi sp, 0x10",
+                "unknown": false
+              },
+              {
+                "addr": "0x00424b38",
+                "bytes": "6f501dd3",
+                "text": "j -0x2a2d0",
+                "unknown": false
+              }
+            ],
+            "bytes_hex": "41016f501dd3",
+            "terminator": "j -0x2a2d0",
+            "terminator_bytes": "6f501dd3",
+            "branch_condition": "j -0x2a2d0",
+            "successors": [
+              "0x003fa868"
+            ],
+            "unknown_count": 0
+          }
+        ],
+        "unknown": []
+      },
+      "semantics": "mode = *(u32*)0xe30b0; if mode != 3 return *(u32*)0xe30ac; if mode==3 call 0x4710c6 with stack options; return 2/3. Wakeup calls this helper only for unsigned(reason-12)<=6, i.e. reason12..18; in that branch it subtracts10 unless result==6."
+    }
+  },
+  "globals": [
+    {
+      "addr": "0x000e0be0",
+      "name": "send_headroom_byte",
+      "kind": "copy4",
+      "initial": "0x40",
+      "note": "byte at image 0x942c0 is 0x40; getter 0x48d408/setter 0x48d3fe"
+    },
+    {
+      "addr": "0x000eb2b0",
+      "name": "pending_list_head",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "list head for 0x48d31a; links/count at +0/+4/+8"
+    },
+    {
+      "addr": "0x000eb250",
+      "name": "channel_object_ptr",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "indirect +0x10/+0x1c callbacks"
+    },
+    {
+      "addr": "0x000ebcfc",
+      "name": "queue_gate_flag",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "tested at 0x48dc54"
+    },
+    {
+      "addr": "0x000ebcfd",
+      "name": "header_sequence",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "incremented by 0x48d436"
+    },
+    {
+      "addr": "0x000ec7ec",
+      "name": "tx_semaphore",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "given by 0x48e092"
+    },
+    {
+      "addr": "0x000e1c14",
+      "name": "wakeup_reason_global",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "getter 0x421836; setter 0x421840"
+    },
+    {
+      "addr": "0x000e1c18",
+      "name": "reset_status_byte",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "checked by 0x422432"
+    },
+    {
+      "addr": "0x000e1c7c",
+      "name": "reset_info_struct",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "+0x4 is read at 0x42244a as reset flag"
+    },
+    {
+      "addr": "0x000e30b0",
+      "name": "wakeup_post_adjust_mode",
+      "kind": "bss",
+      "initial": "zero",
+      "note": "read by 0x424ae4"
+    },
+    {
+      "bss_ranges": [
+        {
+          "image_offset": 319850,
+          "start": 1157568,
+          "end": 1169332,
+          "size": 11764
+        },
+        {
+          "image_offset": 319878,
+          "start": 1171168,
+          "end": 1171376,
+          "size": 208
+        },
+        {
+          "image_offset": 319944,
+          "start": 901120,
+          "end": 902144,
+          "size": 1024
+        },
+        {
+          "image_offset": 319972,
+          "start": 920768,
+          "end": 973216,
+          "size": 52448
+        }
+      ]
+    }
+  ]
+}

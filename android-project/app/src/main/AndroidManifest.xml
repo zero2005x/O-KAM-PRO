@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- No READ_MEDIA_IMAGES / READ_MEDIA_VIDEO. The app only ever *writes*
+         to the media store (MediaStore insert of a snapshot or a cloud photo);
+         there is no query, no openInputStream and no picker anywhere in the
+         source, so reading the user's library was never needed. Declaring them
+         asked for access to every photo on the phone to save one.
+
+         Removing them also removes the Android 14 "Selected Photos Access"
+         problem: with no read permission there is no partial-access state to
+         handle. -->
+    <!-- Only useful below API 29: CloudPhotoStore writes through MediaStore
+         from 29 up, and the raw File path is the pre-29 branch. Declaring it
+         for 29-32 granted nothing and made the app look like it wanted legacy
+         storage it never used. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!--
+      No android:roundIcon. It used to point at the same resource as
+      android:icon, which is the one thing it must not do: it tells a launcher
+      that shows round icons "here is my round icon" and then hands it a square
+      one. Every adaptive icon is already masked by the launcher, so on API 26+
+      there is nothing to say; on API 25 a launcher that wants round applies its
+      own mask to android:icon. A separate round asset would only be worth
+      declaring if there were separate round artwork, and there is not.
+    -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OKamPro">
+
+        <!--
+          LoginActivity is the sole public entry point. Every other component
+          is exported="false": they carry a live camera session and must only
+          be reachable from inside the app.
+        -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".DeviceListActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PlaybackActivity"
+            android:configChanges="keyboard|keyboardHidden"
+            android:exported="false" />
+
+        <!-- Cloud event clip playback. HLS (m3u8), so the build carries
+             media3-exoplayer-hls; not exported, launched only from the app. -->
+        <activity
+            android:name=".CloudVideoPlayerActivity"
+            android:theme="@style/Theme.CloudIris.CloudVideo"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:exported="false" />
+        <activity
+            android:name=".DeviceSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CloudEventsActivity"
+            android:exported="false" />
+
+
+        <!--
+          The headless CGI probe (.FwProbeActivity) used to live here, exported.
+          It forwards a caller-supplied CGI to the connected camera, so shipping
+          it exported in production let any installed app drive the camera and
+          write to the app's private dir. It now lives in the debug source set
+          (src/debug), exported only there for ADB-driven firmware research, and
+          is absent from release builds entirely.
+        -->
+
+        <service
+            android:name=".service.P2PConnectionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|dataSync" />
+    </application>
+</manifest>

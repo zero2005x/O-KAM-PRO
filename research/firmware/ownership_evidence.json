@@ -1,0 +1,1134 @@
+{
+  "schema": "okam.hi3861l.ownership.v2",
+  "instruction_contracts": {
+    "w_new_assignment": [
+      {
+        "site": "0x36b8",
+        "expected": "e8ff7024",
+        "actual": "e8ff7024",
+        "matches": true
+      }
+    ],
+    "w_old_assignment": [
+      {
+        "site": "0x3774",
+        "expected": "e8ff7e24",
+        "actual": "e8ff7e24",
+        "matches": true
+      }
+    ],
+    "w_old_list_pop": [
+      {
+        "site": "0x3758",
+        "expected": "fc00238e",
+        "actual": "fc00238e",
+        "matches": true
+      },
+      {
+        "site": "0x3760",
+        "expected": "0d006410",
+        "actual": "0d006410",
+        "matches": true
+      },
+      {
+        "site": "0x3780",
+        "expected": "0000668c",
+        "actual": "0000668c",
+        "matches": true
+      },
+      {
+        "site": "0x3784",
+        "expected": "0400648c",
+        "actual": "0400648c",
+        "matches": true
+      },
+      {
+        "site": "0x3790",
+        "expected": "0400c4ac",
+        "actual": "0400c4ac",
+        "matches": true
+      },
+      {
+        "site": "0x3794",
+        "expected": "000086ac",
+        "actual": "000086ac",
+        "matches": true
+      }
+    ],
+    "w_old_delay_receiver": [
+      {
+        "site": "0x37d8",
+        "expected": "2120c003",
+        "actual": "2120c003",
+        "matches": true
+      }
+    ],
+    "w_old_callback_load": [
+      {
+        "site": "0x37d0",
+        "expected": "1400c28f",
+        "actual": "1400c28f",
+        "matches": true
+      },
+      {
+        "site": "0x37d4",
+        "expected": "09f84000",
+        "actual": "09f84000",
+        "matches": true
+      },
+      {
+        "site": "0x37c0",
+        "expected": "00000000",
+        "actual": "00000000",
+        "matches": true
+      }
+    ],
+    "w_old_null_test": [
+      {
+        "site": "0x37bc",
+        "expected": "0700c013",
+        "actual": "0700c013",
+        "matches": true
+      }
+    ],
+    "w_new_queue_delay": [
+      {
+        "site": "0x37f8",
+        "expected": "18000526",
+        "actual": "18000526",
+        "matches": true
+      }
+    ],
+    "w_new_queue_stores": [
+      {
+        "site": "0x37f0",
+        "expected": "0001238e",
+        "actual": "0001238e",
+        "matches": true
+      },
+      {
+        "site": "0x37f4",
+        "expected": "4000a48f",
+        "actual": "4000a48f",
+        "matches": true
+      },
+      {
+        "site": "0x37fc",
+        "expected": "000125ae",
+        "actual": "000125ae",
+        "matches": true
+      },
+      {
+        "site": "0x3800",
+        "expected": "180004ae",
+        "actual": "180004ae",
+        "matches": true
+      },
+      {
+        "site": "0x3804",
+        "expected": "1c0003ae",
+        "actual": "1c0003ae",
+        "matches": true
+      },
+      {
+        "site": "0x3808",
+        "expected": "000065ac",
+        "actual": "000065ac",
+        "matches": true
+      }
+    ],
+    "constructor_mode0": [
+      {
+        "site": "0x6308",
+        "expected": "1b002016",
+        "actual": "1b002016",
+        "matches": true
+      },
+      {
+        "site": "0x630c",
+        "expected": "01000224",
+        "actual": "01000224",
+        "matches": true
+      },
+      {
+        "site": "0x6310",
+        "expected": "a400428e",
+        "actual": "a400428e",
+        "matches": true
+      },
+      {
+        "site": "0x6314",
+        "expected": "000002ae",
+        "actual": "000002ae",
+        "matches": true
+      },
+      {
+        "site": "0x6318",
+        "expected": "5000428e",
+        "actual": "5000428e",
+        "matches": true
+      },
+      {
+        "site": "0x631c",
+        "expected": "080012ae",
+        "actual": "080012ae",
+        "matches": true
+      },
+      {
+        "site": "0x6320",
+        "expected": "040002ae",
+        "actual": "040002ae",
+        "matches": true
+      },
+      {
+        "site": "0x6324",
+        "expected": "0c0000ae",
+        "actual": "0c0000ae",
+        "matches": true
+      }
+    ],
+    "destructor_binding_store": [
+      {
+        "site": "0x6348",
+        "expected": "0000023c",
+        "actual": "0000023c",
+        "matches": true
+      },
+      {
+        "site": "0x634c",
+        "expected": "fc564224",
+        "actual": "fc564224",
+        "matches": true
+      },
+      {
+        "site": "0x6350",
+        "expected": "140002ae",
+        "actual": "140002ae",
+        "matches": true
+      }
+    ],
+    "destructor_mode0_words": [
+      {
+        "site": "0x56fc",
+        "expected": "49008010",
+        "actual": "49008010",
+        "matches": true
+      },
+      {
+        "site": "0x5700",
+        "expected": "00000000",
+        "actual": "00000000",
+        "matches": true
+      },
+      {
+        "site": "0x5714",
+        "expected": "0c00828c",
+        "actual": "0c00828c",
+        "matches": true
+      },
+      {
+        "site": "0x5718",
+        "expected": "27004010",
+        "actual": "27004010",
+        "matches": true
+      },
+      {
+        "site": "0x571c",
+        "expected": "21808000",
+        "actual": "21808000",
+        "matches": true
+      },
+      {
+        "site": "0x57b8",
+        "expected": "0800848c",
+        "actual": "0800848c",
+        "matches": true
+      },
+      {
+        "site": "0x57bc",
+        "expected": "f6ff8010",
+        "actual": "f6ff8010",
+        "matches": true
+      },
+      {
+        "site": "0x57cc",
+        "expected": "00000000",
+        "actual": "00000000",
+        "matches": true
+      },
+      {
+        "site": "0x57a4",
+        "expected": "21200002",
+        "actual": "21200002",
+        "matches": true
+      },
+      {
+        "site": "0x57b4",
+        "expected": "4800bd27",
+        "actual": "4800bd27",
+        "matches": true
+      },
+      {
+        "site": "0x57e0",
+        "expected": "21200002",
+        "actual": "21200002",
+        "matches": true
+      },
+      {
+        "site": "0x57ec",
+        "expected": "4800bd27",
+        "actual": "4800bd27",
+        "matches": true
+      }
+    ],
+    "destructor_mode1_words": [
+      {
+        "site": "0x5720",
+        "expected": "01000324",
+        "actual": "01000324",
+        "matches": true
+      },
+      {
+        "site": "0x5724",
+        "expected": "32004310",
+        "actual": "32004310",
+        "matches": true
+      },
+      {
+        "site": "0x57f0",
+        "expected": "0000848c",
+        "actual": "0000848c",
+        "matches": true
+      },
+      {
+        "site": "0x57f8",
+        "expected": "f7ff8010",
+        "actual": "f7ff8010",
+        "matches": true
+      },
+      {
+        "site": "0x5804",
+        "expected": "3000b9af",
+        "actual": "3000b9af",
+        "matches": true
+      },
+      {
+        "site": "0x5808",
+        "expected": "3000b98f",
+        "actual": "3000b98f",
+        "matches": true
+      },
+      {
+        "site": "0x5814",
+        "expected": "21200002",
+        "actual": "21200002",
+        "matches": true
+      },
+      {
+        "site": "0x581c",
+        "expected": "08002003",
+        "actual": "08002003",
+        "matches": true
+      },
+      {
+        "site": "0x5820",
+        "expected": "4800bd27",
+        "actual": "4800bd27",
+        "matches": true
+      }
+    ],
+    "cleanup_receiver": [
+      {
+        "site": "0x3a54",
+        "expected": "e8ff7024",
+        "actual": "e8ff7024",
+        "matches": true
+      },
+      {
+        "site": "0x3ab4",
+        "expected": "21200002",
+        "actual": "21200002",
+        "matches": true
+      }
+    ],
+    "cleanup_load": [
+      {
+        "site": "0x3aa4",
+        "expected": "1400028e",
+        "actual": "1400028e",
+        "matches": true
+      },
+      {
+        "site": "0x3ab0",
+        "expected": "09f84000",
+        "actual": "09f84000",
+        "matches": true
+      }
+    ]
+  },
+  "reference_source": {
+    "url": "https://raw.githubusercontent.com/torvalds/linux/v3.10/net/core/skbuff.c",
+    "functions": [
+      "consume_skb",
+      "__skb_clone",
+      "skb_release_data"
+    ],
+    "level": "public source-family comparison; exact target kernel implementation unproved"
+  },
+  "reference_examples": {
+    "unknown": {
+      "users_before": null,
+      "semantics_assumed": false,
+      "users_after": null,
+      "object_live_after": null,
+      "effect": "unknown-reference-lifetime",
+      "basis": "Linux v3.10 source-family, isolated consume; target ABI unproved",
+      "backing_effect": "not modeled; distinct skb objects may share backing"
+    },
+    "users1": {
+      "users_before": 1,
+      "semantics_assumed": true,
+      "users_after": 0,
+      "object_live_after": false,
+      "effect": "last-reference-release",
+      "basis": "Linux v3.10 source-family, isolated consume; target ABI unproved",
+      "backing_effect": "not modeled; distinct skb objects may share backing"
+    },
+    "users2": {
+      "users_before": 2,
+      "semantics_assumed": true,
+      "users_after": 1,
+      "object_live_after": true,
+      "effect": "retained-reference",
+      "basis": "Linux v3.10 source-family, isolated consume; target ABI unproved",
+      "backing_effect": "not modeled; distinct skb objects may share backing"
+    }
+  },
+  "inputs": {
+    "module": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko",
+      "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441",
+      "size": 110149
+    }
+  },
+  "objects": {
+    "W_new": {
+      "assignment": {
+        "section_offset": "0x36b8",
+        "bytes": "e8ff7024",
+        "word": "0x2470ffe8",
+        "text": "addiu $16, $3, -24",
+        "op": 9,
+        "fn": 40,
+        "rs": 3,
+        "rt": 16,
+        "rd": 31,
+        "simm": -24,
+        "branch_target": null
+      },
+      "queue_sentinel": {
+        "section_offset": "0x37f4",
+        "bytes": "4000a48f",
+        "word": "0x8fa40040",
+        "text": "lw $4, 64($29)",
+        "op": 35,
+        "fn": 0,
+        "rs": 29,
+        "rt": 4,
+        "rd": 0,
+        "simm": 64,
+        "branch_target": null
+      },
+      "queue_node": {
+        "section_offset": "0x37f8",
+        "bytes": "18000526",
+        "word": "0x26050018",
+        "text": "addiu $5, $16, 24",
+        "op": 9,
+        "fn": 24,
+        "rs": 16,
+        "rt": 5,
+        "rd": 0,
+        "simm": 24,
+        "branch_target": null
+      },
+      "queue_head": {
+        "section_offset": "0x37fc",
+        "bytes": "000125ae",
+        "word": "0xae250100",
+        "text": "sw $5, 256($17)",
+        "op": 43,
+        "fn": 0,
+        "rs": 17,
+        "rt": 5,
+        "rd": 0,
+        "simm": 256,
+        "branch_target": null
+      },
+      "queue_prev": {
+        "section_offset": "0x3800",
+        "bytes": "180004ae",
+        "word": "0xae040018",
+        "text": "sw $4, 24($16)",
+        "op": 43,
+        "fn": 24,
+        "rs": 16,
+        "rt": 4,
+        "rd": 0,
+        "simm": 24,
+        "branch_target": null
+      },
+      "queue_next": {
+        "section_offset": "0x3804",
+        "bytes": "1c0003ae",
+        "word": "0xae03001c",
+        "text": "sw $3, 28($16)",
+        "op": 43,
+        "fn": 28,
+        "rs": 16,
+        "rt": 3,
+        "rd": 0,
+        "simm": 28,
+        "branch_target": null
+      },
+      "fields": {
+        "W+0": "S_new.data",
+        "W+4": "S_new.len",
+        "W+8": "S_new",
+        "W+0xc": 0,
+        "W+0x14": "hcc_adapt_mem_free"
+      },
+      "status": "current local-list wrapper; freshness and disjointness are assumptions"
+    },
+    "W_old": {
+      "list_head_load": {
+        "section_offset": "0x3758",
+        "bytes": "fc00238e",
+        "word": "0x8e2300fc",
+        "text": "lw $3, 252($17)",
+        "op": 35,
+        "fn": 60,
+        "rs": 17,
+        "rt": 3,
+        "rd": 0,
+        "simm": 252,
+        "branch_target": null
+      },
+      "sentinel_compare": {
+        "section_offset": "0x3760",
+        "bytes": "0d006410",
+        "word": "0x1064000d",
+        "text": "beq $3, $4, 13",
+        "op": 4,
+        "fn": 13,
+        "rs": 3,
+        "rt": 4,
+        "rd": 0,
+        "simm": 13,
+        "branch_target": "0x3798"
+      },
+      "empty_clear_fp": {
+        "section_offset": "0x3764",
+        "bytes": "21f00000",
+        "word": "0xf021",
+        "text": "addu",
+        "op": 0,
+        "fn": 33,
+        "rs": 0,
+        "rt": 0,
+        "rd": 30,
+        "simm": -4063,
+        "branch_target": null
+      },
+      "nonempty_branch": {
+        "section_offset": "0x3768",
+        "bytes": "0b006010",
+        "word": "0x1060000b",
+        "text": "beq $3, $0, 11",
+        "op": 4,
+        "fn": 11,
+        "rs": 3,
+        "rt": 0,
+        "rd": 0,
+        "simm": 11,
+        "branch_target": "0x3798"
+      },
+      "node_to_wrapper": {
+        "section_offset": "0x3774",
+        "bytes": "e8ff7e24",
+        "word": "0x247effe8",
+        "text": "addiu $30, $3, -24",
+        "op": 9,
+        "fn": 40,
+        "rs": 3,
+        "rt": 30,
+        "rd": 31,
+        "simm": -24,
+        "branch_target": null
+      },
+      "count_decrement": {
+        "section_offset": "0x3778",
+        "bytes": "ffff8424",
+        "word": "0x2484ffff",
+        "text": "addiu $4, $4, -1",
+        "op": 9,
+        "fn": 63,
+        "rs": 4,
+        "rt": 4,
+        "rd": 31,
+        "simm": -1,
+        "branch_target": null
+      },
+      "unlink_next": {
+        "section_offset": "0x3790",
+        "bytes": "0400c4ac",
+        "word": "0xacc40004",
+        "text": "sw $4, 4($6)",
+        "op": 43,
+        "fn": 4,
+        "rs": 6,
+        "rt": 4,
+        "rd": 0,
+        "simm": 4,
+        "branch_target": null
+      },
+      "unlink_prev": {
+        "section_offset": "0x3794",
+        "bytes": "000086ac",
+        "word": "0xac860000",
+        "text": "sw $6, 0($4)",
+        "op": 43,
+        "fn": 0,
+        "rs": 4,
+        "rt": 6,
+        "rd": 0,
+        "simm": 0,
+        "branch_target": null
+      },
+      "null_test": {
+        "section_offset": "0x37bc",
+        "bytes": "0700c013",
+        "word": "0x13c00007",
+        "text": "beq $30, $0, 7",
+        "op": 4,
+        "fn": 7,
+        "rs": 30,
+        "rt": 0,
+        "rd": 0,
+        "simm": 7,
+        "branch_target": "0x37dc"
+      },
+      "callback_load": {
+        "section_offset": "0x37d0",
+        "bytes": "1400c28f",
+        "word": "0x8fc20014",
+        "text": "lw $2, 20($30)",
+        "op": 35,
+        "fn": 20,
+        "rs": 30,
+        "rt": 2,
+        "rd": 0,
+        "simm": 20,
+        "branch_target": null
+      },
+      "callback_call": {
+        "section_offset": "0x37d4",
+        "bytes": "09f84000",
+        "word": "0x40f809",
+        "text": "jalr $2",
+        "op": 0,
+        "fn": 9,
+        "rs": 2,
+        "rt": 0,
+        "rd": 31,
+        "simm": -2039,
+        "branch_target": null
+      },
+      "callback_arg_delay": {
+        "section_offset": "0x37d8",
+        "bytes": "2120c003",
+        "word": "0x3c02021",
+        "text": "addu",
+        "op": 0,
+        "fn": 33,
+        "rs": 30,
+        "rt": 0,
+        "rd": 4,
+        "simm": 8225,
+        "branch_target": null
+      },
+      "receiver": "W_old = node-0x18; delay a0=W_old",
+      "fields": {
+        "W_old+0": "S_old.data",
+        "W_old+4": "S_old.len",
+        "W_old+8": "S_old",
+        "W_old+0xc": "S_old mode",
+        "W_old+0x14": "constructor-bound hcc_adapt_mem_free"
+      },
+      "status": "evicted queue wrapper; destructor target receives W_old, not W_new"
+    },
+    "W_cleanup": {
+      "branch": {
+        "section_offset": "0x3644",
+        "bytes": "f4004014",
+        "word": "0x144000f4",
+        "text": "bne $2, $0, 244",
+        "op": 5,
+        "fn": 52,
+        "rs": 2,
+        "rt": 0,
+        "rd": 0,
+        "simm": 244,
+        "branch_target": "0x3a18"
+      },
+      "target": "0x3a18",
+      "wrapper_assignment": {
+        "section_offset": "0x3a54",
+        "bytes": "e8ff7024",
+        "word": "0x2470ffe8",
+        "text": "addiu $16, $3, -24",
+        "op": 9,
+        "fn": 40,
+        "rs": 3,
+        "rt": 16,
+        "rd": 31,
+        "simm": -24,
+        "branch_target": null
+      },
+      "callback_load": {
+        "section_offset": "0x3aa4",
+        "bytes": "1400028e",
+        "word": "0x8e020014",
+        "text": "lw $2, 20($16)",
+        "op": 35,
+        "fn": 20,
+        "rs": 16,
+        "rt": 2,
+        "rd": 0,
+        "simm": 20,
+        "branch_target": null
+      },
+      "callback_call": {
+        "section_offset": "0x3ab0",
+        "bytes": "09f84000",
+        "word": "0x40f809",
+        "text": "jalr $2",
+        "op": 0,
+        "fn": 9,
+        "rs": 2,
+        "rt": 0,
+        "rd": 31,
+        "simm": -2039,
+        "branch_target": null
+      },
+      "callback_arg_delay": {
+        "section_offset": "0x3ab4",
+        "bytes": "21200002",
+        "word": "0x2002021",
+        "text": "addu",
+        "op": 0,
+        "fn": 33,
+        "rs": 16,
+        "rt": 0,
+        "rd": 4,
+        "simm": 8225,
+        "branch_target": null
+      },
+      "receiver": "W_cleanup",
+      "effect": "destructor/cleanup; no queue/parser on this path"
+    },
+    "S_new": {
+      "owner": "W_new",
+      "fields": [
+        "data=W_new+0",
+        "len=W_new+4"
+      ],
+      "status": "liveness and backing stability at parser remain conditional"
+    },
+    "S_old": {
+      "owner": "W_old",
+      "fields": [
+        "data=W_old+0",
+        "len=W_old+4"
+      ],
+      "status": "consumed by mode0 destructor on eviction"
+    }
+  },
+  "stages": [
+    {
+      "stage": "new",
+      "wrapper": "W_new",
+      "skb": "S_new",
+      "status": "constructor mode0"
+    },
+    {
+      "stage": "pending temporary list",
+      "wrapper": "W_new",
+      "skb": "S_new",
+      "status": "local RX list; not yet queue"
+    },
+    {
+      "stage": "RX queue",
+      "wrapper": "W_new",
+      "skb": "S_new",
+      "status": "queued at W_new+0x18/0x1c; W_new fields not rewritten"
+    },
+    {
+      "stage": "evicted",
+      "wrapper": "W_old",
+      "skb": "S_old",
+      "status": "W_old popped from handler list; W_old != W_new only under ownership conditions"
+    },
+    {
+      "stage": "cleanup",
+      "wrapper": "W_cleanup",
+      "skb": "S_cleanup",
+      "status": "transfer error; destructor; no parser"
+    },
+    {
+      "stage": "parser",
+      "wrapper": "W_new",
+      "skb": "S_new",
+      "status": "type1/mode0 entry guard excludes callback; parser then writes S+0x50/+0xa4"
+    }
+  ],
+  "destructor": {
+    "symbol": "hcc_adapt_mem_free",
+    "section_offset": "0x56fc",
+    "binding": {
+      "reference": {
+        "section": ".text",
+        "offset": 22268,
+        "symbol_index": 2,
+        "symbol": "",
+        "addend": 22268
+      },
+      "resolved_names": [
+        "hcc_adapt_mem_free"
+      ],
+      "store": "0x6350: W+0x14",
+      "status": "constructor-bound local target; future pointer preservation remains conditional"
+    },
+    "mode0": {
+      "condition": "W+0xc == 0",
+      "skb_load": {
+        "section_offset": "0x57b8",
+        "bytes": "0800848c",
+        "word": "0x8c840008",
+        "text": "lw $4, 8($4)",
+        "op": 35,
+        "fn": 8,
+        "rs": 4,
+        "rt": 4,
+        "rd": 0,
+        "simm": 8,
+        "branch_target": null
+      },
+      "skb_null_test": {
+        "section_offset": "0x57bc",
+        "bytes": "f6ff8010",
+        "word": "0x1080fff6",
+        "text": "beq $4, $0, -10",
+        "op": 4,
+        "fn": 54,
+        "rs": 4,
+        "rt": 0,
+        "rd": 31,
+        "simm": -10,
+        "branch_target": "0x5798"
+      },
+      "consume_skb": {
+        "section_offset": "0x57c8",
+        "bytes": "09f84000",
+        "word": "0x40f809",
+        "text": "jalr $2",
+        "op": 0,
+        "fn": 9,
+        "rs": 2,
+        "rt": 0,
+        "rd": 31,
+        "simm": -2039,
+        "branch_target": null
+      },
+      "kfree_wrapper": "0x57d0/0x57e8 tail",
+      "effect": "consume_skb(W+8) if non-null; kfree(W); return",
+      "scope": "callee-local release/return; caller continuation is separate"
+    },
+    "mode1": {
+      "condition": "W+0xc == 1",
+      "data_load": {
+        "section_offset": "0x57f0",
+        "bytes": "0000848c",
+        "word": "0x8c840000",
+        "text": "lw $4, 0($4)",
+        "op": 35,
+        "fn": 0,
+        "rs": 4,
+        "rt": 4,
+        "rd": 0,
+        "simm": 0,
+        "branch_target": null
+      },
+      "kfree_data_call": {
+        "section_offset": "0x5800",
+        "bytes": "09f82003",
+        "word": "0x320f809",
+        "text": "jalr $25",
+        "op": 0,
+        "fn": 9,
+        "rs": 25,
+        "rt": 0,
+        "rd": 31,
+        "simm": -2039,
+        "branch_target": null
+      },
+      "kfree_w0": "0x57f0 load /0x5800 call",
+      "kfree_wrapper": "0x581c tail after data free; null-data branch0x57f8 to0x57d8 then0x57e8",
+      "effect": "kfree(W+0) if non-null at 0x5800; kfree(W) via 0x581c or null-data tail0x57e8; return",
+      "scope": "callee-local release/return; caller continuation is separate"
+    },
+    "other": {
+      "condition": "W+0xc not 0/1",
+      "effect": "log; kfree(W); return",
+      "scope": "callee-local return; caller continuation is separate"
+    },
+    "null": {
+      "condition": "W == 0",
+      "effect": "return",
+      "scope": "callee-local return; caller continuation is separate"
+    },
+    "call_contracts": {
+      "consume_skb": {
+        "hi": "0x57c0",
+        "lo": "0x57c4",
+        "call": "0x57c8",
+        "symbol": "consume_skb",
+        "register": 2,
+        "tail": false,
+        "matches": true
+      },
+      "kfree_wrapper_nonnull_skb": {
+        "hi": "0x57d0",
+        "lo": "0x57d4",
+        "call": "0x57e8",
+        "symbol": "kfree",
+        "register": 25,
+        "tail": true,
+        "matches": true
+      },
+      "kfree_wrapper_null_skb": {
+        "hi": "0x57a0",
+        "lo": "0x57ac",
+        "call": "0x57b0",
+        "symbol": "kfree",
+        "register": 25,
+        "tail": true,
+        "matches": true
+      },
+      "kfree_mode1_data": {
+        "hi": "0x57f4",
+        "lo": "0x57fc",
+        "call": "0x5800",
+        "symbol": "kfree",
+        "register": 25,
+        "tail": false,
+        "matches": true
+      }
+    },
+    "effect_provenance": "callee-local instruction/relocation contract plus manual API effect summaries; not a CFG interpreter"
+  },
+  "cleanup": {
+    "branch": {
+      "section_offset": "0x3644",
+      "bytes": "f4004014",
+      "word": "0x144000f4",
+      "text": "bne $2, $0, 244",
+      "op": 5,
+      "fn": 52,
+      "rs": 2,
+      "rt": 0,
+      "rd": 0,
+      "simm": 244,
+      "branch_target": "0x3a18"
+    },
+    "target": "0x3a18",
+    "wrapper_assignment": {
+      "section_offset": "0x3a54",
+      "bytes": "e8ff7024",
+      "word": "0x2470ffe8",
+      "text": "addiu $16, $3, -24",
+      "op": 9,
+      "fn": 40,
+      "rs": 3,
+      "rt": 16,
+      "rd": 31,
+      "simm": -24,
+      "branch_target": null
+    },
+    "callback_load": {
+      "section_offset": "0x3aa4",
+      "bytes": "1400028e",
+      "word": "0x8e020014",
+      "text": "lw $2, 20($16)",
+      "op": 35,
+      "fn": 20,
+      "rs": 16,
+      "rt": 2,
+      "rd": 0,
+      "simm": 20,
+      "branch_target": null
+    },
+    "callback_call": {
+      "section_offset": "0x3ab0",
+      "bytes": "09f84000",
+      "word": "0x40f809",
+      "text": "jalr $2",
+      "op": 0,
+      "fn": 9,
+      "rs": 2,
+      "rt": 0,
+      "rd": 31,
+      "simm": -2039,
+      "branch_target": null
+    },
+    "callback_arg_delay": {
+      "section_offset": "0x3ab4",
+      "bytes": "21200002",
+      "word": "0x2002021",
+      "text": "addu",
+      "op": 0,
+      "fn": 33,
+      "rs": 16,
+      "rt": 0,
+      "rd": 4,
+      "simm": 8225,
+      "branch_target": null
+    },
+    "receiver": "W_cleanup",
+    "effect": "destructor/cleanup; no queue/parser on this path"
+  },
+  "parser_guards": {
+    "type1_mode0": {
+      "type": 1,
+      "mode": 0,
+      "next_pc": "0x5e10",
+      "callback_reached": false,
+      "call_site": null,
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4",
+        "0x5e04",
+        "0x5e08",
+        "0x5e0c"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    },
+    "type3_mode0": {
+      "type": 3,
+      "mode": 0,
+      "next_pc": "0x5dd8",
+      "callback_reached": true,
+      "call_site": "0x5ddc",
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    },
+    "type1_mode1": {
+      "type": 1,
+      "mode": 1,
+      "next_pc": "0x5ec4",
+      "callback_reached": true,
+      "call_site": "0x5ec8",
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4",
+        "0x5e04",
+        "0x5e08",
+        "0x5e0c"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    },
+    "type0_mode0": {
+      "type": 0,
+      "mode": 0,
+      "next_pc": "0x5e10",
+      "callback_reached": false,
+      "call_site": null,
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4",
+        "0x5e04",
+        "0x5e08",
+        "0x5e0c"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    }
+  },
+  "ownership_conditions": [
+    "W_new is a freshly allocated wrapper and is not simultaneously present in handler+0xfc queue",
+    "local RX list and handler RX queue are disjoint; W_old node is removed before destructor",
+    "W_old != W_new",
+    "S_old != S_new (distinct skb objects; this alone does not prove distinct backing)",
+    "live backing and no destructive alias/callback effects remain separately assumed",
+    "W+0x14 callback pointer remains hcc_adapt_mem_free",
+    "handler queue mutation is sufficiently serialized/exclusive",
+    "consume_skb/kfree and MMC kernel ABI behave as assumed"
+  ],
+  "checks": {
+    "w_new_assignment": true,
+    "w_old_assignment": true,
+    "w_old_list_pop": true,
+    "w_old_delay_receiver": true,
+    "w_old_callback_load": true,
+    "w_old_null_test": true,
+    "w_new_queue_delay": true,
+    "w_new_queue_stores": true,
+    "constructor_mode0": true,
+    "destructor_binding_store": true,
+    "destructor_mode0_words": true,
+    "destructor_mode1_words": true,
+    "cleanup_receiver": true,
+    "cleanup_load": true,
+    "module_sha256": true,
+    "destructor_binding": true,
+    "destructor_mode0": true,
+    "destructor_mode1": true,
+    "cleanup_target": true,
+    "parser_type1_mode0_no_callback": true,
+    "parser_type3_callback": true,
+    "parser_mode1_callback": true
+  },
+  "ownership_status": "conditional: W_old != W_new and S_old != S_new are ownership conditions, not proved by local list code",
+  "unconditional": false,
+  "limitations": [
+    "No runtime/wire; queue atomicity and concurrent reuse remain assumptions.",
+    "W_old/W_new separation depends on fresh allocation and disjoint local/queue lists.",
+    "External consume_skb/kfree and MMC/kernel effects are ABI assumptions.",
+    "consume_skb releases a reference under public Linux semantics; shared S alone is not proof of invalidation.",
+    "S_old != S_new does not prove separate backing; users and dataref are different lifetime domains.",
+    "Callee return is not global parser nonreachability; cleanup injection models invalid reuse, not a real CFG edge.",
+    "Parser guard proof is entry-only; type/mode preservation from constructor to entry remains conditional."
+  ]
+}

@@ -1,0 +1,307 @@
+# Device and account material collected for local reverse engineering.
+research/private/
+
+# Original proprietary APKs and generated decompiler output.
+research/apk/original/
+research/decompiled/
+
+# Extracted binaries and cloned reference material (large / third-party).
+research/analysis/
+research/reference/
+research/tools/
+
+# Throwaway reverse-engineering probes in tools/.
+#
+# The leading underscore is this project's existing convention for one-off
+# scratch scripts, and these are exactly that: ad-hoc Frida hooks, CGI probes
+# and key-probing experiments written to answer a single question during the
+# reverse-engineering phase. They were never meant to be maintained code.
+#
+# They are ignored for a concrete reason beyond tidiness: most of them inline
+# the camera's device identifier and the phone's serial, which the bridge
+# repo's own rules forbid committing ("Never add or commit credentials, camera
+# identifiers, service parameters, ... not in code, tests, docs, logs, or
+# commit messages"). Treating them like the other raw research material --
+# research/private/, research/analysis/ -- is the consistent fix.
+#
+# Consequence, recorded deliberately: these files are now untracked, so a fresh
+# clone will not have them. docs/APP_SECURITY_REVIEW.md 7.5 lists them for
+# reference only (as plain text, not links). If any of them later turns into a
+# tool worth keeping, rename it without the underscore and it becomes tracked
+# automatically.
+tools/_*.py
+
+# Stock firmware images and rooting artifacts.
+downloads/
+*.img
+
+# Android build output and local SDK configuration.
+.gradle/
+**/build/
+
+# Kotlin compiler session/scratch output (android-project/.kotlin).
+# Build artefact: it changes on every build and must never be committed.
+.kotlin/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Build-time configuration for the Android app: the vendor SDK wake constants
+# are injected from here at build time instead of being written into the source.
+# The tracked template is android-project/secrets.properties.example.
+android-project/secrets.properties
+# Signing configuration for sign-release.sh. Holds keystore location and
+# passwords; the tracked template is android-project/signing.properties.example.
+android-project/signing.properties
+
+# ---------------------------------------------------------------------------
+# Added 2026-09-11.
+# ---------------------------------------------------------------------------
+
+# Python bytecode caches. Without this, importing any tool leaves untracked
+# __pycache__ trees behind (the project has Python in tools/ and research/).
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments. .venv-frida/ alone is ~230 MB of installed wheels and
+# must never be committed; recreate it from docs/linux-venv-packages.txt.
+# The .venv-*/ glob also covers purpose-specific envs such as .venv-face/.
+.venv-*/
+.venv/
+venv/
+env/
+
+# Credentials. The project keeps real device/account material out of the repo;
+# these patterns catch the common shapes if one is ever dropped outside the
+# already-ignored research/private/ and research/analysis/ trees.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets.local.json
+.okam_test_creds.json
+
+# ADB baseline snapshots contain device serials, account identifiers and
+# captured traffic (see README "資料處理"). Remove this line if a particular
+# snapshot is meant to be published.
+adb-snapshot-*/
+
+# Proprietary vendor blobs: the stock firmware image, the decompressed kernel
+# and rootfs, and the extracted rootfs. The analysis scripts in the same
+# directory (lzo_decomp.py, restore_rootfs_modes.py, ...) stay tracked.
+research/firmware/*.bin
+research/firmware/rootfs_extract/
+
+# Third-party prebuilt binaries kept locally (frida-server, APatch image).
+# Moved out of the repository root on 2026-09-25 -- they are device deployment
+# artefacts, not project-level files. The bare names stay too, so a copy dropped
+# back at the root is still ignored.
+frida-server-*
+research/device-artifacts/
+apatch_patched_*.img
+
+# Face-recognition model weights (research/face-bench). Hundreds of MB, and the
+# InsightFace buffalo_* weights carry a non-commercial research licence, so they
+# must not be redistributed by committing them. Re-fetch with bench_latency.py.
+research/face-bench/models/
+research/face-bench/imgs/
+
+# Bulk third-party downloads (papers, HTML snapshots, TIFF figures) kept while
+# researching. The *reports* in these directories stay tracked.
+research/lrfr-notes/*.pdf
+research/lrfr-notes/*.html
+research/lrfr-notes/*.tif
+research/lrfr-notes/*.txt
+research/lrfr-notes/*.json
+research/lrfr-notes/kfig_*
+research/lrfr-notes/kn_fig*
+research/lrfr-notes/knoche*
+research/lrfr-notes/crop_*
+research/lrfr-notes/teaser_*
+research/lrfr-notes/lfw_*
+research/lrfr-notes/grad_*
+research/lrfr-notes/fig3a_*
+research/lrfr-notes/dive_*
+research/lrfr-notes/*.png
+research/lrfr-notes/pdfs/
+research/lrfr-notes/scface_ex/
+research/tw-privacy/raw/
+
+# okam-watch runtime state: the biometric gallery, the event database and the
+# captured crops. All of it is personal data -- never commit it. config.json is
+# ignored too because it holds camera identifiers and notification endpoints;
+# config.example.json is the tracked template.
+# TLS material. tools/okam-watch/make-tls-cert.sh writes here by default when
+# run from a checkout. `*.key` above already covers the private keys; this
+# covers the directory, so the CA certificate and the re-issue scaffolding do
+# not get committed either. ca.key is the one file in this project whose leak
+# cannot be undone by rotating something -- it is the trust anchor every device
+# has already installed.
+tools/okam-watch/tls/
+tools/okam-watch/state/
+tools/okam-watch/config.json
+
+# okam-hub runtime. config.toml holds the camera RTSP password and S3 keys;
+# state/ holds clips, snapshots and the event DB; .cache/ holds the downloaded
+# mediamtx/minio binaries and smoke-test data.
+tools/okam-hub/config.toml
+tools/okam-hub/state/
+tools/okam-hub/.cache/
+tools/okam-hub/.venv/
+
+# Cloud-account credentials for the Eye4 API (email + password), used by
+# okam_cloud_photos.py and the cloud event trigger. The tracked template is
+# tools/okam_cloud_photos.conf.example. Without this line a filled-in copy
+# would be committed the first time anyone ran `git add -A`.
+tools/okam_cloud_photos.conf
+tools/okam-watch/__pycache__/
+
+# Editor and OS noise.
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+
+# Tool caches.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------------------
+# Added 2026-09-13, at `git init` time.
+#
+# The first pass counted 702 files at 996 MB. These two accounted for 994 MB of
+# it: a third-party clone and a binary JDK distribution. Both are reproducible
+# from their upstreams, neither is this project's work, and committing the JDK
+# would also mean redistributing it under terms this repo does not carry.
+# ---------------------------------------------------------------------------
+
+# Vendored Ingenic T31 SDK: 648 MB, and it carries its own 638 MB .git. Left
+# untracked for the same reason as research/reference/ -- it is a third-party
+# clone kept locally for reference, not project source. Ignoring the whole
+# directory also avoids the nested-.git trap: `git add` turns a directory
+# containing .git into a gitlink, which without a .gitmodules entry is a
+# submodule entry that no clone can resolve.
+research/ingenic-t31-sdk/
+
+# ---------------------------------------------------------------------------
+# Added 2026-09-16, at the re-init after the secret scrub.
+#
+# The pre-scrub history is kept on disk as .git-pre-scrub-backup/ so nothing is
+# destroyed before the new repository is verified. It must stay untracked for
+# two reasons: it is the old, secret-bearing history, and it is a directory
+# containing its own .git, which `git add` would turn into an unresolvable
+# gitlink. See docs/FILE_INDEX.md 8.1.
+# ---------------------------------------------------------------------------
+.git-pre-scrub-backup/
+
+# Bundled Temurin JDK 21 (linux-x64), 346 MB. This path used to hold the
+# Windows JDK; the migration replaced it in place, and
+# android-project/build-and-test-download.sh reaches it through the
+# tools/jdk21/current symlink. Recreate by extracting a Temurin 21.0.12.1+1
+# linux-x64 build there and re-pointing `current` --
+# docs/MIGRATION_LINUX.md 3.2 records the exact version and how it was verified.
+android-project/tools/jdk21/
+
+# 2026-09-25 重建歷史時產生的備份與暫存（不可進版控）
+git-history-backup-*.tar.gz
+.git-nested-backup/
+.git-rebuild/
+
+# Arming the secret-scan escape hatch is a local act; see
+# tools/secret-scan/okam-secret-bypass-budget.json.example.
+tools/secret-scan/okam-secret-bypass-budget.json
+
+# Runtime session state. `:memory:.ses` was written on 2026-09-13 by a tool that
+# used SQLite's :memory: DSN as a file name; it carries only a millisecond
+# timestamp and a session UUID, nothing that cannot be regenerated. Untracked
+# 2026-09-25 (file kept on disk). A leading colon also makes git read the path
+# as a pathspec magic, which broke `git add` during the history rebuild.
+:memory:.ses
+*.ses
+
+# ---------------------------------------------------------------------------
+# Added 2026-09-27, for the video production set (docs/video-production/).
+#
+# `dist/` holds the eight finished MP4s, the SRTs and the thumbnails that will
+# be uploaded. They are deliverables, not source: 289 MB of binary that no
+# clone needs, and the repository's rule is that large generated output lives
+# outside git with its absolute path recorded. The build recreates them from
+# `scenes/` and the content-addressed TTS cache; see BUILD.md.
+# ---------------------------------------------------------------------------
+docs/video-production/dist/
+
+# The build's own virtualenv. Same reasoning as the other venvs above: a local
+# Python environment, reproducible from requirements.txt.
+docs/video-production/.venv-tts/
+
+# Byte-compiled pipeline modules.
+docs/video-production/__pycache__/
+docs/video-production/lib/__pycache__/
+
+# ---------------------------------------------------------------------------
+# Public-release safety guards (proprietary binaries, firmware builds, certs,
+# live camera media, third-party fonts and SDK objects).
+# ---------------------------------------------------------------------------
+
+# Proprietary vendor P2P .so binaries extracted via android-project/extract-vendor-libs.sh.
+android-project/app/src/main/jniLibs/arm64-v8a/*.so
+
+# Experimental firmware build outputs & stock-derived OTA images.
+firmware/dist/
+firmware/t31z/build/
+firmware/hi3861l/build/
+firmware/**/__pycache__/
+
+# Extracted vendor firmware slices (including subdirectories under research/firmware/).
+research/firmware/**/*.bin
+research/firmware/**/*.lzma
+research/firmware/**/*.lzo
+
+# Live camera media captures (never commit real household video/audio/images).
+research/firmware/live/*.jpg
+research/firmware/live/*.jpeg
+research/firmware/live/*.png
+research/firmware/live/*.mp4
+research/firmware/live/*.hevc
+research/firmware/live/*.wav
+
+# Upstream OpenHarmony reference headers/objects (re-fetch via source_manifest.json).
+research/firmware/rom_abi_sources/openharmony-v3.2-beta1/objects/
+research/firmware/rom_abi_sources/openharmony-v3.2-beta1/include/
+research/firmware/rom_abi_sources/openharmony-v3.2-beta1/driver/
+research/firmware/rom_abi_sources/openharmony-v3.2-beta1/license/
+
+# Third-party font binaries (re-fetch via docs/video-production/fonts/README.md).
+docs/video-production/fonts/*.ttf
+docs/video-production/fonts/*.otf
+docs/video-production/fonts/.uuid
+
+# Local-only private denylist for video QA (never commit real names or serials).
+docs/video-production/qa_private_denylist.txt
+
+# Eclipse / VS Code RedHat Java IDE metadata.
+.project
+.classpath
+.settings/
+
+# Local certificates & tool test audio/configs.
+*.crt
+tools/okam-hub/auto.crt
+tools/okam-doorbell/doorbell.json
+tools/okam-doorbell/shots_test/*.wav
+tools/okam-bot/bot.json
+

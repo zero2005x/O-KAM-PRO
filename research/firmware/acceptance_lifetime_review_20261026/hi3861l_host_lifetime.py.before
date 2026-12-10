@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Local mode0 wrapper lifetime and SG evidence for hichannel.ko.
+
+ET_REL section offsets, never runtime VAs.  This helper records exact wrapper
+field writers/readers on the reviewed RX chain, the SG source fields, and the
+failure/queue boundaries.  It does not execute target code or kernel APIs.
+"""
+from __future__ import annotations
+import argparse, hashlib, json, struct, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hi3861l_sdio_host_consumer as h
+import hi3861l_wrapper_identity as wi
+
+KO = HERE / "rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko"
+OUT = HERE / "host_lifetime_evidence.json"
+KO_SHA = "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441"
+
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+
+
+def insns(obj, name):
+    f = h.function_slice(obj, name)
+    return f, {i["addr"]: i for i in h.disassemble(f)}
+
+
+def stores(obj, name, reg, offsets, start=None):
+    f, ins = insns(obj, name)
+    out = []
+    for a, i in ins.items():
+        if start is not None and a < start:
+            continue
+        if i["op"] == 0x2B and i["rs"] == reg and i["simm"] in offsets:
+            off = a - f["module_addr"]
+            out.append({"function": name, "section_offset": hex(a),
+                        "bytes": f["bytes"][off:off+4].hex(),
+                        "text": i["text"], "offset": i["simm"]})
+    return out
+
+
+def reads(obj, name, reg, offsets, start=None):
+    f, ins = insns(obj, name)
+    out = []
+    for a, i in ins.items():
+        if start is not None and a < start:
+            continue
+        if i["op"] == 0x23 and i["rs"] == reg and i["simm"] in offsets:
+            off = a - f["module_addr"]
+            out.append({"function": name, "section_offset": hex(a),
+                        "bytes": f["bytes"][off:off+4].hex(),
+                        "text": i["text"], "offset": i["simm"]})
+    return out
+
+
+def reloc_name(obj, addr, typ):
+    r = h.reloc_at(obj, addr)
+    return None if not r else {"symbol": r["sym_name"], "type": r["type"],
+                               "ok": r["type"] == typ}
+
+
+def analyze(ko: bytes, allow_mutated: bool = False) -> dict:
+    if sha(ko) != KO_SHA and not allow_mutated:
+        raise ValueError("module SHA mismatch")
+    obj = h.parse_elf32(ko)
+    try:
+        wid = wi.analyze(ko)
+    except ValueError as e:
+        wid = {"checks": {}, "error": str(e)}
+
+    # Constructor mode0: exact load/store slice.
+    try:
+        conv = wi.conversion_mode0(obj)
+    except ValueError as e:
+        conv = {"mode": -1, "identity": False, "header_pointer": None,
+                "original_data": None, "netbuf": None, "length": None, "error": str(e)}
+    # skb_put(skb, span) and conversion(skb,0) in hcc_adapt_alloc_unc_buf.
+    put_hi = h.reloc_at(obj, 0x6428); put_lo = h.reloc_at(obj, 0x642C)
+    conv_hi = h.reloc_at(obj, 0x6438); conv_lo = h.reloc_at(obj, 0x6440)
+    skb_put_ok = (put_hi and put_lo and put_hi["sym_name"] == "skb_put"
+                  and put_lo["sym_name"] == "skb_put")
+    conv_call_ok = (conv_hi and conv_lo and conv_hi["sym_name"] == "hcc_structure_conversion"
+                    and conv_lo["sym_name"] == "hcc_structure_conversion")
+
+    # Reviewed post-constructor wrapper field writers (offsets 0,4,8).
+    field_stores = []
+    field_stores += stores(obj, "oal_sdio_build_rx_list", 17, {0, 4, 8}, start=0x98BC)
+    field_stores += stores(obj, "hcc_transfer_rx_data_handler", 16, {0, 4, 8}, start=0x36B8)
+    field_stores += stores(obj, "hcc_transfer_rx_handler", 17, {0, 4, 8}, start=0x1F74)
+    field_stores += stores(obj, "hcc_adapt_rx_data_process", 4, {0, 4, 8})
+    field_stores += stores(obj, "hcc_adapt_rx_data_process", 16, {0, 4, 8}, start=0x5E0C)
+
+    # List-node stores are not payload-field writers, but are recorded.
+    list_stores = []
+    list_stores += stores(obj, "oal_sdio_build_rx_list", 17, {0x18, 0x1C}, start=0x98BC)
+    list_stores += stores(obj, "hcc_transfer_rx_data_handler", 16, {0x18, 0x1C}, start=0x36B8)
+    list_stores += stores(obj, "hcc_transfer_rx_handler", 17, {0x18, 0x1C}, start=0x1F74)
+
+    # SG path: transfer_list count0 -> sglist -> transfer_scatt -> mmc.
+    hcc_f, hcc_i = insns(obj, "hcc_transfer_rx_data_handler")
+    # a2 is set in the delay slot at 0x3640: move $6,$zero (bytes 21300000)
+    count0_bytes = hcc_f["bytes"][0x3640-hcc_f["module_addr"]:0x3640-hcc_f["module_addr"]+4].hex()
+    count0 = count0_bytes == "21300000"
+
+    sg = {}
+    sgf, sgi = insns(obj, "oal_sdio_tranfer_sglist_memory")
+    for a, off, label in [(0x94F0, -0x18, "destination"), (0x9500, -0x14, "length")]:
+        j = sgi[a]
+        o = a - sgf["module_addr"]
+        sg[label] = {"section_offset": hex(a), "bytes": sgf["bytes"][o:o+4].hex(),
+                     "text": j["text"], "offset": j["simm"]}
+    sgf, sgi = insns(obj, "oal_sdio_tranfer_sglist_memory")
+    sg_checks = {
+        "destination_address_align4": sgi[0x94F4]["text"].startswith("andi $4, $8, 3"),
+        "length_align32": sgi[0x9504]["text"].startswith("andi $2, $9, 31"),
+        "total_sum": (sgi[0x9590]["op"] == 0 and sgi[0x9590]["fn"] == 0x21 and
+                      sgi[0x9590]["rd"] == 12 and sgi[0x9590]["rs"] == 12 and sgi[0x9590]["rt"] == 9),
+        "total_store": sgi[0x95B4]["text"].startswith("sw $12, 24($29)"),
+    }
+    # Call target: named reloc at 0x95B8/0x95C4.
+    sg_call = (h.reloc_at(obj, 0x95A8) or {}).get("sym_name")
+    scatt = h.function_slice(obj, "oal_sdio_transfer_scatt")
+    sci = {i["addr"]: i for i in h.disassemble(scatt)}
+    scatt_pad = {
+        "threshold_512": (sci[0x8F60]["op"] == 0x0B and sci[0x8F60]["rs"] == 17 and
+                          sci[0x8F60]["rt"] == 2 and sci[0x8F60]["imm"] == 512),
+        "align512_add": (sci[0x8F70]["op"] == 0x09 and sci[0x8F70]["rs"] == 17 and
+                         sci[0x8F70]["rt"] == 20 and sci[0x8F70]["simm"] == 511),
+        "pad_len": (sci[0x8F7C]["op"] == 0 and sci[0x8F7C]["fn"] == 0x23 and
+                    sci[0x8F7C]["rd"] == 17 and sci[0x8F7C]["rs"] == 20 and sci[0x8F7C]["rt"] == 17),
+        "extra_entry": (sci[0x8F88]["op"] == 0x09 and sci[0x8F88]["rs"] == 18 and
+                        sci[0x8F88]["rt"] == 30 and sci[0x8F88]["simm"] == 1),
+    }
+    mmc_call = (h.reloc_at(obj, 0x90DC) or {}).get("sym_name")
+    mmc = h.function_slice(obj, "oal_mmc_io_rw_scat_extended")
+    mci = {i["addr"]: i for i in h.disassemble(mmc)}
+    mmc_wait = (h.reloc_at(obj, 0x8D98) or {}).get("sym_name")
+    # no sdio_readsb in the SG request builder
+    sg_named = [r["sym_name"] for r in obj["relocs"]
+                if mmc["module_addr"] <= r["offset"] < mmc["module_addr"] + mmc["symbol"]["size"]
+                or scatt["module_addr"] <= r["offset"] < scatt["module_addr"] + scatt["symbol"]["size"]]
+
+    # Queue and parser reads.
+    queue = {"header_read": reads(obj, "hcc_transfer_rx_data_handler", 16, {0})[:1],
+             "parser_header": reads(obj, "hcc_adapt_rx_data_process", 4, {0})[:1],
+             "parser_netbuf": reads(obj, "hcc_adapt_rx_data_process", 16, {8})[:1],
+             "parser_len": reads(obj, "hcc_adapt_rx_data_process", 17, {0x50})[:1],
+             "parser_data": reads(obj, "hcc_adapt_rx_data_process", 17, {0xA4})[:1]}
+    failure = {"branch_site": "0x3644", "bytes": hcc_f["bytes"][0x3644-hcc_f["module_addr"]:0x3644-hcc_f["module_addr"]+4].hex(),
+               "text": hcc_i[0x3644]["text"], "target": "0x3a18"}
+
+    allocf, alli = insns(obj, "hcc_adapt_alloc_unc_buf")
+    skb_put_args = {
+        "skb_in_a0": alli[0x6424]["rd"] == 4 and alli[0x6424]["rs"] == 2,
+        "span_in_a1_delay": alli[0x6434]["rd"] == 5 and alli[0x6434]["rs"] == 16,
+        "call_rs2": alli[0x6430]["op"] == 0 and alli[0x6430]["fn"] == 9 and alli[0x6430]["rs"] == 2,
+    }
+    conv_args = {
+        "skb_in_a0": alli[0x643C]["rd"] == 4 and alli[0x643C]["rs"] == 17,
+        "mode0_in_a1_delay": alli[0x6448]["rd"] == 5 and alli[0x6448]["rs"] == 0,
+        "call_rs2": alli[0x6444]["op"] == 0 and alli[0x6444]["fn"] == 9 and alli[0x6444]["rs"] == 2,
+    }
+    delays = {
+        "hcc_transfer_count_delay": {"site": "0x363c", "delay": "0x3640", "bytes": count0_bytes},
+        "skb_put_delay": {"site": "0x6430", "delay": "0x6434", "a1_rs": alli[0x6434]["rs"]},
+        "conversion_delay": {"site": "0x6444", "delay": "0x6448", "a1_rs": alli[0x6448]["rs"]},
+        "sg_call_delay": {"site": "0x95c8", "delay": "0x95cc", "a0_rd": sgi[0x95CC]["rd"], "a0_rs": sgi[0x95CC]["rs"]},
+        "scatt_call_delay": {"site": "0x90fc", "delay": "0x9100", "a0_rd": sci[0x9100]["rd"], "a0_rs": sci[0x9100]["rs"]},
+    }
+
+    checks = {
+        "module_sha256": sha(ko) == KO_SHA,
+        "wrapper_identity_local": all(wid["checks"].values()),
+        "constructor_mode0": conv["mode"] == 0 and conv["identity"],
+        "constructor_header_equals_skb_data": conv["mode"] == 0 and conv["header_pointer"] == conv["original_data"],
+        "constructor_netbuf": conv["netbuf"] == 0x120000,
+        "constructor_length_is_skb_len": conv["length"] == 96,
+        "skb_put_call": bool(skb_put_ok),
+        "skb_put_args": all(skb_put_args.values()),
+        "conversion_call_mode0": bool(conv_call_ok) and conv["mode"] == 0,
+        "conversion_args_mode0": all(conv_args.values()),
+        "no_post_constructor_payload_field_stores": not field_stores,
+        "list_node_stores_only": bool(list_stores) and all(x["offset"] in (0x18, 0x1C) for x in list_stores),
+        "sg_destination_is_wrapper0": sg["destination"]["offset"] == -0x18,
+        "sg_length_is_wrapper4": sg["length"]["offset"] == -0x14,
+        "sg_call": sg_call == "oal_sdio_transfer_scatt",
+        "mmc_call": mmc_call == "oal_mmc_io_rw_scat_extended" and mmc_wait == "mmc_wait_for_req",
+        "sg_total_sum": all(sg_checks.values()),
+        "sg_scatt_padding": all(scatt_pad.values()),
+        "sg_no_sdio_readsb": not any("sdio_readsb" in x for x in sg_named),
+        "hcc_transfer_count0": count0,
+        "queue_header_read": bool(queue["header_read"]),
+        "delay_slots": all(v.get("delay") for v in delays.values()),
+        "parser_header_read": bool(queue["parser_header"]),
+        "parser_netbuf_read": bool(queue["parser_netbuf"]),
+        "parser_len_read": bool(queue["parser_len"]),
+        "parser_data_read": bool(queue["parser_data"]),
+        "failure_branch": failure["text"].startswith("bne $2, $0") and failure["target"] == "0x3a18",
+    }
+    return {
+        "schema": "okam.hi3861l.host_lifetime.v1",
+        "inputs": {"module": {"path": str(KO), "sha256": sha(ko), "size": len(ko)}},
+        "coordinates": {"mode0_constructor": "0x6310..0x6324",
+                        "alloc": "hcc_adapt_alloc_unc_buf 0x63e4; skb_put 0x6430; conversion 0x6444",
+                        "build_list": "0x9818; callback 0x98a8/0x98b0; list node 0x98e0",
+                        "transfer_list": "0x965c; count0 tail 0x96a8/0x96b4",
+                        "sglist": "0x945c; fields 0x94f0/0x9500; sum 0x9590",
+                        "transfer_scatt": "0x8f04; pad 0x8f60/0x8f70/0x8f7c/0x8f88",
+                        "mmc": "0x8c08; mmc_wait_for_req 0x8d98",
+                        "queue": "0x37f0..0x3818; parser 0x5da4"},
+        "constructor": conv,
+        "call_arguments": {"skb_put": skb_put_args, "conversion": conv_args},
+        "delay_slots": delays,
+        "post_constructor_payload_field_stores": field_stores,
+        "list_node_stores": list_stores,
+        "sg": {"destination": sg["destination"], "length": sg["length"],
+               "checks": sg_checks, "scatter_call": sg_call,
+               "scatt_padding": scatt_pad, "mmc_call": mmc_call,
+               "mmc_wait": mmc_wait, "sg_named_relocations": sg_named,
+               "path": "hcc_transfer a2=0 -> transfer_list count0 -> sglist -> transfer_scatt -> mmc_wait_for_req",
+               "destination_source": "wrapper+0 (skb.data at constructor)",
+               "length_source": "wrapper+4 (skb.len after skb_put(span))",
+               "total_source": "sum of wrapper+4 over list entries; transfer_scatt adds align4/512 padding"},
+        "queue": queue,
+        "failure": failure,
+        "coverage": {"functions": ["hcc_structure_conversion", "hcc_adapt_alloc_unc_buf",
+                                    "oal_sdio_build_rx_list", "hcc_transfer_rx_data_handler",
+                                    "hcc_transfer_rx_handler", "oal_sdio_transfer_list",
+                                    "oal_sdio_tranfer_sglist_memory", "oal_sdio_transfer_scatt",
+                                    "oal_mmc_io_rw_scat_extended", "hcc_adapt_rx_data_process"],
+                     "scope": "exact reviewed functions/ranges; not a whole-module alias/invariance proof"},
+        "checks": checks,
+        "limitations": [
+            "No runtime/wire; kernel ABI and DMA behavior are assumptions.",
+            "The scan covers the exact reviewed RX-chain functions, not every module alias.",
+            "mode0 only; mode1 and commit_memory paths are separate.",
+            "SG destination alignment of skb.data is a kernel allocator assumption; SG code rejects unaligned pointers.",
+        ],
+    }
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ko", default=str(KO)); ap.add_argument("--json", default=str(OUT))
+    ap.add_argument("--force-check-failure", action="store_true")
+    a = ap.parse_args(argv)
+    ev = analyze(Path(a.ko).read_bytes())
+    if a.force_check_failure: ev["checks"]["forced_failure"] = False
+    Path(a.json).write_text(json.dumps(ev, indent=2, ensure_ascii=False) + "\n")
+    print(json.dumps({"checks": ev["checks"], "stores": len(ev["post_constructor_payload_field_stores"]),
+                      "sg": ev["sg"]["path"]}, indent=2))
+    return 0 if all(ev["checks"].values()) else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

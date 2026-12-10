@@ -1,0 +1,16 @@
+{
+  "poll_seconds": 15,
+  "cooldown_seconds": 120,
+  "save_dir": "doorbell_shots",
+  "llm": {
+    "provider": "mock",
+    "reply": "你好,有人在家,請稍等一下。"
+  },
+  "tts": {
+    "provider": "windows",
+    "voice": "auto"
+  },
+  "notify": {
+    "ntfy": {"server": "https://ntfy.sh", "topic": "CHANGE_ME_NTFY_TOPIC"}
+  }
+}

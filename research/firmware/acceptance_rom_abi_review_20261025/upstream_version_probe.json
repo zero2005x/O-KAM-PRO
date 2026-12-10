@@ -1,0 +1,98 @@
+[
+  {
+    "tag": "OpenHarmony-v3.2-Beta1",
+    "commit": "18aff8b7b1cad5023cc1b5ef09096dccf82b80c5",
+    "file": "hi_sdio_device.h",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/18aff8b7b1cad5023cc1b5ef09096dccf82b80c5/hi3861v100/sdk_liteos/include/hi_sdio_device.h",
+    "sha256": "020b1fa8628d1cb1ef851bcb89b3808c8dbc11279aa37454b3847b24f26aa7bd",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Beta1",
+    "commit": "18aff8b7b1cad5023cc1b5ef09096dccf82b80c5",
+    "file": "sdio_device.h",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/18aff8b7b1cad5023cc1b5ef09096dccf82b80c5/hi3861v100/sdk_liteos/platform/drivers/sdio/sdio_device.h",
+    "sha256": "605d6f92981da3492d169b2417a9b2113a3e6b09cc206c8252f5fdcb1972a0a6",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Beta1",
+    "commit": "18aff8b7b1cad5023cc1b5ef09096dccf82b80c5",
+    "file": "libsdio.a",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/18aff8b7b1cad5023cc1b5ef09096dccf82b80c5/hi3861v100/sdk_liteos/build/libs/libsdio.a",
+    "sha256": "f6a9800765c14ffcf94795846be97e0411c37824c3db105d53d1ce3801f1b779",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Beta1",
+    "commit": "18aff8b7b1cad5023cc1b5ef09096dccf82b80c5",
+    "file": "libbsp_base.o",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/18aff8b7b1cad5023cc1b5ef09096dccf82b80c5/hi3861v100/sdk_liteos/build/libs/libbsp_base.o",
+    "sha256": "62df2ac63be1ea647ee28b4b99ee38e51e08b455c8ebc14d9e3991640456a565",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Release",
+    "commit": "8d277d5cf33d0704e1bed9fa547c469be473b7d9",
+    "file": "hi_sdio_device.h",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/8d277d5cf33d0704e1bed9fa547c469be473b7d9/hi3861v100/sdk_liteos/include/hi_sdio_device.h",
+    "sha256": "020b1fa8628d1cb1ef851bcb89b3808c8dbc11279aa37454b3847b24f26aa7bd",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Release",
+    "commit": "8d277d5cf33d0704e1bed9fa547c469be473b7d9",
+    "file": "sdio_device.h",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/8d277d5cf33d0704e1bed9fa547c469be473b7d9/hi3861v100/sdk_liteos/platform/drivers/sdio/sdio_device.h",
+    "sha256": "605d6f92981da3492d169b2417a9b2113a3e6b09cc206c8252f5fdcb1972a0a6",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Release",
+    "commit": "8d277d5cf33d0704e1bed9fa547c469be473b7d9",
+    "file": "libsdio.a",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/8d277d5cf33d0704e1bed9fa547c469be473b7d9/hi3861v100/sdk_liteos/build/libs/libsdio.a",
+    "sha256": "f6a9800765c14ffcf94795846be97e0411c37824c3db105d53d1ce3801f1b779",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v3.2-Release",
+    "commit": "8d277d5cf33d0704e1bed9fa547c469be473b7d9",
+    "file": "libbsp_base.o",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/8d277d5cf33d0704e1bed9fa547c469be473b7d9/hi3861v100/sdk_liteos/build/libs/libbsp_base.o",
+    "sha256": "62df2ac63be1ea647ee28b4b99ee38e51e08b455c8ebc14d9e3991640456a565",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v5.0.0-Release",
+    "commit": "e7706d5d1b33f03c676164f501edc452828c8f68",
+    "file": "hi_sdio_device.h",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/e7706d5d1b33f03c676164f501edc452828c8f68/hi3861v100/sdk_liteos/include/hi_sdio_device.h",
+    "sha256": "020b1fa8628d1cb1ef851bcb89b3808c8dbc11279aa37454b3847b24f26aa7bd",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v5.0.0-Release",
+    "commit": "e7706d5d1b33f03c676164f501edc452828c8f68",
+    "file": "sdio_device.h",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/e7706d5d1b33f03c676164f501edc452828c8f68/hi3861v100/sdk_liteos/platform/drivers/sdio/sdio_device.h",
+    "sha256": "605d6f92981da3492d169b2417a9b2113a3e6b09cc206c8252f5fdcb1972a0a6",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v5.0.0-Release",
+    "commit": "e7706d5d1b33f03c676164f501edc452828c8f68",
+    "file": "libsdio.a",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/e7706d5d1b33f03c676164f501edc452828c8f68/hi3861v100/sdk_liteos/build/libs/libsdio.a",
+    "sha256": "f6a9800765c14ffcf94795846be97e0411c37824c3db105d53d1ce3801f1b779",
+    "matches": true
+  },
+  {
+    "tag": "OpenHarmony-v5.0.0-Release",
+    "commit": "e7706d5d1b33f03c676164f501edc452828c8f68",
+    "file": "libbsp_base.o",
+    "url": "https://gitee.com/openharmony/device_soc_hisilicon/raw/e7706d5d1b33f03c676164f501edc452828c8f68/hi3861v100/sdk_liteos/build/libs/libbsp_base.o",
+    "sha256": "62df2ac63be1ea647ee28b4b99ee38e51e08b455c8ebc14d9e3991640456a565",
+    "matches": true
+  }
+]

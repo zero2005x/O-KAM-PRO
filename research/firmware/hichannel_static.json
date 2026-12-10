@@ -1,0 +1,734 @@
+{
+  "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko",
+  "size": 110149,
+  "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441",
+  "identity_ok": true,
+  "expected": {
+    "size": 110149,
+    "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441"
+  },
+  "elf_type": "ET_REL",
+  "sections": [
+    {
+      "index": 0,
+      "name": "NULL",
+      "type": "00000000",
+      "addr": "000000",
+      "off": "000000",
+      "size": "00"
+    },
+    {
+      "index": 1,
+      "name": ".note.gnu.build-id",
+      "type": "NOTE",
+      "addr": "00000000",
+      "off": "000034",
+      "size": "000024"
+    },
+    {
+      "index": 2,
+      "name": ".text",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "000060",
+      "size": "00c3d0"
+    },
+    {
+      "index": 3,
+      "name": ".rel.text",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "010e18",
+      "size": "005318"
+    },
+    {
+      "index": 4,
+      "name": ".init.text",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00c430",
+      "size": "0002b4"
+    },
+    {
+      "index": 5,
+      "name": ".rel.init.text",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "016130",
+      "size": "000168"
+    },
+    {
+      "index": 6,
+      "name": ".exit.text",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00c6e4",
+      "size": "00004c"
+    },
+    {
+      "index": 7,
+      "name": ".rel.exit.text",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "016298",
+      "size": "000040"
+    },
+    {
+      "index": 8,
+      "name": "__ksymtab",
+      "type": "PROGBITS",
+      "addr": "0000004c",
+      "off": "00c730",
+      "size": "000060"
+    },
+    {
+      "index": 9,
+      "name": ".rel__ksymtab",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "0162d8",
+      "size": "0000c0"
+    },
+    {
+      "index": 10,
+      "name": ".reginfo",
+      "type": "MIPS_REGINFO",
+      "addr": "00000000",
+      "off": "00c790",
+      "size": "000018"
+    },
+    {
+      "index": 11,
+      "name": ".rodata",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00c7b0",
+      "size": "000740"
+    },
+    {
+      "index": 12,
+      "name": ".rel.rodata",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "016398",
+      "size": "000060"
+    },
+    {
+      "index": 13,
+      "name": ".rodata.str1.4",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00cef0",
+      "size": "001e50"
+    },
+    {
+      "index": 14,
+      "name": ".modinfo",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00ed40",
+      "size": "000138"
+    },
+    {
+      "index": 15,
+      "name": "__ksymtab_strings",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00ee78",
+      "size": "00008d"
+    },
+    {
+      "index": 16,
+      "name": "__param",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00ef08",
+      "size": "000010"
+    },
+    {
+      "index": 17,
+      "name": ".rel__param",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "0163f8",
+      "size": "000018"
+    },
+    {
+      "index": 18,
+      "name": ".data",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00ef20",
+      "size": "0001a0"
+    },
+    {
+      "index": 19,
+      "name": ".rel.data",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "016410",
+      "size": "000100"
+    },
+    {
+      "index": 20,
+      "name": ".gnu.linkonce.this_module",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00f0c0",
+      "size": "000138"
+    },
+    {
+      "index": 21,
+      "name": ".rel.gnu.linkonce.this_module",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "016510",
+      "size": "000010"
+    },
+    {
+      "index": 22,
+      "name": ".sbss",
+      "type": "NOBITS",
+      "addr": "00000000",
+      "off": "00f1f8",
+      "size": "000000"
+    },
+    {
+      "index": 23,
+      "name": ".bss",
+      "type": "NOBITS",
+      "addr": "00000000",
+      "off": "00f200",
+      "size": "000080"
+    },
+    {
+      "index": 24,
+      "name": ".comment",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00f200",
+      "size": "000353"
+    },
+    {
+      "index": 25,
+      "name": ".pdr",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "00f554",
+      "size": "0012a0"
+    },
+    {
+      "index": 26,
+      "name": ".rel.pdr",
+      "type": "REL",
+      "addr": "00000000",
+      "off": "016520",
+      "size": "0004a8"
+    },
+    {
+      "index": 27,
+      "name": ".gnu.attributes",
+      "type": "GNU_ATTRIBUTES",
+      "addr": "00000000",
+      "off": "0107f4",
+      "size": "000010"
+    },
+    {
+      "index": 28,
+      "name": ".mdebug.abi32",
+      "type": "PROGBITS",
+      "addr": "00000000",
+      "off": "010804",
+      "size": "000000"
+    },
+    {
+      "index": 29,
+      "name": ".shstrtab",
+      "type": "STRTAB",
+      "addr": "00000000",
+      "off": "010804",
+      "size": "000112"
+    },
+    {
+      "index": 30,
+      "name": ".symtab",
+      "type": "SYMTAB",
+      "addr": "00000000",
+      "off": "0169c8",
+      "size": "0026d0"
+    },
+    {
+      "index": 31,
+      "name": ".strtab",
+      "type": "STRTAB",
+      "addr": "00000000",
+      "off": "019098",
+      "size": "001dad"
+    }
+  ],
+  "key_symbols": [
+    {
+      "value": 5248,
+      "size": 716,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "oal_recieve_user_msg"
+    },
+    {
+      "value": 23972,
+      "size": 1256,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "hcc_adapt_rx_data_process"
+    },
+    {
+      "value": 25972,
+      "size": 176,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "hcc_tx_hcc_hdr_init"
+    },
+    {
+      "value": 32912,
+      "size": 548,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "oal_sdio_send_msg"
+    },
+    {
+      "value": 13612,
+      "size": 1628,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "hcc_transfer_rx_data_handler"
+    },
+    {
+      "value": 9788,
+      "size": 3116,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "hcc_host_proc_tx_queue"
+    },
+    {
+      "value": 5964,
+      "size": 772,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "oal_send_user_msg"
+    },
+    {
+      "value": 0,
+      "size": 0,
+      "type": "NOTYPE",
+      "ndx": "UND",
+      "name": "__netlink_kernel_create"
+    },
+    {
+      "value": 26148,
+      "size": 868,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "hcc_tx_data_adapt"
+    },
+    {
+      "value": 6736,
+      "size": 432,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "oal_netlink_init"
+    },
+    {
+      "value": 0,
+      "size": 0,
+      "type": "NOTYPE",
+      "ndx": "UND",
+      "name": "netlink_unicast"
+    },
+    {
+      "value": 9140,
+      "size": 452,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "hcc_send_descr_control_data"
+    },
+    {
+      "value": 7168,
+      "size": 216,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "oal_netlink_deinit"
+    },
+    {
+      "value": 38492,
+      "size": 444,
+      "type": "FUNC",
+      "ndx": "2",
+      "name": "oal_sdio_transfer_list"
+    }
+  ],
+  "key_relocations": [
+    {
+      "offset": 2684,
+      "info": "0001c905",
+      "type": "R_MIPS_HI16",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 2704,
+      "info": "0001c906",
+      "type": "R_MIPS_LO16",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 3284,
+      "info": "0001c905",
+      "type": "R_MIPS_HI16",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 3304,
+      "info": "0001c906",
+      "type": "R_MIPS_LO16",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 5536,
+      "info": "0001c905",
+      "type": "R_MIPS_HI16",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 5560,
+      "info": "0001c906",
+      "type": "R_MIPS_LO16",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 6200,
+      "info": "00020105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 0,
+      "symbol": "netlink_unicast"
+    },
+    {
+      "offset": 6208,
+      "info": "00020106",
+      "type": "R_MIPS_LO16",
+      "sym_value": 0,
+      "symbol": "netlink_unicast"
+    },
+    {
+      "offset": 6780,
+      "info": "0001c705",
+      "type": "R_MIPS_HI16",
+      "sym_value": 0,
+      "symbol": "__netlink_kernel_create"
+    },
+    {
+      "offset": 6796,
+      "info": "0001c706",
+      "type": "R_MIPS_LO16",
+      "sym_value": 0,
+      "symbol": "__netlink_kernel_create"
+    },
+    {
+      "offset": 7544,
+      "info": "0001a905",
+      "type": "R_MIPS_HI16",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 7548,
+      "info": "0001a906",
+      "type": "R_MIPS_LO16",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 9412,
+      "info": "00025505",
+      "type": "R_MIPS_HI16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 12456,
+      "info": "00025505",
+      "type": "R_MIPS_HI16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 9420,
+      "info": "00025506",
+      "type": "R_MIPS_LO16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 9596,
+      "info": "00021105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 9140,
+      "symbol": "hcc_send_descr_control_data"
+    },
+    {
+      "offset": 9616,
+      "info": "00021106",
+      "type": "R_MIPS_LO16",
+      "sym_value": 9140,
+      "symbol": "hcc_send_descr_control_data"
+    },
+    {
+      "offset": 10356,
+      "info": "00021105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 9140,
+      "symbol": "hcc_send_descr_control_data"
+    },
+    {
+      "offset": 10368,
+      "info": "00021106",
+      "type": "R_MIPS_LO16",
+      "sym_value": 9140,
+      "symbol": "hcc_send_descr_control_data"
+    },
+    {
+      "offset": 11204,
+      "info": "00025505",
+      "type": "R_MIPS_HI16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 11216,
+      "info": "00025506",
+      "type": "R_MIPS_LO16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 13876,
+      "info": "00025505",
+      "type": "R_MIPS_HI16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 13880,
+      "info": "00025506",
+      "type": "R_MIPS_LO16",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    },
+    {
+      "offset": 17728,
+      "info": "0001a905",
+      "type": "R_MIPS_HI16",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 18036,
+      "info": "0001a906",
+      "type": "R_MIPS_LO16",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 19412,
+      "info": "0001bb05",
+      "type": "R_MIPS_HI16",
+      "sym_value": 9788,
+      "symbol": "hcc_host_proc_tx_queue"
+    },
+    {
+      "offset": 19416,
+      "info": "0001bb06",
+      "type": "R_MIPS_LO16",
+      "sym_value": 9788,
+      "symbol": "hcc_host_proc_tx_queue"
+    },
+    {
+      "offset": 19952,
+      "info": "0001bb05",
+      "type": "R_MIPS_HI16",
+      "sym_value": 9788,
+      "symbol": "hcc_host_proc_tx_queue"
+    },
+    {
+      "offset": 19956,
+      "info": "0001bb06",
+      "type": "R_MIPS_LO16",
+      "sym_value": 9788,
+      "symbol": "hcc_host_proc_tx_queue"
+    },
+    {
+      "offset": 24372,
+      "info": "0001c105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 5964,
+      "symbol": "oal_send_user_msg"
+    },
+    {
+      "offset": 24376,
+      "info": "0001c106",
+      "type": "R_MIPS_LO16",
+      "sym_value": 5964,
+      "symbol": "oal_send_user_msg"
+    },
+    {
+      "offset": 33572,
+      "info": "0001a905",
+      "type": "R_MIPS_HI16",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 33608,
+      "info": "0001a906",
+      "type": "R_MIPS_LO16",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 152,
+      "info": "0001cb05",
+      "type": "R_MIPS_HI16",
+      "sym_value": 6736,
+      "symbol": "oal_netlink_init"
+    },
+    {
+      "offset": 156,
+      "info": "0001cb06",
+      "type": "R_MIPS_LO16",
+      "sym_value": 6736,
+      "symbol": "oal_netlink_init"
+    },
+    {
+      "offset": 636,
+      "info": "00022105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 7168,
+      "symbol": "oal_netlink_deinit"
+    },
+    {
+      "offset": 388,
+      "info": "00022105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 7168,
+      "symbol": "oal_netlink_deinit"
+    },
+    {
+      "offset": 640,
+      "info": "00022106",
+      "type": "R_MIPS_LO16",
+      "sym_value": 7168,
+      "symbol": "oal_netlink_deinit"
+    },
+    {
+      "offset": 60,
+      "info": "00022105",
+      "type": "R_MIPS_HI16",
+      "sym_value": 7168,
+      "symbol": "oal_netlink_deinit"
+    },
+    {
+      "offset": 64,
+      "info": "00022106",
+      "type": "R_MIPS_LO16",
+      "sym_value": 7168,
+      "symbol": "oal_netlink_deinit"
+    },
+    {
+      "offset": 276,
+      "info": "0001b302",
+      "type": "R_MIPS_32",
+      "sym_value": 13612,
+      "symbol": "hcc_transfer_rx_data_handler"
+    },
+    {
+      "offset": 992,
+      "info": "0001c102",
+      "type": "R_MIPS_32",
+      "sym_value": 5964,
+      "symbol": "oal_send_user_msg"
+    },
+    {
+      "offset": 1024,
+      "info": "0001cb02",
+      "type": "R_MIPS_32",
+      "sym_value": 6736,
+      "symbol": "oal_netlink_init"
+    },
+    {
+      "offset": 1056,
+      "info": "00022102",
+      "type": "R_MIPS_32",
+      "sym_value": 7168,
+      "symbol": "oal_netlink_deinit"
+    },
+    {
+      "offset": 1504,
+      "info": "00021102",
+      "type": "R_MIPS_32",
+      "sym_value": 9140,
+      "symbol": "hcc_send_descr_control_data"
+    },
+    {
+      "offset": 1664,
+      "info": "0001bb02",
+      "type": "R_MIPS_32",
+      "sym_value": 9788,
+      "symbol": "hcc_host_proc_tx_queue"
+    },
+    {
+      "offset": 1888,
+      "info": "0001b302",
+      "type": "R_MIPS_32",
+      "sym_value": 13612,
+      "symbol": "hcc_transfer_rx_data_handler"
+    },
+    {
+      "offset": 2752,
+      "info": "00019f02",
+      "type": "R_MIPS_32",
+      "sym_value": 25972,
+      "symbol": "hcc_tx_hcc_hdr_init"
+    },
+    {
+      "offset": 2784,
+      "info": "0001c902",
+      "type": "R_MIPS_32",
+      "sym_value": 26148,
+      "symbol": "hcc_tx_data_adapt"
+    },
+    {
+      "offset": 3648,
+      "info": "0001a902",
+      "type": "R_MIPS_32",
+      "sym_value": 32912,
+      "symbol": "oal_sdio_send_msg"
+    },
+    {
+      "offset": 4000,
+      "info": "00025502",
+      "type": "R_MIPS_32",
+      "sym_value": 38492,
+      "symbol": "oal_sdio_transfer_list"
+    }
+  ],
+  "netlink_cfg_input": "0x00001480",
+  "netlink_cfg_input_is_oal_recieve_user_msg": true,
+  "limitations": [
+    "ET_REL section offsets, not runtime virtual addresses",
+    "readelf metadata only; no instruction semantics in this script"
+  ]
+}

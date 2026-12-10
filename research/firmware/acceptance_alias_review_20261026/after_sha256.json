@@ -1,0 +1,13 @@
+{
+  "research/firmware/hi3861l_alias_effects.py": "8bea8f96b59ca5b061466b08053aad2a67a08a341c9556b476265299207d4746",
+  "research/firmware/hi3861l_payload_roundtrip.py": "39899c702b06fbb81aa228b9fa4d9bf52935b1195e7e33be73f7d0f5b1ba45f7",
+  "research/firmware/tests/test_hi3861l_payload_roundtrip.py": "891daafc06df175971e99b780fa8d1d1070a1325753b251538f7b2162c50c405",
+  "research/firmware/alias_effects_evidence.json": "0cff7590f2d0a6084fb7aa6303a053e58a4ba869b88582d2bb2ab81ee0ecc312",
+  "research/firmware/payload_roundtrip_evidence.json": "5faf451a84ea097cf13ef39a0791b01ff76a0de134f29634c3984d7b9d01f04c",
+  "docs/HI3861L_PAYLOAD_ROUNDTRIP.md": "0450b96700411cb7509b03084c7419afb01cb8d6e1993df4da925c4eeeecf683",
+  "docs/HI3861L_ALIAS_ACCEPTANCE_2026-10-26.md": "f10d2c49a17cd28d95e89e2fb802a9ecde6a98ca2d14a3ab18fc9d0de7232595",
+  "docs/HI3861L_OWNERSHIP_CORRECTION_PROMPT_2026-10-26.md": "a3f42754d5f0e2422351defa67272ebfd8b70ebb3c26d92bfd543164e376babc",
+  "docs/AGENT_HANDOFF.md": "c73fd2f871227d73ecc756b64a62337165e99932661288bdd3b7102d7c8b7a6d",
+  "docs/HI3861L_LIFETIME_ACCEPTANCE_2026-10-26.md": "c43d4e8b9ddd628a66f655067cd170eb599833e5eb74b87be48944e9d002930b",
+  "docs/HI3861L_ALIAS_CORRECTION_PROMPT_2026-10-26.md": "5baaada7e1fb645a52a4f89a188f3d47d6bf3ff533365a531a1b26772dd6136c"
+}

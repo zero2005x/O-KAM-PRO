@@ -1,0 +1,553 @@
+{
+  "schema": "okam.hi3861l.alias_effects.v2",
+  "inputs": {
+    "module": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko",
+      "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441",
+      "size": 110149
+    }
+  },
+  "direct_store_scan": {
+    "field_stores": [],
+    "scope": "SW only, chosen base registers and exact offsets; no alias/SB/SH/callee proof",
+    "status": "local-direct-scan-only"
+  },
+  "checkpoints": [
+    {
+      "checkpoint": "constructor_exit",
+      "L2": [
+        "W0=*(S+0xa4)",
+        "W4=*(S+0x50)",
+        "W8=S",
+        "W12=0"
+      ],
+      "status": "L2 local",
+      "unknown": []
+    },
+    {
+      "checkpoint": "sg_entry",
+      "L2": [
+        "W0 destination",
+        "W4 length"
+      ],
+      "status": "L2 direct source reads; alias/callee effects before SG not fully discharged",
+      "unknown": [
+        "unknown callback/callee could have written W before SG; not covered by fixed-register scan"
+      ]
+    },
+    {
+      "checkpoint": "queue_entry",
+      "L2": [
+        "selected direct queue stores to W+0x18/+0x1c"
+      ],
+      "status": "conditional",
+      "unknown": [
+        "W+0x14 callback on error path; queue concurrency"
+      ]
+    },
+    {
+      "checkpoint": "parser_entry",
+      "L2": [
+        "parser reads W0/W8",
+        "parser writes S+0x50/S+0xa4"
+      ],
+      "status": "conditional",
+      "unknown": [
+        "callback binding/preservation; at entry type1 and mode0 both parser callback guards are false",
+        "external sink ABI"
+      ]
+    }
+  ],
+  "unknown_edges": [
+    {
+      "edge": "hcc_adapt_rx_data_process: W+0x14 indirect call",
+      "site": "0x5ddc",
+      "load_site": "0x5dd8",
+      "receiver": "W_current",
+      "guard": "type>=3 at parser entry",
+      "instructions": [
+        {
+          "site": "0x5dd8",
+          "bytes": "1400828c",
+          "text": "lw $2, 20($4)"
+        },
+        {
+          "site": "0x5ddc",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x5de0",
+          "bytes": "00000000",
+          "text": "sll $0, $0, 0"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    },
+    {
+      "edge": "hcc_adapt_rx_data_process: W+0x14 indirect call",
+      "site": "0x5ec8",
+      "load_site": "0x5ec4",
+      "receiver": "W_current",
+      "guard": "W.mode!=0 after type<3; not a short-buffer guard",
+      "instructions": [
+        {
+          "site": "0x5ec4",
+          "bytes": "1400028e",
+          "text": "lw $2, 20($16)"
+        },
+        {
+          "site": "0x5ec8",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x5ecc",
+          "bytes": "00000000",
+          "text": "sll $0, $0, 0"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    },
+    {
+      "edge": "hcc_transfer_rx_data_handler: W+0x14 indirect call",
+      "site": "0x37d4",
+      "load_site": "0x37d0",
+      "receiver": "W_old",
+      "guard": "dequeued RX-list wrapper from node-0x18 at0x3774; 0x37bc only tests it",
+      "instructions": [
+        {
+          "site": "0x37d0",
+          "bytes": "1400c28f",
+          "text": "lw $2, 20($30)"
+        },
+        {
+          "site": "0x37d4",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x37d8",
+          "bytes": "2120c003",
+          "text": "addu"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    },
+    {
+      "edge": "hcc_transfer_rx_data_handler: W+0x14 indirect call",
+      "site": "0x3ab0",
+      "load_site": "0x3aa4",
+      "receiver": "W_cleanup",
+      "guard": "transfer-error cleanup wrapper",
+      "instructions": [
+        {
+          "site": "0x3aa4",
+          "bytes": "1400028e",
+          "text": "lw $2, 20($16)"
+        },
+        {
+          "site": "0x3ab0",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x3ab4",
+          "bytes": "21200002",
+          "text": "addu"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    }
+  ],
+  "callback_edges": [
+    {
+      "edge": "hcc_adapt_rx_data_process: W+0x14 indirect call",
+      "site": "0x5ddc",
+      "load_site": "0x5dd8",
+      "receiver": "W_current",
+      "guard": "type>=3 at parser entry",
+      "instructions": [
+        {
+          "site": "0x5dd8",
+          "bytes": "1400828c",
+          "text": "lw $2, 20($4)"
+        },
+        {
+          "site": "0x5ddc",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x5de0",
+          "bytes": "00000000",
+          "text": "sll $0, $0, 0"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    },
+    {
+      "edge": "hcc_adapt_rx_data_process: W+0x14 indirect call",
+      "site": "0x5ec8",
+      "load_site": "0x5ec4",
+      "receiver": "W_current",
+      "guard": "W.mode!=0 after type<3; not a short-buffer guard",
+      "instructions": [
+        {
+          "site": "0x5ec4",
+          "bytes": "1400028e",
+          "text": "lw $2, 20($16)"
+        },
+        {
+          "site": "0x5ec8",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x5ecc",
+          "bytes": "00000000",
+          "text": "sll $0, $0, 0"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    },
+    {
+      "edge": "hcc_transfer_rx_data_handler: W+0x14 indirect call",
+      "site": "0x37d4",
+      "load_site": "0x37d0",
+      "receiver": "W_old",
+      "guard": "dequeued RX-list wrapper from node-0x18 at0x3774; 0x37bc only tests it",
+      "instructions": [
+        {
+          "site": "0x37d0",
+          "bytes": "1400c28f",
+          "text": "lw $2, 20($30)"
+        },
+        {
+          "site": "0x37d4",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x37d8",
+          "bytes": "2120c003",
+          "text": "addu"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    },
+    {
+      "edge": "hcc_transfer_rx_data_handler: W+0x14 indirect call",
+      "site": "0x3ab0",
+      "load_site": "0x3aa4",
+      "receiver": "W_cleanup",
+      "guard": "transfer-error cleanup wrapper",
+      "instructions": [
+        {
+          "site": "0x3aa4",
+          "bytes": "1400028e",
+          "text": "lw $2, 20($16)"
+        },
+        {
+          "site": "0x3ab0",
+          "bytes": "09f84000",
+          "text": "jalr $2"
+        },
+        {
+          "site": "0x3ab4",
+          "bytes": "21200002",
+          "text": "addu"
+        }
+      ],
+      "effect": "constructor-bound mode0 target can consume skb and free wrapper; if W+0x14 changed, effect is unknown",
+      "target_status": "local hcc_adapt_mem_free candidate under constructor binding, not arbitrary unknown by default"
+    }
+  ],
+  "legacy_field_names": {
+    "unknown_edges": "callback inventory; target can be constructor-bound local",
+    "unknown_callback_edges_present": "inventory count, not a count of unresolved callees"
+  },
+  "callback_binding": {
+    "reference": {
+      "section": ".text",
+      "offset": 22268,
+      "symbol_index": 2,
+      "symbol": "",
+      "addend": 22268
+    },
+    "resolved_names": [
+      "hcc_adapt_mem_free"
+    ],
+    "store": "0x6350: W+0x14",
+    "status": "constructor-bound local target; future pointer preservation remains conditional"
+  },
+  "parser_guard_model": [
+    {
+      "type": 1,
+      "mode": 0,
+      "next_pc": "0x5e10",
+      "callback_reached": false,
+      "call_site": null,
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4",
+        "0x5e04",
+        "0x5e08",
+        "0x5e0c"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    },
+    {
+      "type": 3,
+      "mode": 0,
+      "next_pc": "0x5dd8",
+      "callback_reached": true,
+      "call_site": "0x5ddc",
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    },
+    {
+      "type": 1,
+      "mode": 1,
+      "next_pc": "0x5ec4",
+      "callback_reached": true,
+      "call_site": "0x5ec8",
+      "trace": [
+        "0x5dbc",
+        "0x5dc0",
+        "0x5dc4",
+        "0x5dc8",
+        "0x5dcc",
+        "0x5dd0",
+        "0x5dd4",
+        "0x5e04",
+        "0x5e08",
+        "0x5e0c"
+      ],
+      "scope": "parser-entry conditions only; preservation before entry is not proved"
+    }
+  ],
+  "local_callback_summary": {
+    "name": "hcc_adapt_mem_free",
+    "section_offset": "0x56fc",
+    "mode0": "0x57b8 loads W+8; if nonnull call consume_skb at0x57c8; tail kfree(W) at0x57e8",
+    "status": "local call graph and fields; kernel consume/free effects are ABI assumptions"
+  },
+  "summary_provenance": "callee_summaries/checkpoints are reviewed annotations, not generated CFG/alias proof",
+  "callee_summaries": [
+    {
+      "callee": "hcc_structure_conversion",
+      "writes": [
+        "W+0",
+        "W+4",
+        "W+8",
+        "W+0xc"
+      ],
+      "reads": [
+        "S+0xa4",
+        "S+0x50"
+      ],
+      "escape": "returns W to RX allocation/list caller",
+      "status": "L2 local"
+    },
+    {
+      "callee": "hcc_adapt_alloc_unc_buf",
+      "writes": [
+        "S payload/len via skb_put"
+      ],
+      "reads": [],
+      "escape": "S local; W created by conversion",
+      "status": "L2 local call site"
+    },
+    {
+      "callee": "oal_sdio_build_rx_list",
+      "writes": [
+        "W+0x18",
+        "W+0x1c"
+      ],
+      "reads": [
+        "W+0/+4 indirectly via SG"
+      ],
+      "escape": "allocator callback",
+      "status": "L2 direct stores; callback alias conditional"
+    },
+    {
+      "callee": "oal_sdio_transfer_list",
+      "writes": [],
+      "reads": [
+        "W+0",
+        "W+4"
+      ],
+      "escape": "passes list to sglist",
+      "status": "L2 direct source reads"
+    },
+    {
+      "callee": "oal_sdio_tranfer_sglist_memory",
+      "writes": [
+        "scatterlist table"
+      ],
+      "reads": [
+        "W+0",
+        "W+4"
+      ],
+      "escape": "kernel SG table; no W pointer",
+      "status": "L2 source reads; kernel effect conditional"
+    },
+    {
+      "callee": "oal_sdio_transfer_scatt",
+      "writes": [
+        "SG entries/padding"
+      ],
+      "reads": [],
+      "escape": "SG table to MMC",
+      "status": "L2 padding; kernel ABI conditional"
+    },
+    {
+      "callee": "oal_mmc_io_rw_scat_extended",
+      "writes": [
+        "MMC request"
+      ],
+      "reads": [
+        "SG table"
+      ],
+      "escape": "external kernel mmc_wait_for_req",
+      "status": "ABI conditional"
+    },
+    {
+      "callee": "hcc_transfer_rx_handler",
+      "writes": [
+        "W+0x18",
+        "W+0x1c"
+      ],
+      "reads": [],
+      "escape": "RX queue",
+      "status": "L2 direct; queue concurrency conditional"
+    },
+    {
+      "callee": "hcc_adapt_rx_data_process",
+      "writes": [
+        "S+0x50",
+        "S+0xa4"
+      ],
+      "reads": [
+        "W+0",
+        "W+8",
+        "S+0x50",
+        "S+0xa4"
+      ],
+      "escape": "type1 data pointer/length to oal_send_user_msg; type0 S to wal_rx_data_proc",
+      "status": "selected reads/writes; constructor-bound local destructor on guarded paths; preservation before entry conditional"
+    },
+    {
+      "callee": "mmc_wait_for_req",
+      "writes": [
+        "data buffer via DMA"
+      ],
+      "reads": [
+        "SG table"
+      ],
+      "escape": "external kernel; W object not passed",
+      "status": "ABI assumption"
+    },
+    {
+      "callee": "oal_send_user_msg",
+      "writes": [
+        "destination netlink",
+        "data buffer?"
+      ],
+      "reads": [
+        "data pointer",
+        "length"
+      ],
+      "escape": "W not passed",
+      "status": "local function body exists; not analyzed by this summary"
+    }
+  ],
+  "checks": {
+    "module_sha256": true,
+    "direct_store_scan": true,
+    "sg_destination_source": true,
+    "sg_length_source": true,
+    "queue_list_only": true,
+    "parser_commit_reads": true,
+    "unknown_callback_edges_present": true,
+    "constructor_callback_bound": true,
+    "parser_entry_guard_cases": true,
+    "unknown_callback_edge_words": true,
+    "constructor_local": true
+  },
+  "edge_word_checks": {
+    "0x5dbc": true,
+    "0x5dc0": true,
+    "0x5dc4": true,
+    "0x5dc8": true,
+    "0x5dcc": true,
+    "0x5dd0": true,
+    "0x5dd4": true,
+    "0x5dd8": true,
+    "0x5ddc": true,
+    "0x5de0": true,
+    "0x5e04": true,
+    "0x5e08": true,
+    "0x5e0c": true,
+    "0x5ec4": true,
+    "0x5ec8": true,
+    "0x5ecc": true,
+    "0x3760": true,
+    "0x3764": true,
+    "0x3768": true,
+    "0x3774": true,
+    "0x37bc": true,
+    "0x37c0": true,
+    "0x37d0": true,
+    "0x37d4": true,
+    "0x37d8": true,
+    "0x3aa4": true,
+    "0x3aa8": true,
+    "0x3aac": true,
+    "0x3ab0": true,
+    "0x3ab4": true,
+    "0x6348": true,
+    "0x634c": true,
+    "0x6350": true,
+    "0x5714": true,
+    "0x5718": true,
+    "0x57b8": true,
+    "0x57bc": true,
+    "0x57c0": true,
+    "0x57c4": true,
+    "0x57c8": true,
+    "0x57d0": true,
+    "0x57d4": true,
+    "0x57e0": true,
+    "0x57e8": true
+  },
+  "lifetime_status": "conditional; direct fixed-register scan and local source reads do not prove alias/callee invariance",
+  "proof_scope": "bounded to reviewed functions and listed unknown edges; no whole-module alias proof",
+  "limitations": [
+    "No runtime/wire; kernel ABI/DMA and queue concurrency remain assumptions.",
+    "W+0x14 binds to a local destructor at construction; mutated pointers remain unknown. Type1/mode0 entry guards exclude the two parser callbacks conditionally.",
+    "Parser writes S+0x50/+0xa4; W fields are not proven immutable after parser entry.",
+    "Fixed-register SW scan does not cover alias, SB/SH or unknown callee effects."
+  ]
+}

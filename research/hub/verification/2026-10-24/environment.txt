@@ -1,0 +1,36 @@
+okam-hub verification — environment and tool identity
+Captured: 2026-10-24 22:20 (+08:00)
+
+Developer host
+  Kali on WSL2, Linux 6.6.87.2-microsoft-standard-WSL2, x86_64, 6 vCPU / 16 GB
+  ffmpeg/ffprobe: 7.0.2-static (johnvansickle build)
+  NOTE: that static ffprobe crashes (SIGSEGV) on any MPEG-TS input, which is why
+  the ring uses keyframe-aligned MP4 segments instead of MPEG-TS.
+
+Hub host (<PI_HOST>, <PI_IP>)
+  Hardware: Raspberry Pi 4 Model B Rev 1.2, 4 GB
+  OS: Debian 13, Linux 6.18.50+rpt-rpi-v8, aarch64
+  Python: 3.13.5 (venv at ~/okam-hub/.venv)
+  ffmpeg: 7.1.5-0+deb13u1+rpt2 (segment, rtsp, hls, tee muxers present)
+  mediamtx: v1.21.2 linux_arm64
+    sha256 f8676d0ed8f210453a722fdad76fe6e52cf764fdcf9930e8c7d242d02da57c2b
+  Storage: /dev/mmcblk0p2 29G total, 12G used, 17G available
+  Power/thermal at capture: vcgencmd get_throttled = 0x0
+  Existing services left untouched: okam-watch web :443/:8444, run, clipworker
+
+Camera under test
+  Not a real camera in this run. A 1920x1080, 25 fps, 2.5 Mbit/s H.264 source
+  (/tmp/cam1080.mp4, 20 s) was looped with -c copy into mediamtx, which is the
+  same codec/bitrate class as the reCamera 1080p output. BMW1 has no RTSP and
+  was not used as a stream source.
+
+reCamera artifact (static only)
+  /mnt/c/okam-build/out/sdcard.img
+    613,416,960 bytes
+    sha256 7d0291a5d56bf7ba0c06779e19b88dd725762fdf14e66b23cc96cc03c85f4dcf
+  p3 INSTALL SHA256SUMS: fip.bin, boot.itb, rootfs.ext4, uboot-env.bin,
+    VERSION all OK
+  kernel string: Linux version 7.2.0 ... riscv64-buildroot-linux-musl ...
+    Buildroot 2026.05.3 ... GCC 15.3.0
+  The user confirmed (2026-10-24) that no reCamera has been purchased. No device
+  was present on the LAN; no boot/RTSP test was possible.

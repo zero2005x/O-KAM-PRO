@@ -1,0 +1,85 @@
+okam-hub on-Pi verification (de-identified)
+Host: <PI_HOST>, 2026-10-24 22:08–22:20 (+08:00)
+Topology: ffmpeg (1080p25 2.5 Mbit/s loop, -c copy) -> mediamtx :18554/source
+          -> hub ingest (single pull) -> ring + republish :18554/door
+          -> hub API/UI :8088 ; mediamtx WHEP/HLS :18889/:18888
+Note: verification used /tmp configs and tmpfs state; the production config and
+state were not touched.
+
+--- 1. live path (the stream a phone plays) ---
+LIVE 0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'avg_frame_rate': '25/1'}
+
+--- 2. generic motion trigger ---
+MOTION {"id": "evt_19a150c336c146e4", "kind": "motion", "score": 0.013264161220043572,
+        "clip_path": ".../clips/door/evt_19a150c336c146e4.mp4",
+        "snapshot_path": ".../snapshots/door/evt_19a150c336c146e4.jpg"}
+MOTION_FILE True 2652866
+
+--- 3. external event (camera event signal path) ---
+EVENT 201 evt_62b40cfd76a24429 ring 6 None
+FILES 2690937 18090
+CLIP 8.000000 {'codec_name': 'h264', 'width': 1920, 'height': 1080}
+GET_CLIP 200 2690937
+DOWNLOAD 200 attachment; filename="evt_62b40cfd76a24429.mp4"
+
+--- 4. phone UI (cookie login) ---
+LOGIN 200
+UI / 200 True 5457
+UI /ui/event/evt_62b40cfd76a24429 200 True 3006
+UI /ui/events 200 True 3316
+STORAGE ok 24463274 268435456 4
+
+--- 4b. WHEP (the endpoint the phone page posts to) ---
+POST http://127.0.0.1:18889/door/whep  Content-Type: application/sdp
+HTTP/1.1 201 Created
+Location: /door/whep/d89ca1ef-677c-40b5-84e2-c69577a4b6a6
+Content-Type: application/sdp
+(a 1,831-byte SDP answer with mediamtx's DTLS fingerprint)
+This proves signalling and that the published path is ready. A full ICE/DTLS
+session requires a real browser on a real phone, which was not available.
+
+--- 5. camera loss and recovery ---
+BEFORE {"running": true, "reconnects": 0, "restarts": 0, "ring_segments": 32, "uptime_s": 91}
+PUBLISHER_PID 7892
+LOSS_DETECTED True {"running": false, "reconnects": 1, "restarts": 0,
+  "last_error": "[rtsp @ ...] Failed reading RTSP data: End of file"}
+RECOVERED True {"running": true, "reconnects": 1, "restarts": 1, "ring_segments": 32,
+  "uptime_s": 1}
+  (recovery measured from publisher restart; the supervisor retries with a
+   2 s..15 s backoff)
+
+--- 6. seven-day retention on real files ---
+OLD_EVENT 201 evt_c11315c9f3924efa True        (event ts = now - 8 days, clip recorded)
+SWEEP 200 {"expired_events": 1, "deleted_files": 1, "freed_bytes": 1212057,
+           "over_quota": false, "events": 6, "usage_bytes": 23233906}
+OLD_EVENT_FILE_GONE True
+EVENTS 6 oldest 2026-10-24T14:08:51+00:00       (all remaining events inside 7 days)
+
+--- 7. quota: no unexpired deletion, and refusal path ---
+1 MiB quota sweep: over_quota true, usage 23496050, events 6,
+                   clips before 6 / after 6 (nothing unexpired deleted)
+Quota-refusal hub (1 MiB quota, reserve 32 MiB):
+  QUOTA_EVENT 201 None None over_quota
+  ['storage: quota exceeded: used=57344 quota=1073741 requested=33554432; clip skipped']
+  QUOTA_STATE low_headroom 77976 1073741 995765 False
+    (state, used, quota, headroom, clip_writable — final deployed code)
+
+--- 8. resource use (instantaneous, /proc deltas over 15 s) ---
+ingest ffmpeg: 2.4% CPU, RSS 52,988 kB   (1080p25 2.5 Mbit/s copy+segment+republish)
+hub serve:     RSS ~62 MB
+motion decode: 0.57–0.60 s per 2 s 1080p segment at 2 fps / 160x90 (~0.3 core)
+
+--- 9. soak sampler (9 minutes, one sample/min; stopped after collection) ---
+{"t": 1792851145, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 13, "used": 60353808, "over": false, "motion_samples": 64, "motion_errors": 0, "sweep_at": "2026-10-24T14:11:36+00:00"}
+{"t": 1792851205, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 16, "used": 68366144, "over": false, "motion_samples": 83, "motion_errors": 0, "sweep_at": "2026-10-24T14:12:36+00:00"}
+{"t": 1792851265, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 19, "used": 76407972, "over": false, "motion_samples": 102, "motion_errors": 0, "sweep_at": "2026-10-24T14:13:36+00:00"}
+{"t": 1792851325, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 22, "used": 84479292, "over": false, "motion_samples": 121, "motion_errors": 0, "sweep_at": "2026-10-24T14:14:36+00:00"}
+{"t": 1792851385, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 25, "used": 92529360, "over": false, "motion_samples": 139, "motion_errors": 0, "sweep_at": "2026-10-24T14:15:36+00:00"}
+{"t": 1792851445, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 28, "used": 100541696, "over": false, "motion_samples": 158, "motion_errors": 0, "sweep_at": "2026-10-24T14:16:36+00:00"}
+{"t": 1792851505, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 31, "used": 108613016, "over": false, "motion_samples": 177, "motion_errors": 0, "sweep_at": "2026-10-24T14:17:36+00:00"}
+{"t": 1792851565, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 34, "used": 116633592, "over": false, "motion_samples": 195, "motion_errors": 0, "sweep_at": "2026-10-24T14:18:36+00:00"}
+{"t": 1792851625, "running": true, "reconnects": 1, "restarts": 1, "ring": 41, "events": 37, "used": 124937564, "over": false, "motion_samples": 214, "motion_errors": 0, "sweep_at": "2026-10-24T14:19:36+00:00"}
+  No restart, no ingest error, no motion error across the run; the only restart is
+  the deliberate publisher kill in section 5. Events climb ~3/min only because the
+  synthetic source moves continuously at threshold 3.0 / cooldown 10 s; this is a
+  trigger-loop test, not an event-rate estimate, and it is NOT a 72 h acceptance.

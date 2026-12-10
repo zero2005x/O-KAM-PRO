@@ -1,0 +1,438 @@
+{
+  "contract": {
+    "pre_s": 5,
+    "post_s": 10,
+    "segment_s": 2,
+    "expected_actual_s": [
+      15,
+      21
+    ],
+    "capacity_model_s": 18
+  },
+  "bmw1_measured_all": {
+    "files": 4,
+    "mean_bitrate_kbps": 572.0,
+    "min_bitrate_kbps": 96.5,
+    "max_bitrate_kbps": 860.5,
+    "mean_duration_s": 89.09,
+    "total_bytes": 5111106
+  },
+  "bmw1_measured_event_clips": {
+    "files": 3,
+    "mean_bitrate_kbps": 730.5,
+    "min_bitrate_kbps": 665.5,
+    "max_bitrate_kbps": 860.5,
+    "mean_duration_s": 18.65,
+    "total_bytes": 1458043
+  },
+  "seven_day_37_per_day_18s": {
+    "bmw1_all_mean": {
+      "bitrate_kbps": 572.0,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "retention_days": 7,
+      "snapshot_bytes": 30000,
+      "clip_bytes": 1287000,
+      "bytes_per_event": 1356510,
+      "bytes_per_day": 50190870,
+      "bytes_total": 351336090,
+      "gib_per_day": 0.047,
+      "gib_total": 0.327
+    },
+    "bmw1_event_mean": {
+      "bitrate_kbps": 730.5,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "retention_days": 7,
+      "snapshot_bytes": 30000,
+      "clip_bytes": 1643625,
+      "bytes_per_event": 1723833,
+      "bytes_per_day": 63781848,
+      "bytes_total": 446472941,
+      "gib_per_day": 0.059,
+      "gib_total": 0.416
+    },
+    "recamera_1.5mbps": {
+      "bitrate_kbps": 1500,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "retention_days": 7,
+      "snapshot_bytes": 30000,
+      "clip_bytes": 3375000,
+      "bytes_per_event": 3507150,
+      "bytes_per_day": 129764550,
+      "bytes_total": 908351850,
+      "gib_per_day": 0.121,
+      "gib_total": 0.846
+    },
+    "recamera_2.5mbps": {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "retention_days": 7,
+      "snapshot_bytes": 30000,
+      "clip_bytes": 5625000,
+      "bytes_per_event": 5824650,
+      "bytes_per_day": 215512050,
+      "bytes_total": 1508584350,
+      "gib_per_day": 0.201,
+      "gib_total": 1.405
+    },
+    "recamera_6mbps": {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "retention_days": 7,
+      "snapshot_bytes": 30000,
+      "clip_bytes": 13500000,
+      "bytes_per_event": 13935900,
+      "bytes_per_day": 515628300,
+      "bytes_total": 3609398100,
+      "gib_per_day": 0.48,
+      "gib_total": 3.362
+    }
+  },
+  "six_gb_boundaries": [
+    {
+      "quota_gib": 6.0,
+      "bytes_per_event": 1189650,
+      "max_events_retained": 5415,
+      "sustainable_events_per_day": 773,
+      "retention_days": 7,
+      "bitrate_kbps": 500,
+      "clip_seconds": 18
+    },
+    {
+      "quota_gib": 6.0,
+      "bytes_per_event": 5824650,
+      "max_events_retained": 1106,
+      "sustainable_events_per_day": 158,
+      "retention_days": 7,
+      "bitrate_kbps": 2500,
+      "clip_seconds": 18
+    },
+    {
+      "quota_gib": 6.0,
+      "bytes_per_event": 13935900,
+      "max_events_retained": 462,
+      "sustainable_events_per_day": 66,
+      "retention_days": 7,
+      "bitrate_kbps": 6000,
+      "clip_seconds": 18
+    },
+    {
+      "quota_gib": 6.0,
+      "bytes_per_event": 19343400,
+      "max_events_retained": 333,
+      "sustainable_events_per_day": 47,
+      "retention_days": 7,
+      "bitrate_kbps": 2500,
+      "clip_seconds": 60
+    },
+    {
+      "quota_gib": 6.0,
+      "bytes_per_event": 46380900,
+      "max_events_retained": 138,
+      "sustainable_events_per_day": 19,
+      "retention_days": 7,
+      "bitrate_kbps": 6000,
+      "clip_seconds": 60
+    }
+  ],
+  "six_gb_days_2500_18s": {
+    "37": 29.89,
+    "158": 7.0,
+    "500": 2.21,
+    "2880": 0.38
+  },
+  "six_gb_stress": [
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 15,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.034,
+      "days_at_quota": 174.73,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 15,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 0.139,
+      "days_at_quota": 43.1,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 15,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 0.464,
+      "days_at_quota": 12.93,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 15,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 2.673,
+      "days_at_quota": 2.24,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.041,
+      "days_at_quota": 146.36,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 18,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 0.166,
+      "days_at_quota": 36.1,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 18,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 0.554,
+      "days_at_quota": 10.83,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 18,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 3.191,
+      "days_at_quota": 1.88,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 60,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.134,
+      "days_at_quota": 44.72,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 60,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 0.544,
+      "days_at_quota": 11.03,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 60,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 1.813,
+      "days_at_quota": 3.31,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 500,
+      "clip_seconds": 60,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 10.443,
+      "days_at_quota": 0.57,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 15,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.167,
+      "days_at_quota": 35.83,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 15,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 0.679,
+      "days_at_quota": 8.84,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 15,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 2.263,
+      "days_at_quota": 2.65,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 15,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 13.033,
+      "days_at_quota": 0.46,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.201,
+      "days_at_quota": 29.89,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 18,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 0.814,
+      "days_at_quota": 7.37,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 18,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 2.712,
+      "days_at_quota": 2.21,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 18,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 15.623,
+      "days_at_quota": 0.38,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 60,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.667,
+      "days_at_quota": 9.0,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 60,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 2.702,
+      "days_at_quota": 2.22,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 60,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 9.007,
+      "days_at_quota": 0.67,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 2500,
+      "clip_seconds": 60,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 51.883,
+      "days_at_quota": 0.12,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 15,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.4,
+      "days_at_quota": 14.99,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 15,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 1.623,
+      "days_at_quota": 3.7,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 15,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 5.41,
+      "days_at_quota": 1.11,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 15,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 31.163,
+      "days_at_quota": 0.19,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 18,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 0.48,
+      "days_at_quota": 12.49,
+      "fits_7_days": true
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 18,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 1.947,
+      "days_at_quota": 3.08,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 18,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 6.489,
+      "days_at_quota": 0.92,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 18,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 37.379,
+      "days_at_quota": 0.16,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 60,
+      "events_per_day": 37,
+      "bytes_per_day_gib": 1.598,
+      "days_at_quota": 3.75,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 60,
+      "events_per_day": 150,
+      "bytes_per_day_gib": 6.479,
+      "days_at_quota": 0.93,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 60,
+      "events_per_day": 500,
+      "bytes_per_day_gib": 21.598,
+      "days_at_quota": 0.28,
+      "fits_7_days": false
+    },
+    {
+      "bitrate_kbps": 6000,
+      "clip_seconds": 60,
+      "events_per_day": 2880,
+      "bytes_per_day_gib": 124.403,
+      "days_at_quota": 0.05,
+      "fits_7_days": false
+    }
+  ]
+}

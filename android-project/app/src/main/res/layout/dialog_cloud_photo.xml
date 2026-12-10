@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/photoToolbar" android:layout_width="match_parent" android:layout_height="64dp" android:background="@color/ci_bg" app:title="事件照片" app:titleTextColor="@color/ci_text" app:subtitleTextColor="@color/ci_muted" app:navigationIcon="@drawable/ic_ci_back" app:navigationContentDescription="返回"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#050914">
+        <ImageView android:id="@+id/photoImage" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="完整事件照片"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/photoStatus" style="@style/CiBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="正在載入照片…" android:layout_marginBottom="16dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/savePhoto" style="@style/CiButton" android:layout_width="match_parent" android:layout_height="52dp" android:text="儲存到相簿" app:icon="@drawable/ic_ci_save" app:iconSize="20dp"/>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Offline face harvest from downloaded SD segments.
+
+Runs on the Pi after `sd-fetch`. For each segment it samples frames densely,
+detects on a downscaled copy (full 2304x1296 detection costs ~830 ms/frame on a
+Pi 4), maps the box back to full resolution for the crop, and records every
+face with its measurements.
+
+The point is not "find the moment" -- cloud-photo times and the card's clock
+disagree by tens of seconds, and the person walks through. The point is to
+harvest every frame the person is in, and then discover which of the harvested
+faces are the same person.
+
+Frames are deleted as they are processed: /tmp is a 1.9 GB tmpfs and 300 frames
+of 2304x1296 per segment will not accumulate.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("clips", nargs="+", help="mp4 files under /tmp/sd_pilot")
+    ap.add_argument("--stride", type=int, default=10,
+                    help="keep every Nth frame (15 fps source; 10 = 1.5/s)")
+    ap.add_argument("--detect-width", type=int, default=1152)
+    ap.add_argument("--out", default="/tmp/sd_harvest")
+    args = ap.parse_args()
+
+    import cv2  # noqa: PLC0415
+    from lib.config import build_engine, load_config  # noqa: PLC0415
+
+    out_root = Path(args.out)
+    out_root.mkdir(parents=True, exist_ok=True)
+    engine = build_engine(load_config())
+
+    all_faces: list[dict] = []
+    for clip in args.clips:
+        mp4 = Path(clip)
+        if not mp4.is_file():
+            mp4 = Path("/tmp/sd_pilot") / clip
+        if not mp4.is_file():
+            log(f"missing: {clip}")
+            continue
+        stem = mp4.stem
+        frames_dir = out_root / f"{stem}_frames"
+        faces_dir = out_root / f"{stem}_faces"
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        faces_dir.mkdir(parents=True, exist_ok=True)
+        for old in frames_dir.glob("*.jpg"):
+            old.unlink()
+
+        log(f"\n=== {mp4.name} ===")
+        rc = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(mp4),
+             "-vf", f"select=not(mod(n\\,{args.stride}))", "-vsync", "0",
+             "-q:v", "5", str(frames_dir / "f%05d.jpg"), "-y"],
+            capture_output=True, text=True)
+        if rc.returncode != 0:
+            log(f"  extract failed: {rc.stderr.strip()[:120]}")
+        frames = sorted(frames_dir.glob("*.jpg"))
+        log(f"  sampled {len(frames)} frames (stride {args.stride})")
+
+        t0 = time.time()
+        hits = 0
+        for i, path in enumerate(frames, 1):
+            full = cv2.imread(str(path))
+            if full is None:
+                continue
+            h_full, w_full = full.shape[:2]
+            if w_full > args.detect_width:
+                sc = args.detect_width / w_full
+                small = cv2.resize(full, (args.detect_width,
+                                          int(h_full * sc)),
+                                   interpolation=cv2.INTER_AREA)
+            else:
+                small = full
+            for k, f in enumerate(engine.process(small, embed_rejected=True)):
+                if f.embedding is None:
+                    continue
+                q = f.quality
+                x, y, w, h = f.box
+                if small is not full:
+                    r = w_full / float(small.shape[1])
+                    x, y, w, h = (int(x * r), int(y * r),
+                                  int(w * r), int(h * r))
+                pad = int(0.4 * max(w, h))
+                crop = full[max(0, y - pad):min(h_full, y + h + pad),
+                            max(0, x - pad):min(w_full, x + w + pad)]
+                tag = f"{stem}_{i:05d}_{k}"
+                cv2.imwrite(str(faces_dir / f"{tag}.jpg"), crop)
+                hits += 1
+                all_faces.append({
+                    "segment": stem, "frame_index": i,
+                    "frame_time_s": round((i - 1) * args.stride / 15.0, 1),
+                    "tag": tag, "box": [x, y, w, h],
+                    "width_px": q.width_px,
+                    "sharpness": round(q.sharpness, 1),
+                    "yaw": round(q.yaw, 3), "score": round(q.score, 3),
+                    "ok": q.ok, "reasons": q.reasons,
+                })
+            if i % 50 == 0:
+                log(f"    {i}/{len(frames)} frames, {hits} faces, "
+                    f"{time.time()-t0:.0f}s")
+        log(f"  done: {hits} faces from {len(frames)} frames in "
+            f"{time.time()-t0:.0f}s")
+        import shutil
+        shutil.rmtree(frames_dir, ignore_errors=True)
+
+    (out_root / "harvest.json").write_text(
+        json.dumps(all_faces, ensure_ascii=False, indent=1))
+    log(f"\n=== {len(all_faces)} faces total ===")
+    usable = [f for f in all_faces if f["ok"]]
+    log(f"usable (passed the gate): {len(usable)}")
+    for f in sorted(usable, key=lambda f: -f["width_px"])[:30]:
+        log(f"  {f['segment']} {f['frame_time_s']:7.1f}s  "
+            f"w={f['width_px']:4d} sharp={f['sharpness']:8.1f} "
+            f"yaw={f['yaw']:.2f}  {f['tag']}")
+    log(f"\nwrote {out_root / 'harvest.json'} and crops under {out_root}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

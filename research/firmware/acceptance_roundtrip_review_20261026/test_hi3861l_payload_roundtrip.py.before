@@ -1,0 +1,176 @@
+"""Tests for the MCU header -> host type1 payload roundtrip model."""
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+FW = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(FW))
+import hi3861l_payload_roundtrip as rt  # noqa: E402
+import hi3861l_sdio_host_consumer as host  # noqa: E402
+
+
+class RoundtripTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.code = rt.CODE.read_bytes()
+        cls.ko = rt.KO.read_bytes()
+        cls.ev = rt.analyze(cls.code, cls.ko)
+        cls.c = cls.ev["cases"]
+
+    def test_headers(self):
+        self.assertEqual(self.c["L4_version_G40"]["header"], "101e4000")
+        self.assertEqual(self.c["L2_wakeup_G40"]["header"], "101e2000")
+        self.assertEqual(self.c["L2_reset_G40"]["header"], "101e2000")
+        self.assertEqual(self.c["L4_G18"]["header"], "100a4000")
+        self.assertEqual(self.c["L4_G24"]["header"], "10104000")
+        self.assertEqual(self.c["L4_G80"]["header"], "101e4000")
+
+    def test_header_store_sites(self):
+        s = self.ev["header_store_sites"]
+        self.assertTrue(s["0x0048d4bc"]["text"].startswith("c.sb a5, 0(s0)"))
+        self.assertTrue(s["0x0048d4c4"]["text"].startswith("c.sb a0, 1(s0)"))
+        self.assertTrue(s["0x0048d496"]["text"].startswith("c.sb a5, 2(s0)"))
+        self.assertTrue(s["0x0048d488"]["text"].startswith("c.sb a1, 3(s0)"))
+        self.assertTrue(s["0x0048d138"]["text"].startswith("andi a4, a4, -0x61"))
+
+    def test_normal_version(self):
+        c = self.c["L4_version_G40"]
+        self.assertEqual(c["decision"], "conditional-compatible")
+        self.assertEqual(c["host"]["type"], 1)
+        self.assertEqual(c["host"]["header_len"], 0x40)
+        self.assertEqual(c["host"]["payload_len"], 4)
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], 0)
+        self.assertEqual(c["compare"]["length_delta_vs_MCU_L"], 0)
+        self.assertTrue(c["compare"]["same_bytes"])
+        self.assertTrue(c["compare"]["header_offset_consistent"])
+
+    def test_normal_wakeup_reset(self):
+        for k in ("L2_wakeup_G40", "L2_reset_G40"):
+            c = self.c[k]
+            self.assertEqual(c["decision"], "conditional-compatible", k)
+            self.assertEqual(c["host"]["sink_length"], 2, k)
+            self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], 0, k)
+            self.assertTrue(c["compare"]["same_bytes"], k)
+
+    def test_g18_short_strip(self):
+        c = self.c["L4_G18"]
+        self.assertEqual(c["decision"], "incompatible-short-strip")
+        self.assertEqual(c["host"]["effective_start_offset"], 0)
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], -0x18)
+        self.assertFalse(c["compare"]["same_bytes"])
+
+    def test_g24_pointer_mismatch(self):
+        c = self.c["L4_G24"]
+        self.assertEqual(c["decision"], "incompatible-pointer")
+        self.assertEqual(c["host"]["effective_start_offset"], 0x40)
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], 0x1C)
+        self.assertEqual(c["compare"]["length_delta_vs_MCU_L"], 0)
+
+    def test_g80_pointer_mismatch(self):
+        c = self.c["L4_G80"]
+        self.assertEqual(c["decision"], "incompatible-pointer")
+        self.assertEqual(c["host"]["effective_start_offset"], 0x40)
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], -0x40)
+        self.assertFalse(c["compare"]["header_offset_consistent"])
+
+    def test_two_getters_40_24_metadata_conflict(self):
+        c = self.c["L4_G40_Gheader24"]
+        self.assertEqual(c["decision"], "conditional-compatible-header-metadata-conflict")
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], 0)
+        self.assertFalse(c["compare"]["header_offset_consistent"])
+
+    def test_two_getters_24_40_mismatch(self):
+        c = self.c["L4_G24_Gheader40"]
+        self.assertEqual(c["decision"], "incompatible-pointer")
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], 0x1C)
+
+    def test_options8_compatible(self):
+        c = self.c["L4_G40_opt8_1"]
+        self.assertEqual(c["decision"], "conditional-compatible")
+        self.assertEqual(c["header"], "901d4000")
+        self.assertTrue(c["compare"]["header_offset_consistent"])
+
+    def test_preclear_high_bits(self):
+        self.assertEqual(self.c["L4_G40_previous_high"]["decision"], "conditional-compatible")
+        c = self.c["L4_G40_previous_high_no_preclear"]
+        self.assertEqual(c["decision"], "incompatible-pointer")
+        self.assertEqual(c["host"]["header_len"], 0x43)
+
+    def test_type0_different_sink(self):
+        c = self.c["L4_G40_type0"]
+        self.assertEqual(c["decision"], "different-sink")
+        self.assertEqual(c["host"]["type"], 0)
+        self.assertIsNone(c["host"]["sink_length"])
+
+    def test_short_netbuf(self):
+        c = self.c["L4_G40_short_netbuf"]
+        self.assertEqual(c["decision"], "incompatible-short-strip")
+        self.assertEqual(c["host"]["effective_start_offset"], 0)
+        self.assertEqual(c["compare"]["start_delta_vs_MCU_P"], -0x40)
+
+    def test_field_overrun(self):
+        c = self.c["L4_G40_field_overrun"]
+        self.assertEqual(c["decision"], "conditional-overread")
+        self.assertFalse(c["host"]["field_fits_after_header"])
+        self.assertEqual(c["host"]["sink_length"], 0x30)
+
+    def test_wrapper_boundary_unknown(self):
+        c = self.c["L4_G40_wrapper_unknown"]
+        self.assertEqual(c["decision"], "unknown-boundary")
+        self.assertFalse(c["conditional_compatible"])
+
+    def test_adma_boundary_unknown(self):
+        c = self.c["L4_G40_adma_unknown"]
+        self.assertEqual(c["decision"], "unknown-boundary")
+
+    def test_copy_boundary_unknown(self):
+        c = self.c["L4_G40_copy_unknown"]
+        self.assertEqual(c["decision"], "unknown-boundary")
+
+    def test_pointer_sites(self):
+        s = self.ev["host_pointer_sites"]
+        self.assertEqual(s["0x00005dbc"]["text"], "lw $2, 0($4)")
+        self.assertEqual(s["0x00005e10"]["text"], "lw $17, 8($16)")
+        self.assertEqual(s["0x00005e20"]["text"], "lw $4, 80($17)")
+        self.assertEqual(s["0x00005ef0"]["text"], "lw $5, 164($17)")
+        self.assertEqual(s["0x00003708"]["text"], "lw $30, 0($16)")
+        self.assertEqual(s["0x000098b0"]["text"], "jalr $2")
+
+    def test_host_advance_mutation_is_semantic(self):
+        ko = bytearray(self.ko)
+        o = host.parse_elf32(bytes(ko))
+        f = host.function_slice(o, "hcc_adapt_rx_data_process")
+        off = f["file_offset"] + (0x5EF8 - f["module_addr"])
+        self.assertEqual(ko[off:off + 4].hex(), "2118a300")
+        ko[off:off + 4] = (0x00A31823).to_bytes(4, "little")  # addu -> subu
+        ev = rt.analyze(self.code, bytes(ko), allow_mutated=True)
+        self.assertFalse(ev["checks"]["host_advance_addu"])
+        self.assertTrue(ev["checks"]["host_ptr_store"])
+
+    def test_header_model_follows_instruction_bytes(self):
+        # Mutate the 4-byte andi a5,a0,1 at 0x48d4a8 to an andi 2; with an odd
+        # raw offset (options[8]=1) the header bit7 changes.  This is a
+        # semantic input, not an SHA-only rejection.
+        b = bytearray(self.code)
+        off = 0x48D4A8 - 0x40D3C0
+        self.assertEqual(b[off:off + 4].hex(), "93771500")
+        b[off:off + 4] = bytes.fromhex("93772500")  # andi a5,a0,2
+        c = rt.roundtrip(bytes(b), "mut", bytes.fromhex("180a68a6"), 4, opt8=1)
+        self.assertNotEqual(c["header"], "901d4000")
+        self.assertEqual(c["header"][:2], "10")
+
+    def test_force_check_failure(self):
+        with __import__("tempfile").TemporaryDirectory(prefix="rt-test-") as td:
+            td = Path(td)
+            p = subprocess.run([sys.executable, str(FW / "hi3861l_payload_roundtrip.py"),
+                                "--json", str(td / "rt.json"), "--force-check-failure"],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+            data = json.loads((td / "rt.json").read_text())
+            self.assertFalse(data["checks"]["forced_failure"])
+
+
+if __name__ == "__main__":
+    unittest.main()

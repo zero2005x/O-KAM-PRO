@@ -1,0 +1,35 @@
+One owned consumer doorbell, one proprietary P2P transport, one completely normal looking success — and the content was wrong.
+
+This video is for professors and security / red team interviewers. It answers one research question: on a proprietary protocol, when the other side reports success, how do you prove the content you received is the content you asked for?
+It walks two complete evidence chains. The main case is a false-successful historical replay: the request reported success and real picture data arrived, but with one required parameter missing the camera silently relays the live picture — and only the timestamp burned into the decoded frame can expose it. The second case is the enrolment hypothesis: the old watchlist had lost its separability (median within-person template similarity 0.221, highest cross-person 0.450, threshold 0.55), and the median face width in cloud event photos was 43 px against a 48 px enrolment gate.
+It also states the division of work: the human set the questions, deleted the false acceptance criterion, read the evidence first-hand and abandoned a heavily invested route when the measurement did not support it; AI assisted with searching for explanations, writing the analysis and code, running tests and measurements, and writing the documents.
+It closes with two narrow, testable follow-ups and an explicit list of four things that are not established — including that the event clip recheck has never run against the real camera, that the distance sweep is a synthetic upper bound, and that the improved real-person recognition rate has not been measured.
+
+Chapters:
+
+00:00 The question
+00:52 The discovery
+01:20 A hypothesis that died
+02:20 The dangerous one
+02:57 The measurement
+03:34 Dating the evidence
+04:04 Second evidence chain
+04:52 The fix and its limit
+05:36 What is not established
+06:08 Who decided what
+06:56 Security observation
+07:44 Follow-up
+08:14 Closing
+
+Keywords: reverse engineering, P2P, content verification, evidence chain, HEVC, embedded device, research ethics
+
+#ReverseEngineering #InfoSec #Evidence #EmbeddedSecurity
+
+── Scope and limits ──
+Every measurement in this video was made on one owned doorbell, one phone and one cloud account. It does not automatically apply to other models or firmware. Each figure carries its date and test conditions, and the parts that are not yet established or not yet measured are stated explicitly.
+
+This video contains no operable path, command, parameter, credential, device address or identifying data, and it does not teach how to control a device that is not yours.
+
+Nature of the account: the collaboration narrative is a post-hoc reconstruction from session logs and repository artefacts, not an original dialogue record, and no prompt text is reproduced. Every visual is redrawn, diagrammatic or synthetic: no faces, homes, accounts or identifiers.
+
+Subtitles and assets: an SRT file is provided for upload. Fonts are Noto Sans TC (SIL OFL 1.1) and DejaVu Sans (Bitstream Vera licence). No third-party music or imagery is used.

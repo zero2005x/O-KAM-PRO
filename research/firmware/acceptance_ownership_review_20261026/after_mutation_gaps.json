@@ -1,0 +1,37 @@
+[
+  {
+    "check": "cleanup_target",
+    "pc": "0x3644",
+    "mutant": "0x144000f5",
+    "semantic_check_passed": false,
+    "sha_bypassed_for_test": true
+  },
+  {
+    "check": "destructor_mode1",
+    "pc": "0x57f0",
+    "mutant": "0x8c840004",
+    "semantic_check_passed": false,
+    "sha_bypassed_for_test": true
+  },
+  {
+    "check": "w_old_delay_receiver",
+    "pc": "0x37d8",
+    "mutant": "0x3c32021",
+    "semantic_check_passed": false,
+    "sha_bypassed_for_test": true
+  },
+  {
+    "check": "w_new_queue_stores",
+    "pc": "0x3800",
+    "mutant": "0xae000018",
+    "semantic_check_passed": false,
+    "sha_bypassed_for_test": true
+  },
+  {
+    "check": "constructor_mode0",
+    "pc": "0x6324",
+    "mutant": "0xae01000c",
+    "semantic_check_passed": false,
+    "sha_bypassed_for_test": true
+  }
+]

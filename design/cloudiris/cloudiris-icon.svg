@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108" role="img" aria-labelledby="title"><title id="title">雲瞳 CloudIris</title><rect width="108" height="108" rx="24" fill="#090E20"/><path d="M35,68 C28,68 24,63 24,57 C24,51 28,46 34,45 C35,36 42,31 50,31 C58,31 64,35 67,41 C69,40 71,40 73,40 C80,40 85,46 85,53 C85,61 80,66 73,66" fill="none" stroke="#28F2F0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M67,56 A13,13 0,1 1,41 56 A13,13 0,1 1,67 56" fill="#15102C" stroke="#BA64FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45,47 L50,53 M63,47 L57,53 M63,65 L58,59 M45,65 L51,59" fill="none" stroke="#BA64FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59,56 A5,5 0,1 1,49 56 A5,5 0,1 1,59 56" fill="#28F2F0" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35,73 L44,73 M64,73 L73,73" fill="none" stroke="#28F2F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74,48 L78,48" fill="none" stroke="#28F2F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -1,0 +1,96 @@
+{
+  "schema": "okam.hi3861l.response_samples.v1",
+  "code_sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+  "lli_samples": [
+    {
+      "addr": "0x0041be28",
+      "image_offset": "0xea68",
+      "bytes": "1f0520334900",
+      "rd": "a0",
+      "imm": "0x00493320",
+      "target_string": "app/veepai/src/app_hi_channel_cmd.c",
+      "text": "l.li a0, 0x00493320"
+    },
+    {
+      "addr": "0x0041be36",
+      "image_offset": "0xea76",
+      "bytes": "9f0820334900",
+      "rd": "a7",
+      "imm": "0x00493320",
+      "target_string": "app/veepai/src/app_hi_channel_cmd.c",
+      "text": "l.li a7, 0x00493320"
+    },
+    {
+      "addr": "0x0041be58",
+      "image_offset": "0xea98",
+      "bytes": "9f0664304900",
+      "rd": "a3",
+      "imm": "0x00493064",
+      "target_string": "app_cmd_get_system_version",
+      "text": "l.li a3, 0x00493064"
+    },
+    {
+      "addr": "0x0041be62",
+      "image_offset": "0xeaa2",
+      "bytes": "1f05ac314900",
+      "rd": "a0",
+      "imm": "0x004931ac",
+      "target_string": "\n%-20s:%04d [%s]version:[%d.%d.%d]\n",
+      "text": "l.li a0, 0x004931ac"
+    }
+  ],
+  "custom16_samples": [
+    {
+      "handler": "wakeup",
+      "addr": "0x0041bcb6",
+      "bytes": "0021",
+      "text": "c.lbu s0, 0(a0)",
+      "semantics": "zero_extend(load_u8(rs1+uimm))"
+    }
+  ],
+  "payload_samples": [
+    {
+      "id": "wifi_version_24",
+      "handler": "cmd_get_wifi_version",
+      "type": 24,
+      "length": 4,
+      "application_len": 4,
+      "application_bytes_hex": "180a68a6",
+      "application_bytes": [
+        24,
+        10,
+        104,
+        166
+      ],
+      "version": {
+        "major": 10,
+        "minor": 104,
+        "patch": 166
+      },
+      "status": "statically constructed at 0x41be10..0x41be2e; len at 0x41be6c",
+      "complete_wire_frame": false
+    },
+    {
+      "id": "wakeup_reason_20",
+      "handler": "cmd_get_wakeup_reason",
+      "type": 20,
+      "length": 2,
+      "application_len": 2,
+      "application_bytes_hex_prefix": "14",
+      "reason": null,
+      "status": "type/len static; reason dynamic from 0x421836/0x492f30 table",
+      "complete_wire_frame": false
+    },
+    {
+      "id": "reset_flag_31",
+      "handler": "cmd_get_reset_flag",
+      "type": 31,
+      "length": 2,
+      "application_len": 2,
+      "application_bytes_hex_prefix": "1f",
+      "reset_flag": null,
+      "status": "type/len static; flag dynamic from 0x422432 and sp+4; low byte only",
+      "complete_wire_frame": false
+    }
+  ]
+}

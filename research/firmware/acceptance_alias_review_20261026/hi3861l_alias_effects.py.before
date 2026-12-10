@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Bounded alias/callee effect summary for the mode0 wrapper RX path.
+
+This does not claim whole-module alias invariance.  It records direct
+fixed-register stores, pointer-copy/stack aliases that are visible in the
+reviewed functions, and every unknown call that can receive W or W[0].
+"""
+from __future__ import annotations
+import argparse, hashlib, json, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hi3861l_sdio_host_consumer as h
+import hi3861l_host_lifetime as life
+import hi3861l_wrapper_identity as wi
+
+KO = HERE / "rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko"
+OUT = HERE / "alias_effects_evidence.json"
+KO_SHA = "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441"
+
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+
+
+def insns(obj, name):
+    f = h.function_slice(obj, name)
+    return f, {i["addr"]: i for i in h.disassemble(f)}
+
+
+def call_site(obj, fn, site, target):
+    f, ins = insns(obj, fn)
+    i = ins[site]
+    return {"function": fn, "site": hex(site), "bytes": f["bytes"][site-f["module_addr"]:site-f["module_addr"]+4].hex(),
+            "text": i["text"], "target": target,
+            "named_target": (h.reloc_at(obj, site-4) or {}).get("sym_name")}
+
+
+def direct_store_scan(obj):
+    """Existing fixed-register scan, retained only as a local fact."""
+    life_ev = life.analyze(obj["data"], allow_mutated=True)
+    return {"field_stores": life_ev["post_constructor_payload_field_stores"],
+            "scope": "SW only, chosen base registers and exact offsets; no alias/SB/SH/callee proof",
+            "status": "local-direct-scan-only"}
+
+
+def unknown_edges(obj):
+    f, ins = insns(obj, "hcc_adapt_rx_data_process")
+    t, _ = insns(obj, "hcc_transfer_rx_data_handler")
+    return [
+        {"edge": "hcc_adapt_rx_data_process:W+0x14 callback (type/error branch)",
+         "site": "0x5dd8", "bytes": f["bytes"][0x5dd8-f["module_addr"]:0x5dd8-f["module_addr"]+4].hex(),
+         "load": f["bytes"][0x5dd8-f["module_addr"]:0x5dd8-f["module_addr"]+4].hex(),
+         "effect": "unknown callback receives W (a0); may write W+0/+4/+8; branch type/error dependent"},
+        {"edge": "hcc_adapt_rx_data_process:W+0x14 callback (0xc(W) branch)",
+         "site": "0x5ec4", "bytes": f["bytes"][0x5ec4-f["module_addr"]:0x5ec4-f["module_addr"]+4].hex(),
+         "effect": "unknown callback receives W; may write W+0/+4/+8; short/error branch dependent"},
+        {"edge": "hcc_transfer_rx_data_handler:W[0]+0x14 callback (header/data pointer)",
+         "site": "0x37bc", "bytes": t["bytes"][0x37bc-t["module_addr"]:0x37bc-t["module_addr"]+4].hex(),
+         "effect": "callback receives W[0], not W; may modify header/data bytes, not proven to write wrapper fields"},
+        {"edge": "hcc_transfer_rx_data_handler:W+0x14 callback (error cleanup)",
+         "site": "0x3aa4", "bytes": t["bytes"][0x3aa4-t["module_addr"]:0x3aa4-t["module_addr"]+4].hex(),
+         "effect": "unknown callback receives W on transfer-error path; may write W fields; no parser reached"},
+    ]
+
+
+def callee_summaries(obj):
+    return [
+        {"callee": "hcc_structure_conversion", "writes": ["W+0", "W+4", "W+8", "W+0xc"],
+         "reads": ["S+0xa4", "S+0x50"], "escape": "W local", "status": "L2 local"},
+        {"callee": "hcc_adapt_alloc_unc_buf", "writes": ["S payload/len via skb_put"],
+         "reads": [], "escape": "S local; W created by conversion", "status": "L2 local call site"},
+        {"callee": "oal_sdio_build_rx_list", "writes": ["W+0x18", "W+0x1c"],
+         "reads": ["W+0/+4 indirectly via SG"], "escape": "allocator callback", "status": "L2 direct stores; callback alias conditional"},
+        {"callee": "oal_sdio_transfer_list", "writes": [], "reads": ["W+0", "W+4"],
+         "escape": "passes list to sglist", "status": "L2 direct source reads"},
+        {"callee": "oal_sdio_tranfer_sglist_memory", "writes": ["scatterlist table"],
+         "reads": ["W+0", "W+4"], "escape": "kernel SG table; no W pointer", "status": "L2 source reads; kernel effect conditional"},
+        {"callee": "oal_sdio_transfer_scatt", "writes": ["SG entries/padding"],
+         "reads": [], "escape": "SG table to MMC", "status": "L2 padding; kernel ABI conditional"},
+        {"callee": "oal_mmc_io_rw_scat_extended", "writes": ["MMC request"],
+         "reads": ["SG table"], "escape": "external kernel mmc_wait_for_req", "status": "ABI conditional"},
+        {"callee": "hcc_transfer_rx_handler", "writes": ["W+0x18", "W+0x1c"],
+         "reads": [], "escape": "RX queue", "status": "L2 direct; queue concurrency conditional"},
+        {"callee": "hcc_adapt_rx_data_process", "writes": ["S+0x50", "S+0xa4"],
+         "reads": ["W+0", "W+8", "S+0x50", "S+0xa4"],
+         "escape": "type1 data pointer/length to oal_send_user_msg; type0 S to wal_rx_data_proc",
+         "status": "L2 selected reads/writes; W+0x14 callback unknown on branches"},
+        {"callee": "mmc_wait_for_req", "writes": ["data buffer via DMA"], "reads": ["SG table"],
+         "escape": "external kernel; W object not passed", "status": "ABI assumption"},
+        {"callee": "oal_send_user_msg", "writes": ["destination netlink", "data buffer?"],
+         "reads": ["data pointer", "length"], "escape": "W not passed", "status": "external sink; type1 only"},
+    ]
+
+
+def checkpoints(base):
+    return [
+        {"checkpoint": "constructor_exit", "L2": ["W0=S+0xa4", "W4=S+0x50", "W8=S", "W12=0"],
+         "status": "L2 local", "unknown": []},
+        {"checkpoint": "sg_entry", "L2": ["W0 destination", "W4 length"],
+         "status": "L2 direct source reads; alias/callee effects before SG not fully discharged",
+         "unknown": ["unknown callback/callee could have written W before SG; not covered by fixed-register scan"]},
+        {"checkpoint": "queue_entry", "L2": ["queue writes W+0x18/+0x1c only"],
+         "status": "conditional", "unknown": ["W+0x14 callback on error path; queue concurrency"]},
+        {"checkpoint": "parser_entry", "L2": ["parser reads W0/W8", "parser writes S+0x50/S+0xa4"],
+         "status": "conditional", "unknown": ["hcc_adapt type/error W+0x14 callback", "external sink ABI"]},
+    ]
+
+
+def analyze(ko: bytes, allow_mutated: bool = False) -> dict:
+    if sha(ko) != KO_SHA and not allow_mutated:
+        raise ValueError("module SHA mismatch")
+    obj = h.parse_elf32(ko)
+    base = life.analyze(ko, allow_mutated=True)
+    edges = unknown_edges(obj)
+    edge_words = {"0x5dd8": "1400828c", "0x5ec4": "1400028e",
+                  "0x37bc": "0700c013", "0x3aa4": "1400028e"}
+    edge_word_checks = {e["site"]: e["bytes"] == edge_words[e["site"]] for e in edges}
+    checks = {
+        "module_sha256": sha(ko) == KO_SHA,
+        "direct_store_scan": base["checks"]["no_post_constructor_payload_field_stores"],
+        "sg_destination_source": base["checks"]["sg_destination_is_wrapper0"],
+        "sg_length_source": base["checks"]["sg_length_is_wrapper4"],
+        "queue_list_only": base["checks"]["list_node_stores_only"],
+        "parser_commit_reads": base["checks"]["parser_header_read"] and base["checks"]["parser_netbuf_read"],
+        "unknown_callback_edges_present": len([e for e in edges if "may write W" in e["effect"]]) == 3,
+        "unknown_callback_edge_words": all(edge_word_checks.values()),
+        "constructor_local": base["checks"]["constructor_mode0"],
+    }
+    return {
+        "schema": "okam.hi3861l.alias_effects.v1",
+        "inputs": {"module": {"path": str(KO), "sha256": sha(ko), "size": len(ko)}},
+        "direct_store_scan": direct_store_scan(obj),
+        "checkpoints": checkpoints(base),
+        "unknown_edges": edges,
+        "callee_summaries": callee_summaries(obj),
+        "checks": checks,
+        "edge_word_checks": edge_word_checks,
+        "lifetime_status": "conditional; direct fixed-register scan and local source reads do not prove alias/callee invariance",
+        "proof_scope": "bounded to reviewed functions and listed unknown edges; no whole-module alias proof",
+        "limitations": [
+            "No runtime/wire; kernel ABI/DMA and queue concurrency remain assumptions.",
+            "W+0x14 callbacks on type/error branches are unknown and may modify W fields.",
+            "Parser writes S+0x50/+0xa4; W fields are not proven immutable after parser entry.",
+            "Fixed-register SW scan does not cover alias, SB/SH or unknown callee effects.",
+        ],
+    }
+
+
+class AliasState:
+    """Small counterexample model for alias/partial-write effects."""
+    def __init__(self):
+        self.w = {0: 0x400000, 4: 0x60, 8: 0x500000, 0x10: 1, 0x14: 0}
+        self.s = {0x50: 0x60, 0xA4: 0x400000}
+        self.aliases = []
+        self.unknown = False
+    def copy_alias_store(self, value):
+        alias = self.w  # copied pointer
+        alias[0] = value
+    def byte_half_store(self, off, value):
+        self.w[off] = value
+    def stack_reload_alias(self, value):
+        spill = self.w
+        self.w = spill
+        self.w[0] = value
+    def unknown_call_write(self):
+        self.unknown = True
+        self.w[0] = 0xDEADBEEF
+    def legal_unrelated_store(self):
+        self.s[0x50] = self.s[0x50] - 0x40
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ko", default=str(KO)); ap.add_argument("--json", default=str(OUT))
+    ap.add_argument("--force-check-failure", action="store_true")
+    a = ap.parse_args(argv)
+    ev = analyze(Path(a.ko).read_bytes())
+    if a.force_check_failure: ev["checks"]["forced_failure"] = False
+    Path(a.json).write_text(json.dumps(ev, indent=2, ensure_ascii=False) + "\n")
+    print(json.dumps({"checks": ev["checks"], "status": ev["lifetime_status"]}, indent=2))
+    return 0 if all(ev["checks"].values()) else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

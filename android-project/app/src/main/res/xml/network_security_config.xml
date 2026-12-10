@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext HTTP is denied outright. Nothing in this app needs an exception.
+
+  Earlier revisions of this file carried a <domain-config> listing
+  <CAMERA_AP_IP> and the RFC1918 ranges, on the stated theory that the camera's
+  CGI interface is plain HTTP. Two things were wrong with that:
+
+    1. It did not work. Network Security Config matches *hostnames*; an entry
+       like "<GATEWAY_IP>" is a single literal address, and includeSubdomains
+       has no meaning for an IP. It never permitted the ranges the comment
+       claimed. The camera is also reached at whatever address DHCP happened to
+       assign, which no static list can predict.
+    2. It is not needed. The camera is reached over the proprietary P2P
+       transport, which is not HTTP and is therefore not governed by this file.
+       It has no RTSP server either (measured: every candidate port answers
+       with a TCP RST), so there is no LAN media path to make an exception for.
+       The only raw sockets in the app (WakeClient) speak a length prefixed
+       binary protocol to the vendor's wake servers, likewise not HTTP.
+
+  Every HTTP client in the app (cloud/ package: Eye4Api, CloudEventRepository,
+  CloudPhotoStore, P2PDirectory) talks to HTTPS endpoints only. So the strict
+  base-config below is both correct and sufficient.
+
+  If a future feature does need cleartext, scope it to the exact host it talks
+  to and say why here.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

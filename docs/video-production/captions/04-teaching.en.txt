@@ -1,0 +1,33 @@
+When something reports success, can you state two alternative explanations and design one check that separates them?
+
+One learning outcome: given a success message, state at least two alternative explanations and design one check that separates them.
+Five steps. Observe — record the request conditions and the reported result in separate columns. Hypothesise — and the hypothesis must be falsifiable. Control — change one variable at a time. Verify content — with the output itself, never with the report. Update the conclusion — write what can be said and what cannot.
+The middle section is three exercises, all using synthetic records and screens built for teaching. Each shows the same kind of success message and real frames; you decide from the request conditions, the timestamp and the content whether it is live or historical. The answer to exercise one is the opposite of exercise two, and their result columns look identical — which is exactly the mistake the method exists to prevent.
+It closes with the risks of smart cameras and research ethics: work only on devices you own or have explicit permission to test, the people filmed must know, anyone whose biometric template is created must consent separately, and do not teach others how to control a device that is not theirs.
+
+Chapters:
+
+00:00 Learning outcome
+00:44 Step one: observe
+01:32 Step two: hypotheses
+02:13 Step three: control
+03:13 Step four: content check
+04:04 Exercise one
+04:48 Exercise two
+05:38 Exercise three
+06:40 Step five: update
+07:21 Risk and ethics
+08:10 Closing
+
+Keywords: methodology, falsifiable hypothesis, control experiment, content verification, reverse engineering, research ethics
+
+#ResearchMethods #ReverseEngineering #Evidence #Teaching
+
+── Scope and limits ──
+Every measurement in this video was made on one owned doorbell, one phone and one cloud account. It does not automatically apply to other models or firmware. Each figure carries its date and test conditions, and the parts that are not yet established or not yet measured are stated explicitly.
+
+This video contains no operable path, command, parameter, credential, device address or identifying data, and it does not teach how to control a device that is not yours.
+
+Nature of the account: the collaboration narrative is a post-hoc reconstruction from session logs and repository artefacts, not an original dialogue record, and no prompt text is reproduced. Every visual is redrawn, diagrammatic or synthetic: no faces, homes, accounts or identifiers.
+
+Subtitles and assets: an SRT file is provided for upload. Fonts are Noto Sans TC (SIL OFL 1.1) and DejaVu Sans (Bitstream Vera licence). No third-party music or imagery is used.

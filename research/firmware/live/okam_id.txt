@@ -1,0 +1,1 @@
+uid=0(vstarcam2017) gid=0(root)

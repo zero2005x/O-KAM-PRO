@@ -1,0 +1,53 @@
+{
+  "schema": "okam.hi3861l.rom_abi_source_manifest.v1",
+  "source": {
+    "owner": "OpenHarmony / HiSilicon",
+    "repository": "https://gitee.com/openharmony/device_soc_hisilicon",
+    "tag": "OpenHarmony-v3.2-Beta1",
+    "commit": "18aff8b7b1cad5023cc1b5ef09096dccf82b80c5",
+    "commit_date": "2022-05-25T04:00:14+00:00",
+    "license": "Apache-2.0",
+    "tree_url": "https://gitee.com/openharmony/device_soc_hisilicon/tree/18aff8b7b1cad5023cc1b5ef09096dccf82b80c5/hi3861v100",
+    "download_method": "git clone --depth 1 --filter=blob:none --sparse --branch OpenHarmony-v3.2-Beta1; sparse-checkout hi3861v100"
+  },
+  "files": [
+    {
+      "path": "include/hi_sdio_device.h",
+      "bytes": 19478,
+      "sha256": "020b1fa8628d1cb1ef851bcb89b3808c8dbc11279aa37454b3847b24f26aa7bd"
+    },
+    {
+      "path": "driver/sdio_device.h",
+      "bytes": 8009,
+      "sha256": "605d6f92981da3492d169b2417a9b2113a3e6b09cc206c8252f5fdcb1972a0a6"
+    },
+    {
+      "path": "objects/libsdio.a",
+      "bytes": 5112,
+      "sha256": "f6a9800765c14ffcf94795846be97e0411c37824c3db105d53d1ce3801f1b779"
+    },
+    {
+      "path": "objects/libbsp_base.o",
+      "bytes": 305156,
+      "sha256": "62df2ac63be1ea647ee28b4b99ee38e51e08b455c8ebc14d9e3991640456a565"
+    },
+    {
+      "path": "license/LICENSE",
+      "bytes": 644,
+      "sha256": "44cc4fba7215094a5052e369e00957932040fb636568b2d4ee61a93c3ff1d0ee"
+    },
+    {
+      "path": "license/NOTICE",
+      "bytes": 196221,
+      "sha256": "75d60bbaa7d9797f7a416a9675e6e5e097eb77a759765277e6776fca2db5c108"
+    }
+  ],
+  "purpose": {
+    "include/hi_sdio_device.h": "hi_sdio_intcallback, hi_sdio_extendfunc, prototypes",
+    "driver/sdio_device.h": "HI_SDIO_BASE_ADDR and SDIO function1 register offsets",
+    "objects/libsdio.a": "sdio_slave_flash.o: hi_sdio_write_extendinfo body for target 0x490e20",
+    "objects/libbsp_base.o": "hi_sdio_register_callback, set_admatable, complete_send, set_pad_admatab, send_data, get_extend_info, padding_xfercnt",
+    "license/LICENSE": "Apache-2.0 license text",
+    "license/NOTICE": "upstream NOTICE"
+  }
+}

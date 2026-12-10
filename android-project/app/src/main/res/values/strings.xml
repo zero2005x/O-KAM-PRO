@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">雲瞳 CloudIris</string>
+
+    <string name="login_subtitle">登入相機雲端帳號，讓守護隨手可及</string>
+    <string name="login_account">帳號（電子郵件）</string>
+    <string name="login_password">密碼</string>
+    <string name="login_remember">保持登入</string>
+    <string name="login_sign_in">登入</string>
+    <string name="devices_empty">這個帳號尚未有相機</string>
+    <string name="devices_sign_out">登出</string>
+    <string name="devices_refresh">重新整理</string>
+
+    <!-- Live monitor -->
+    <string name="ptt_idle">按住說話</string>
+    <string name="ptt_active">正在說話…</string>
+    <string name="listen_off">聆聽</string>
+    <string name="listen_on">聆聽中</string>
+
+    <!-- Device settings: launch behaviour -->
+    <string name="settings_launch_section">啟動行為</string>
+    <string name="settings_auto_open_live_view">啟動時自動開啟即時畫面</string>
+    <string name="settings_auto_open_live_view_hint">預設關閉。關閉時，開啟 App 只會顯示相機列表，不會建立 P2P 連線，直到你點選相機為止；開啟後，每次啟動都會直接連上上次使用的相機即時畫面，較耗相機電力與頻寬。</string>
+</resources>

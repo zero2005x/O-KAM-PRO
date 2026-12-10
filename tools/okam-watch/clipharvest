@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""Harvest every face from downloaded SD segments into a **non-family corpus**.
+
+What this is for
+----------------
+`sd-harvest` recorded what it saw but threw the embeddings away, so the
+harvested faces could not be measured against anything. This keeps them.
+
+The corpus this builds is *evidence about people who are not on the
+watchlist*: neighbours, delivery workers, passers-by. Its only use is to
+answer "how often would the recogniser accept one of these as a family
+member?", which is the false-accept rate, and therefore how the match
+threshold should be set.
+
+What this is NOT for
+--------------------
+**Faces in this corpus must never be enrolled.** It is the negative test
+set. The moment one of them enters the gallery, the measurement measures
+nothing -- the gallery would contain the very faces the probe is asking
+about. That is why the corpus lives beside the gallery rather than inside
+it, and why `corpus-far` refuses to write to the gallery at all.
+
+The measurement argument, in one line: enrolling from the SD card was
+already measured and rejected on material grounds (sampled ~2,250 frames,
+about 2 unmasked faces -- `docs/SD_CARD_RECOVERY_FEASIBILITY.md` §3.4),
+so the card's value is not as a source of templates but as a population of
+known-unknowns.
+
+Design notes
+------------
+* Detection runs on a downscaled copy (`--detect-width`); the crop comes
+  from the full-resolution frame, so the stored pixels are 2304x1296
+  quality. This is the whole point of using the card at all.
+* `embed_rejected=True`: faces that fail the quality gate still get an
+  embedding and are stored, flagged with `gate_ok=False`. They matter
+  because the question is what the recogniser *would* say about them, and
+  a rejected face is still evidence about the threshold.
+* **The embedding comes from the crop, not from re-detecting inside it,
+  and the crop is reduced to 112x112 first.** Measured on the 273 crops
+  the earlier `sd-harvest` left on the Pi: re-detecting inside a stored
+  crop found a face in only 57 of 273 (21%) -- the crop is tight by
+  construction and the detector wants surrounding context -- and the
+  faces it did find split into 20 fragments. Embedding the crop covered
+  273/273 and produced 10 clusters, which matches the hand inspection that
+  found a handful of people per segment. Resizing to 112x112 first is
+  what puts a corpus vector and a gallery vector in the same frame of
+  reference: the gallery stores tightly aligned 112x112 crops, so
+  embedding a wide context crop and comparing the two would measure the
+  field-of-view convention as much as the faces.
+* Frames are decoded straight from the MP4 and never written to disk. The
+  first version shelled out to ffmpeg to dump sampled JPEGs into `/tmp`
+  and read them back, which on the Pi meant ~440 files of 2304x1296
+  competing for a 1.9 GB tmpfs before a single face was looked at, and it
+  was the slowest part of the run by a wide margin.
+* Re-running a clip replaces that clip's records instead of appending, so
+  an interrupted harvest can be resumed without inflating the population
+  with duplicates. Duplicated frames would silently narrow the confidence
+  intervals of every number measured from this corpus.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/home/pi/okam-watch/okam-watch")
+
+CORPUS_VERSION = 1
+
+DEFAULT_CORPUS = Path("/home/pi/okam-watch/state/nonfamily")
+
+#: Same default as `sd-harvest`, and for the same measured reason: dense
+#: sampling at the full size costs ~830 ms/frame on a Pi 4.
+DEFAULT_STRIDE = 10
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def probe_duration(mp4: Path) -> float:
+    """Decoded duration from `format=duration`.
+
+    Not from the stream: this HEVC reports `nb_frames=N/A` and parsing the
+    two stream values positionally once swapped duration for frame count --
+    the failure that let two truncated downloads pass a 240 s check
+    (`sd-fetch` docstring). Duration is how completeness is judged.
+    """
+    rc = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(mp4)],
+        capture_output=True, text=True)
+    if rc.returncode != 0:
+        return 0.0
+    try:
+        return float(rc.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
+class Corpus:
+    """Append-only-by-clip store of (metadata, embedding) for non-family faces."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = Path(root)
+        self.faces_dir = self.root / "faces"
+        self.meta_file = self.root / "corpus.json"
+        self.emb_file = self.root / "embeddings.npz"
+        self.faces_dir.mkdir(parents=True, exist_ok=True)
+        self.records: list[dict] = []
+        self.clips: dict[str, dict] = {}
+        self.embeddings: dict[str, "object"] = {}
+        self._load()
+
+    def _load(self) -> None:
+        import numpy as np
+
+        if self.meta_file.is_file():
+            data = json.loads(self.meta_file.read_text())
+            self.records = list(data.get("faces", []))
+            self.clips = dict(data.get("clips", {}))
+        if self.emb_file.is_file():
+            with np.load(self.emb_file) as z:
+                self.embeddings = {k: z[k] for k in z.files}
+
+    def add_clip(self, clip_id: str, meta: dict, rows: list[dict],
+                 vectors) -> None:
+        """Record a clip's faces. Does NOT delete the crops on disk.
+
+        It must not: `main` has already written this run's crops into
+        `faces/<clip_id>/`, and `drop_clip` removes that whole directory.
+        An earlier version called `drop_clip` here to clear the previous
+        harvest of the same clip, which deleted the new crops too -- the
+        run reported "22 faces" while leaving an empty faces directory, and
+        nothing downstream noticed because the metadata was intact. `main`
+        clears stale crops before it writes.
+        """
+        import numpy as np
+
+        self.records = [r for r in self.records if r["clip"] != clip_id]
+        self.records.extend(rows)
+        if len(vectors):
+            self.embeddings[clip_id] = np.asarray(vectors, dtype=np.float32)
+        elif clip_id in self.embeddings:
+            del self.embeddings[clip_id]
+        self.clips[clip_id] = meta
+
+    def drop_clip(self, clip_id: str) -> None:
+        self.records = [r for r in self.records if r["clip"] != clip_id]
+        self.clips.pop(clip_id, None)
+        self.embeddings.pop(clip_id, None)
+        clip_dir = self.faces_dir / clip_id
+        if clip_dir.is_dir():
+            shutil.rmtree(clip_dir, ignore_errors=True)
+
+    def has_clip(self, clip_id: str) -> bool:
+        return clip_id in self.clips
+
+    def save(self) -> None:
+        import numpy as np
+
+        self.records.sort(key=lambda r: (r["clip"], r["frame_index"], r["tag"]))
+        payload = {
+            "version": CORPUS_VERSION,
+            "kind": "nonfamily",
+            "_warning": (
+                "Non-family evaluation corpus. These faces are the NEGATIVE "
+                "test set. Never enroll them into the gallery: the gallery is "
+                "what this corpus is measured against, and putting a probe "
+                "face inside the reference set destroys the measurement."
+            ),
+            "faces": self.records,
+            "clips": self.clips,
+        }
+        tmp = self.meta_file.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1))
+        tmp.replace(self.meta_file)
+        arrays = {k: v for k, v in self.embeddings.items() if len(v)}
+        tmp_npz = self.emb_file.with_suffix(".npz.tmp")
+        with open(tmp_npz, "wb") as fh:
+            np.savez_compressed(fh, **arrays)
+        tmp_npz.replace(self.emb_file)
+
+
+def rebuild_from_harvest(src: Path, corpus: "Corpus", *, label: str,
+                         engine) -> int:
+    """Give an `sd-harvest` output the embeddings it never kept.
+
+    `sd-harvest` recorded crops and measurements but no vectors, so its faces
+    could not be measured against anything and the material was effectively
+    stranded. It is still on disk on this Pi (`/tmp/sd_harvest`), so it can
+    be recovered without spending a single second of camera time -- which is
+    the scarcest resource in this whole exercise.
+
+    Re-detecting inside a stored crop is NOT used here: measured on these
+    very crops it found a face in only 57 of 273 (21%), because the crop is
+    tight and the detector wants context (see the module docstring). The
+    crop is resized to 112x112 and embedded directly instead.
+    """
+    import cv2  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+
+    src = Path(src)
+    meta_file = src / "harvest.json"
+    if not meta_file.is_file():
+        raise SystemExit(f"no harvest.json under {src}")
+    records = json.loads(meta_file.read_text())
+
+    # Each harvest.json sits beside directories named "<clip>_faces". Find the
+    # one holding a given tag rather than assuming a single clip.
+    face_dirs = [d for d in src.iterdir()
+                 if d.is_dir() and d.name.endswith("_faces")]
+    by_clip: dict[str, list[dict]] = {}
+    vectors: dict[str, list] = {}
+    for record in records:
+        # Use the tag prefix, not harvest.json's `segment`, as the clip id.
+        # They agree today, but the tag is what the crop path was built from,
+        # so the record and its picture cannot end up filed under two names.
+        clip = record["tag"].rsplit("_", 2)[0]
+        found = None
+        for d in face_dirs:
+            candidate = d / f"{record['tag']}.jpg"
+            if candidate.is_file():
+                found = candidate
+                break
+        if found is None:
+            continue
+        image = cv2.imread(str(found))
+        if image is None:
+            continue
+        try:
+            tight = cv2.resize(image, (112, 112),
+                               interpolation=cv2.INTER_AREA)
+            vector = engine.embed_aligned(tight)
+        except Exception as exc:  # noqa: BLE001
+            log(f"  embed failed for {record['tag']}: "
+                f"{type(exc).__name__}: {str(exc)[:60]}")
+            continue
+        vectors.setdefault(clip, [])
+        row = {
+            "tag": record["tag"], "clip": clip, "label": label,
+            "frame_index": record.get("frame_index", 0),
+            "frame_time_s": record.get("frame_time_s", 0.0),
+            "box": [int(v) for v in record.get("box", [0, 0, 0, 0])],
+            "width_px": int(record.get("width_px", 0)),
+            "sharpness": float(record.get("sharpness", 0.0)),
+            "yaw": float(record.get("yaw", 0.0)),
+            "detector_score": float(record.get("score", 0.0)),
+            "gate_ok": bool(record.get("ok", False)),
+            # `sd-harvest` did not record shape plausibility; say so rather
+            # than inventing a value that later reads as a measurement.
+            "plausible": None,
+            "reasons": list(record.get("reasons", [])),
+            "recovered_from": str(src),
+        }
+        row["embedding_row"] = len(vectors[clip])
+        vectors[clip].append(vector)
+        by_clip.setdefault(clip, []).append(row)
+
+    total = 0
+    for clip, rows in by_clip.items():
+        corpus.records = [r for r in corpus.records if r["clip"] != clip]
+        corpus.records.extend(rows)
+        corpus.embeddings[clip] = np.asarray(vectors[clip], dtype=np.float32)
+        corpus.clips[clip] = {
+            "clip_id": clip, "label": label,
+            "duration_s": None,
+            "sampled_frames": None,
+            "recovered_from": str(src),
+            "harvested_at": datetime.datetime.now().isoformat(
+                timespec="seconds"),
+            "note": "rebuilt from an sd-harvest output; no video on disk, so "
+                    "the source segment's duration is not recorded",
+        }
+        total += len(rows)
+    corpus.save()
+    return total
+
+
+def sampled_frames(mp4: Path, stride: int):
+    """Yield `(sampled_index, frame)` for every Nth decoded frame, 1-based.
+
+    Decodes the file directly rather than shelling out to ffmpeg to dump
+    JPEGs and reading them back. That intermediate step was the actual
+    bottleneck on the Pi: a 5-minute segment is ~4,400 frames, and even at
+    `--stride 10` ffmpeg was writing ~440 JPEGs of 2304x1296 into a 1.9 GB
+    tmpfs before any face was looked at. Sequential decode also keeps the
+    frames in step with `frame_index`, so `frame_time_s` means the same
+    thing here and in `sd-harvest`.
+    """
+    import cv2  # noqa: PLC0415
+
+    cap = cv2.VideoCapture(str(mp4))
+    if not cap.isOpened():
+        raise RuntimeError(f"cannot open {mp4}")
+    try:
+        index = 0
+        kept = 0
+        while True:
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                break
+            index += 1
+            if (index - 1) % stride:
+                continue
+            kept += 1
+            yield kept, frame
+    finally:
+        cap.release()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("clips", nargs="*",
+                    help="mp4 files, or stems under --work. Not needed with "
+                         "--rebuild-from.")
+    ap.add_argument("--corpus", default=str(DEFAULT_CORPUS))
+    ap.add_argument("--work", default="/tmp/sd_pilot",
+                    help="directory holding downloaded segments")
+    ap.add_argument("--label", default="unknown",
+                    help="review label for every face in these clips: "
+                         "unknown | neighbour | family (family is for "
+                         "measuring false REJECTS, never for enrolling)")
+    ap.add_argument("--stride", type=int, default=DEFAULT_STRIDE)
+    ap.add_argument("--detect-width", type=int, default=1152)
+    ap.add_argument("--frame-fps", type=float, default=15.0,
+                    help="source frame rate, for frame_time_s")
+    ap.add_argument("--replace", action="store_true",
+                    help="re-harvest clips already present in the corpus")
+    ap.add_argument("--rebuild-from", default="",
+                    help="directory holding an `sd-harvest` output "
+                         "(harvest.json + <clip>_faces/). Recovers that "
+                         "material's embeddings without touching the camera, "
+                         "then exits. No clip arguments are needed.")
+    args = ap.parse_args()
+
+    import cv2  # noqa: PLC0415
+    from lib.config import build_engine, load_config  # noqa: PLC0415
+
+    corpus = Corpus(Path(args.corpus))
+    engine = build_engine(load_config())
+    log(f"corpus: {corpus.root}")
+    log(f"already in corpus: {len(corpus.records)} faces from "
+        f"{len(corpus.clips)} clips")
+
+    if not args.clips and not args.rebuild_from:
+        raise SystemExit("nothing to do: give clip files, or --rebuild-from")
+
+    if args.rebuild_from:
+        log(f"rebuilding embeddings from {args.rebuild_from} "
+            f"(no camera involved)")
+        total = rebuild_from_harvest(Path(args.rebuild_from), corpus,
+                                     label=args.label, engine=engine)
+        log(f"recovered {total} faces; corpus now {len(corpus.records)} faces "
+            f"from {len(corpus.clips)} clips")
+        log(f"corpus: {corpus.meta_file}")
+        return 0
+
+    grand_total = 0
+    for given in args.clips:
+        mp4 = Path(given)
+        if not mp4.is_file():
+            mp4 = Path(args.work) / given
+        if not mp4.is_file():
+            mp4 = Path(args.work) / f"{Path(given).stem}.mp4"
+        if not mp4.is_file():
+            log(f"MISSING {given}")
+            continue
+
+        clip_id = mp4.stem
+        if corpus.has_clip(clip_id) and not args.replace:
+            log(f"\n=== {clip_id} — already harvested, skipping "
+                f"(use --replace to redo) ===")
+            continue
+
+        duration = probe_duration(mp4)
+        log(f"\n=== {clip_id} ({duration:.1f}s, "
+            f"{mp4.stat().st_size/1e6:.1f} MB) ===")
+        if duration < 240.0:
+            log(f"  WARNING: only {duration:.0f}s — this is not a full "
+                f"5-minute segment. Truncated segments are not "
+                f"representative of the doorway and are still recorded, "
+                f"but say so in the report.")
+
+        faces_dir = corpus.faces_dir / clip_id
+        faces_dir.mkdir(parents=True, exist_ok=True)
+        for old in faces_dir.glob("*.jpg"):
+            old.unlink()
+
+        rows: list[dict] = []
+        vectors: list = []
+        t0 = time.time()
+        for i, full in sampled_frames(mp4, args.stride):
+            h_full, w_full = full.shape[:2]
+            if w_full > args.detect_width:
+                sc = args.detect_width / w_full
+                small = cv2.resize(
+                    full, (args.detect_width, int(h_full * sc)),
+                    interpolation=cv2.INTER_AREA)
+            else:
+                small = full
+            # detect + assess rather than process(): process() would
+            # embed every face with SFace's own alignment and then this
+            # loop would embed the crop again with embed_aligned. On a
+            # ~1,100-face segment that discarded first embedding is
+            # about 23 s of the Pi's time for nothing.
+            for k, f in enumerate(engine.detect(small)):
+                q = engine.assess(small, f)
+                x, y, w, h = f.box
+                if small is not full:
+                    r = w_full / float(small.shape[1])
+                    x, y, w, h = (int(x * r), int(y * r),
+                                  int(w * r), int(h * r))
+                pad = int(0.4 * max(w, h))
+                crop = full[max(0, y - pad):min(h_full, y + h + pad),
+                            max(0, x - pad):min(w_full, x + w + pad)]
+                if crop.size == 0:
+                    continue
+                tag = f"{clip_id}_{i:05d}_{k}"
+                cv2.imwrite(str(faces_dir / f"{tag}.jpg"), crop)
+                # Embed a 112x112 normalisation of the crop.
+                #
+                # The crop is stored with context (pad = 0.4 * face size)
+                # because that is what a human needs to judge "is this the
+                # same person", and it is what the earlier harvest stored.
+                # The gallery, by contrast, stores a tightly aligned
+                # 112x112. Embedding two different field-of-view
+                # conventions and then comparing them would measure the
+                # convention as much as the faces, so both sides are put
+                # on the same footing here before SFace sees them.
+                # Measured on the real crops: resizing first and embedding
+                # the padded crop directly give the same pairwise
+                # structure (p50 0.644 vs 0.654, 10 vs 11 clusters).
+                try:
+                    tight = cv2.resize(crop, (112, 112),
+                                       interpolation=cv2.INTER_AREA)
+                    vector = engine.embed_aligned(tight)
+                except Exception as exc:  # noqa: BLE001
+                    log(f"    embed failed for {tag}: "
+                        f"{type(exc).__name__}: {str(exc)[:60]}")
+                    continue
+                if vector is None:
+                    continue
+                rows.append({
+                    "tag": tag, "clip": clip_id, "label": args.label,
+                    # Which row of this clip's array this face is. Stored
+                    # rather than inferred from list position: a reader
+                    # that reorders or filters the records would otherwise
+                    # pair a face with someone else's vector, silently.
+                    # Same reasoning as Gallery format 2.
+                    "embedding_row": len(vectors),
+                    "frame_index": i,
+                    "frame_time_s": round((i - 1) * args.stride
+                                          / args.frame_fps, 2),
+                    "box": [int(x), int(y), int(w), int(h)],
+                    "width_px": int(q.width_px),
+                    "sharpness": round(float(q.sharpness), 1),
+                    "yaw": round(float(q.yaw), 3),
+                    "detector_score": round(float(q.score), 3),
+                    "gate_ok": bool(q.ok),
+                    "plausible": bool(q.plausible),
+                    "reasons": list(q.reasons),
+                })
+                vectors.append(vector)
+            if i % 50 == 0:
+                log(f"    frame {i} ({i * args.stride / args.frame_fps:.0f}s "
+                    f"in), {len(rows)} faces, {time.time()-t0:.0f}s")
+
+        import numpy as np
+        meta = {
+            "clip_id": clip_id, "label": args.label,
+            "duration_s": round(duration, 1),
+            "size_bytes": mp4.stat().st_size,
+            "stride": args.stride, "detect_width": args.detect_width,
+            "sampled_frames": i,
+            "harvested_at": datetime.datetime.now().isoformat(
+                timespec="seconds"),
+        }
+        corpus.add_clip(clip_id, meta, rows,
+                        np.asarray(vectors, dtype=np.float32)
+                        if vectors else np.zeros((0, 128), np.float32))
+        corpus.save()
+        # Cross-check the two things that must agree. A run once reported
+        # "22 faces" while leaving an empty faces directory, and nothing
+        # downstream noticed because the metadata was intact -- every face
+        # would have pointed at a crop that was not there. Counting both
+        # sides is cheap and turns that into a visible failure.
+        on_disk = len(list(faces_dir.glob("*.jpg")))
+        if on_disk != len(rows):
+            log(f"  ERROR: {len(rows)} records but {on_disk} crop files in "
+                f"{faces_dir} — the corpus and its pictures disagree")
+        grand_total += len(rows)
+        log(f"  {len(rows)} faces in {time.time()-t0:.0f}s; corpus now "
+            f"{len(corpus.records)} faces from {len(corpus.clips)} clips")
+
+    log(f"\n=== harvested {grand_total} faces this run ===")
+    log(f"corpus: {corpus.meta_file}")
+    log("next: build the family gallery (okam-watch /enroll + capture "
+        "--enroll), then run corpus-far to measure it")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

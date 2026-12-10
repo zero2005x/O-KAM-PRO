@@ -1,0 +1,10 @@
+{
+  "user": "your_email@example.com",
+  "password": "your_password",
+  "did": "AAC1-XXXX-XXXX",
+
+  "//": "以下為選用欄位，不需要就整段刪掉。實際設定檔請放 research/private/okam_cloud_photos.conf（已被 .gitignore 忽略），權限建議 600。",
+  "uid": "<ACCOUNT_UID>",
+  "client_uuid": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "tokens": []
+}

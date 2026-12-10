@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".TestHarnessActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+
+        <!--
+          Headless CGI probe for firmware research. Exported so the ADB shell
+          can launch it; confined to the debug source set so it never ships in
+          a release build (it forwards a caller-supplied CGI to the camera).
+        -->
+        <activity
+            android:name=".FwProbeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true" />
+    </application>
+</manifest>

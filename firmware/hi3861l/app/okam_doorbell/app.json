@@ -1,0 +1,23 @@
+{
+    "TARGET_LIB": "okam_doorbell",
+    "APP_SRCS": [
+        "init",
+        "src"
+    ],
+    "INCLUDE": [
+        "app/okam_doorbell/include",
+        "app/okam_doorbell/init",
+        "app/okam_doorbell/src",
+        "config/app",
+        "config/diag"
+    ],
+    "CC_FLAGS": [],
+    "DEFINES": [
+        "LWIP_ENABLE_DIAG_CMD=0"
+    ],
+    "AR_FLAGS": [],
+    "LD_FLAGS": [],
+    "AS_FLAGS": [],
+    "LD_DIRS": [],
+    "CLEAN": []
+}

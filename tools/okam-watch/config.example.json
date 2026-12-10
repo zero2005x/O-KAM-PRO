@@ -1,0 +1,217 @@
+{
+  "_comment": [
+    "okam-watch configuration. Copy to config.json and edit.",
+    "config.json is gitignored: it holds camera identifiers and notification",
+    "destinations, which must never be committed (see the bridge repo's",
+    "SECURITY.md). Camera uid/pwd are read from the environment or from the",
+    "credentials file instead, so they normally do not belong here either."
+  ],
+  "camera": {
+    "_comment": "Leave uid/pwd unset to fall back to OKAM_CAMERA_UID/PWD or the credentials file.",
+    "creds_file": "../../research/analysis/.okam_test_creds.json",
+    "wake_access_key": "",
+    "wake_secret_key": ""
+  },
+  "capture": {
+    "_comment": [
+      "prefer_stream=true tries the live main stream (2304x1296 on the tested",
+      "unit) before falling back to snapshot.cgi (640x360 -- the camera has no",
+      "992x660 mode; that figure came from an Android screenshot crop and was",
+      "retracted, see docs/FACE_WATCHLIST_FEASIBILITY.md). The live main stream",
+      "is verified on amd64 and aarch64 alike over the pure-Python channel-1",
+      "reader, so the stream path is the expected one on both hosts.",
+      "Run `okam-watch doctor` to see which one this host gets."
+    ],
+    "prefer_stream": true,
+    "snapshot_res": 1,
+    "stream_seconds": 6.0,
+    "ffmpeg": "ffmpeg"
+  },
+  "face": {
+    "_comment": [
+      "Models are YuNet + SFace from opencv_zoo (MIT / Apache-2.0) rather than",
+      "the InsightFace buffalo_* weights, which are licensed for non-commercial",
+      "research only. Measured here: YuNet 6.4 ms, SFace 21.3 ms per face.",
+      "min_face_px=48 comes from the measured detection floor: YuNet returned",
+      "nothing at 36 px and detected reliably at 45 px and above."
+    ],
+    "detector_model": "yunet_2023mar.onnx",
+    "recognizer_model": "sface_2021dec.onnx",
+    "min_face_px": 48,
+    "min_sharpness": 40.0,
+    "max_yaw": 0.55,
+    "min_score": 0.6
+  },
+  "rules": {
+    "_comment": [
+      "suppress_known_always=true: confirmed family never notify, day or night.",
+      "forbidden_window interrupts for other presence, including uncertain faces.",
+      "notify_stranger_in_hours=true: a stranger interrupts at any hour, not just",
+      "at night. This is the case the system exists for, but it is also the",
+      "setting that decides whether the alert channel is still being read in week",
+      "two -- see cooldown_seconds, which bounds it to one alert per burst.",
+      "low_confidence_band widens the middle band: a match at or above",
+      "match_threshold but below match_threshold+band is recorded as",
+      "unidentified: immediately notify, subject to the stranger cooldown.",
+      "Never silently exempt an uncertain family match. Real",
+      "doorbell captures land there -- measured 0.46, 0.58 for one",
+      "person at different poses, against 0.94-0.97 in the controlled",
+      "protocol sweep. See README 判定邏輯.",
+      "notify_known_in_hours=false: family coming home in daylight was the",
+      "noisiest signal (51 events in the busiest hour) and carries no security",
+      "meaning. Only applies when suppress_known_always=false."
+    ],
+    "forbidden_window": [
+      "23:00",
+      "06:00"
+    ],
+    "match_threshold": 0.55,
+    "low_confidence_band": 0.08,
+    "cooldown_seconds": 1800,
+    "suppress_known_always": true,
+    "notify_known_in_hours": false,
+    "notify_stranger_in_hours": true
+  },
+  "notify": {
+    "_comment": [
+      "Configure at least one channel, or the service runs observe-only.",
+      "All configured channels fire; one failing does not stop the others.",
+      "Secrets belong in the environment or a gitignored file, not here."
+    ],
+    "include_photo": false,
+    "_include_photo_comment": [
+      "Send the event photograph with immediate alerts and the daily",
+      "digest. Default true; false sends the same alerts with no image.",
+      "Every channel here is a third party, and the image is a face --",
+      "biometric data about someone who has not agreed to anything with",
+      "Telegram, ntfy or an SMTP provider. The 2026-09-20 baseline sets",
+      "this to false; the photograph stays on the Pi, behind the login."
+    ],
+    "ntfy": {
+      "server": "https://ntfy.sh",
+      "topic": ""
+    },
+    "telegram": {
+      "token": "",
+      "chat_id": ""
+    },
+    "email": {
+      "_comment": [
+        "Plain SMTP. STARTTLS is used unless smtp_security says otherwise.",
+        "'to' accepts a list or a comma-separated string.",
+        "smtp_security: starttls (default) | ssl (implicit TLS, usually 465) | none.",
+        "'none' must be asked for: the client refuses to send a password in",
+        "the clear just because a server did not advertise STARTTLS."
+      ],
+      "smtp_host": "",
+      "smtp_port": 587,
+      "smtp_security": "starttls",
+      "user": "",
+      "password": "",
+      "from": "",
+      "to": []
+    }
+  },
+  "poll_seconds": 15,
+  "digest_hour": 8,
+  "retention_days": 14,
+  "paths": {
+    "_comment": "Relative paths resolve against the directory holding config.json.",
+    "gallery": "state/gallery",
+    "store": "state/events.db",
+    "captures": "state/captures",
+    "models": "../../research/face-bench/models"
+  },
+  "cloud": {
+    "_comment": [
+      "Cloud event trigger. Polls the vendor's event log over HTTPS, which",
+      "costs the camera nothing, and wakes the camera only when a real event",
+      "appears. Without this the run loop wakes the camera every poll --",
+      "measured to exhaust a battery doorbell after heavy use.",
+      "",
+      "Credentials are NOT read from this file. Paths are relative to the\nproject root, not the working directory. Set them in the environment",
+      "(OKAM_USER/OKAM_PASSWORD) or in a gitignored credentials file.",
+      "did is the camera UID; it is a device identifier, so it belongs in the",
+      "credentials file too rather than here.",
+      "",
+      "freshness_seconds: how old an event may be and still be worth",
+      "photographing. The camera can only take a picture of NOW, so an event",
+      "older than this is recorded as 'missed' instead of being paired with a",
+      "frame that does not belong to it.",
+      "cloud_fallback_after: consecutive cloud failures before falling back",
+      "to waking the camera every cycle. Expensive, but not blind."
+    ],
+    "enabled": true,
+    "did": "",
+    "creds_file": "tools/okam_cloud_photos.conf",
+    "timezone": "Asia/Taipei",
+    "freshness_seconds": 120,
+    "cloud_fallback_after": 3
+  },
+  "unreachable_after_failures": 3,
+  "clip_recheck": {
+    "_comment": [
+      "Event-clip recheck (docs/EVENT_CLIP_INTEGRATION.md). The watcher only",
+      "queues; tools/okam-watch/okam-clipworker replays the camera's _010",
+      "event clip and judges it again at full resolution.",
+      "",
+      "mode=observe is the default on purpose: nobody has measured whether the",
+      "watcher's trigger and the camera's motion threshold agree, so the first",
+      "phase only collects the correspondence (delay distribution, no_clip",
+      "share, fused-vs-live differences). It writes nothing but the queue.",
+      "Set mode=live only after `okam-clipworker summary` says the",
+      "correspondence holds.",
+      "",
+      "A replay blinds live monitoring for minutes: the camera refuses",
+      "connections during it and needs ~51 s afterwards. min_interval bounds",
+      "that to one fetch per 10 minutes and blind_extra pads the window the",
+      "watcher is told about, so it does not raise false 'camera unreachable'",
+      "alerts. clip_slack is how far the clip's start may be from the event;",
+      "clip_wait is how long to keep re-listing while the camera writes it."
+    ],
+    "mode": "observe",
+    "min_interval": 600,
+    "clip_slack": 90,
+    "clip_wait": 120,
+    "clip_recheck_band": 0.45,
+    "fetch_seconds": 6.0,
+    "fetch_attempts": 3,
+    "recovery_seconds": 50.0,
+    "compensation_wait": 90.0,
+    "blind_extra": 60.0,
+    "poll_seconds": 30.0,
+    "clip_pages": 1,
+    "frames": 12,
+    "frame_step": 8,
+    "requeue_after": 900.0
+  },
+  "web": {
+    "_comment": [
+      "The local interface. host 0.0.0.0 means every interface; the write",
+      "guard is what keeps external callers read-only, not the bind address.",
+      "",
+      "tls: optional. Set cert and key to serve HTTPS. Use",
+      "tools/okam-watch/make-tls-cert.sh to create a private CA and a",
+      "certificate, then install ca.crt on each device once -- after that",
+      "every certificate that CA signs is trusted, including renewals.",
+      "",
+      "Do NOT put a reverse proxy or tunnel in front of this instead. A",
+      "proxy terminates the connection on this host, so every request would",
+      "arrive from 127.0.0.1, which is_remote() reads as 'local' -- and the",
+      "LAN-only rule guarding every write would be protecting nothing."
+    ],
+    "host": "0.0.0.0",
+    "port": 443,
+    "tls": {
+      "_comment": "Drop this block to serve plain http on the port above.",
+      "cert": "",
+      "key": ""
+    },
+    "login_alerts": {
+      "_comment": "Notify on repeated failed logins for one account or address.",
+      "enabled": true,
+      "threshold": 5,
+      "window_seconds": 900
+    }
+  }
+}

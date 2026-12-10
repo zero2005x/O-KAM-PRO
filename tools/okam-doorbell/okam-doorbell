@@ -1,0 +1,501 @@
+#!/usr/bin/env python3
+"""okam-doorbell — LLM 應門助理。
+
+事件(門鈴按壓/人物偵測)→ 抓快照 → 視覺 LLM 判斷「誰在門口」並生成
+應門話語 → TTS → 透過門鈴喇叭(ch3)播放 → 可選推播摘要+照片到
+ntfy/Telegram。
+
+用法:
+  python3 okam-doorbell --config doorbell.json      # 常駐
+  python3 okam-doorbell --config doorbell.json --once  # 單次輪詢(測試)
+設定檔範例:
+{
+  "poll_seconds": 15,
+  "cooldown_seconds": 120,
+  "llm": {
+    "provider": "openai_compat",          # openai_compat | ollama | mock
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "api_key": "sk-..."                   # 或環境變數 OKAM_LLM_KEY
+  },
+  "tts": {
+    "provider": "auto",                   # auto | espeak | openai | windows
+    "voice": "auto"                       # espeak: zh;windows: auto 挑中文語音
+  },
+  "notify": {
+    "ntfy": {"topic": "okam-<自訂>"},
+    "telegram": {"token": "", "chat_id": ""}
+  }
+}
+mock 模式(無金鑰測試):"llm": {"provider": "mock", "reply": "有人拜訪"}
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import json
+import os
+import re
+import subprocess
+import threading
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+
+BRIDGE_SRC = os.environ.get(
+    "OKAM_BRIDGE_SRC",
+    os.path.join(REPO, "research", "reference", "okam-ha-native", "src"),
+)
+if BRIDGE_SRC not in sys.path:
+    sys.path.insert(0, BRIDGE_SRC)
+
+# Shared tool helpers (tools/lib). They know how to find the vendor SDK wake
+# constants without this file hardcoding them.
+TOOLS_LIB = os.path.join(REPO, "tools")
+if TOOLS_LIB not in sys.path:
+    sys.path.insert(0, TOOLS_LIB)
+
+from lib.wake_credentials import lazy_wake_credentials  # noqa: E402
+from okam_native.cs2 import (  # noqa: E402
+    CS2Session,
+    CS2Timeout,
+    authenticate_camera,
+    make_cgi_request,
+    read_command,
+    write_command,
+)
+from okam_native.p2p import get_service_parameter, resolve_client_id  # noqa: E402
+from okam_native.wakeup import wake_camera  # noqa: E402
+
+# Resolved on first use, not at import: a missing configuration should not turn
+# `--help` into an import error. See tools/lib/wake_credentials.py.
+WAKE = lazy_wake_credentials()
+ALARM_NAMES = {0: "無", 1: "移動偵測", 2: "輸入警報(門鈴)", 3: "感測器警報"}
+
+
+def log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def load_creds() -> tuple[str, str]:
+    path = os.environ.get("OKAM_CREDS") or os.path.join(
+        REPO, "research", "analysis", ".okam_test_creds.json"
+    )
+    with open(path, encoding="utf-8") as fh:
+        creds = json.load(fh)
+    return creds["uid"], creds["pwd"]
+
+
+def open_session(vid: str, pwd: str) -> CS2Session:
+    asyncio.run(wake_camera(vid, WAKE, timeout=12.0))
+    transport = resolve_client_id(vid)
+    service = get_service_parameter(transport)
+    last: Exception | None = None
+    for attempt in range(1, 5):
+        session = CS2Session(transport, service, prefer_relay=False)
+        try:
+            session.connect(timeout=55.0)
+            login = authenticate_camera(session, pwd)
+            log(f"session: {session.connect_path}, login result={login.result}")
+            return session
+        except Exception as error:  # noqa: BLE001
+            last = error
+            session.close()
+            time.sleep(15)
+    raise RuntimeError(f"cannot reach camera: {last}")
+
+
+def cgi(session: CS2Session, user: str, pwd: str, path: str, timeout: float = 8.0) -> bytes:
+    write_command(session, make_cgi_request(path, user, pwd))
+    _, payload = read_command(session, timeout=timeout)
+    return payload
+
+
+def read_status(session: CS2Session, pwd: str) -> dict[str, str]:
+    text = cgi(session, "admin", pwd, "get_status.cgi?").decode("latin1", "replace")
+    fields: dict[str, str] = {}
+    for m in re.finditer(r'var\s+(\w+)=("?)([^";]*)\2?;', text):
+        fields[m.group(1)] = m.group(3)
+    return fields
+
+
+def read_alarmlog(session: CS2Session, pwd: str) -> str:
+    text = cgi(session, "admin", pwd, "get_alarmlog.cgi?").decode("latin1", "replace")
+    m = re.search(r'log_text="(.*)"', text, re.S)
+    return m.group(1) if m else ""
+
+
+def snapshot(session: CS2Session, pwd: str) -> bytes:
+    payload = cgi(session, "admin", pwd, "snapshot.cgi?res=1&", timeout=15.0)
+    if not payload.startswith(b"\xff\xd8"):
+        raise RuntimeError(f"snapshot failed ({len(payload)}B, {payload[:40]!r})")
+    return payload
+
+
+# ---- LLM -------------------------------------------------------------------
+VISION_PROMPT = (
+    "你是裝在門口的智慧門鈴。根據照片,判斷:1) 有沒有人/動物/物體,"
+    "2) 可能的身分(家人、快遞、訪客…),3) 說一句適合透過門鈴喇叭"
+    "播放的應門話語。用繁體中文,直接輸出那句應門話語(20 字以內),不要其他說明。"
+)
+
+
+def vision_llm(cfg: dict, jpg: bytes) -> str:
+    provider = cfg.get("provider", "mock")
+    if provider == "mock":
+        return cfg.get("reply", "你好,請問有什麼事嗎?")
+    b64 = base64.b64encode(jpg).decode()
+    if provider == "ollama":
+        url = cfg.get("base_url", "http://localhost:11434").rstrip("/") + "/api/chat"
+        payload = {
+            "model": cfg.get("model", "llava"),
+            "stream": False,
+            "messages": [
+                {"role": "user", "content": VISION_PROMPT, "images": [b64]}
+            ],
+        }
+        with urllib.request.urlopen(
+            urllib.request.Request(
+                url, data=json.dumps(payload).encode(),
+                headers={"Content-Type": "application/json"},
+            ),
+            timeout=60,
+        ) as resp:
+            data = json.loads(resp.read().decode())
+        return (data.get("message") or {}).get("content", "").strip()
+    # openai_compat
+    base = cfg.get("base_url", "https://api.openai.com/v1").rstrip("/")
+    key = cfg.get("api_key") or os.environ.get("OKAM_LLM_KEY", "")
+    payload = {
+        "model": cfg.get("model", "gpt-4o-mini"),
+        "max_tokens": 60,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": VISION_PROMPT},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                ],
+            }
+        ],
+    }
+    req = urllib.request.Request(
+        base + "/chat/completions",
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode())
+    return (data["choices"][0]["message"]["content"] or "").strip()
+
+
+# ---- TTS -------------------------------------------------------------------
+def _resolve_tts_provider(cfg: dict) -> str:
+    """Pick a TTS backend, preferring native Linux tools over WSL interop.
+
+    The historical default was "windows" (PowerShell SAPI), which only exists
+    under WSL. "auto" keeps the tool working on a plain Linux host: espeak-ng
+    first, then the WSL interop path, then the OpenAI API.
+    """
+    import shutil
+
+    provider = cfg.get("provider", "auto")
+    if provider != "auto":
+        return provider
+    if shutil.which("espeak-ng") or shutil.which("espeak"):
+        return "espeak"
+    if shutil.which("powershell.exe"):
+        return "windows"
+    if cfg.get("api_key") or os.environ.get("OKAM_LLM_KEY"):
+        return "openai"
+    raise SystemExit(
+        "找不到可用的 TTS 後端。請擇一:\n"
+        "  - 安裝原生引擎: sudo apt install espeak-ng\n"
+        "  - 設定 tts.provider=openai 並提供 api_key\n"
+        "  - 在 WSL 下沿用 Windows SAPI: tts.provider=windows"
+    )
+
+
+def tts_to_wav(cfg: dict, text: str, workdir: str) -> str:
+    """Return a WAV path on disk (Windows-visible if needed)."""
+    provider = _resolve_tts_provider(cfg)
+    if provider == "windows":
+        workdir = os.path.abspath(workdir)
+        os.makedirs(workdir, exist_ok=True)
+        if not workdir.startswith("/mnt/"):
+            raise SystemExit("windows TTS 需要 WSL 掛載路徑(/mnt/c/...)當工作目錄")
+        win_dir = workdir[5].upper() + ":" + workdir[6:].replace("/", "\\")
+        txt_path = os.path.join(workdir, "speak.txt")
+        txt_win = win_dir + "\\speak.txt"
+        wav_win = win_dir + "\\speak.wav"
+        with open(txt_path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        ps = (
+            "Add-Type -AssemblyName System.Speech;"
+            "$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+            "$v=$s.GetInstalledVoices()|Where-Object{$_.VoiceInfo.Culture.Name -like 'zh*'}|Select-Object -First 1;"
+            "if($v){$s.SelectVoice($v.VoiceInfo.Name)};"
+            f"$t=[IO.File]::ReadAllText('{txt_win}',[Text.Encoding]::UTF8);"
+            f"$s.SetOutputToWaveFile('{wav_win}');"
+            "$s.Speak($t);"
+            "$s.Dispose()"
+        )
+        proc = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
+            capture_output=True,
+            timeout=60,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"powershell tts failed: {proc.stderr.decode('utf-8', 'replace')[:200]}")
+        return os.path.join(workdir, "speak.wav")
+    if provider == "espeak":
+        import shutil
+
+        exe = shutil.which("espeak-ng") or shutil.which("espeak")
+        if not exe:
+            raise SystemExit("espeak 找不到:請安裝 espeak-ng(sudo apt install espeak-ng)")
+        voice = cfg.get("voice", "auto")
+        if voice in ("auto", "", None):
+            voice = "zh"
+        wav = os.path.join(workdir, "speak_espeak.wav")
+        subprocess.run(
+            [exe, "-v", voice, "-s", "150", "-w", wav, text],
+            check=True,
+            capture_output=True,
+        )
+        return wav
+    if provider == "openai":
+        key = cfg.get("api_key") or os.environ.get("OKAM_LLM_KEY", "")
+        base = cfg.get("base_url", "https://api.openai.com/v1").rstrip("/")
+        payload = {
+            "model": cfg.get("model", "tts-1"),
+            "voice": cfg.get("voice", "alloy"),
+            "input": text,
+        }
+        req = urllib.request.Request(
+            base + "/audio/speech",
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            mp3 = resp.read()
+        mp3_path = os.path.join(workdir, "speak.mp3")
+        with open(mp3_path, "wb") as fh:
+            fh.write(mp3)
+        return mp3_path
+    raise SystemExit(f"unknown tts provider: {provider}")
+
+
+def find_ffmpeg() -> str:
+    import shutil
+
+    for candidate in (
+        os.environ.get("OKAM_FFMPEG"),
+        shutil.which("ffmpeg"),
+        "/mnt/c/ffmpeg/bin/ffmpeg.exe",
+        "C:\\ffmpeg\\bin\\ffmpeg.exe",
+    ):
+        if candidate and (os.path.exists(candidate) or shutil.which(candidate or "")):
+            return candidate
+    raise SystemExit("ffmpeg 找不到(播放需要解碼)")
+
+
+def ulaw_encode(pcm16: bytes) -> bytes:
+    import struct
+
+    out = bytearray(len(pcm16) // 2)
+    for i in range(0, len(pcm16) - 1, 2):
+        sample = struct.unpack("<h", pcm16[i : i + 2])[0]
+        sign = (sample >> 8) & 0x80
+        if sign:
+            sample = -sample
+        sample = min(sample + 33, 32767)
+        exponent = 7
+        for exp in range(7, 0, -1):
+            if sample >= (0x20 << exp):
+                exponent = exp
+                break
+        mantissa = (sample >> (exponent + 3)) & 0x0F
+        out[i // 2] = ~(sign | (exponent << 4) | mantissa) & 0xFF
+    return bytes(out)
+
+
+def play_text(session: CS2Session, pwd: str, wav_path: str) -> None:
+    cgi(session, "admin", pwd, "livestream.cgi?streamid=10&substream=2&", timeout=8.0)
+    cgi(session, "admin", pwd, "audiostream.cgi?streamid=1&adpcm_ver=1&", timeout=8.0)
+    ffmpeg = find_ffmpeg()
+    in_arg = wav_path
+    if ffmpeg.endswith(".exe") and in_arg.startswith("/mnt/"):
+        in_arg = in_arg[5].upper() + ":" + in_arg[6:].replace("/", "\\")
+    proc = subprocess.Popen(
+        [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", in_arg, "-ar", "8000", "-ac", "1", "-f", "s16le", "-"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert proc.stdout is not None
+    log("playing answer through doorbell speaker…")
+    while True:
+        chunk = proc.stdout.read(640)
+        if not chunk:
+            break
+        session.write(3, ulaw_encode(chunk))
+        time.sleep(0.04)
+    proc.wait()
+    cgi(session, "admin", pwd, "livestream.cgi?streamid=16&substream=0&", timeout=5.0)
+
+
+# ---- notifiers -------------------------------------------------------------
+def send_notify(cfg: dict, caption: str, jpg: bytes | None) -> None:
+    ncfg = cfg.get("notify", {})
+    if ncfg.get("ntfy", {}).get("topic"):
+        n = ncfg["ntfy"]
+        url = f"{n.get('server', 'https://ntfy.sh').rstrip('/')}/{n['topic']}"
+        req = urllib.request.Request(url, data=jpg or b"", method="POST")
+        req.add_header("Title", urllib.parse.quote("門鈴事件"))
+        req.add_header("Message", urllib.parse.quote(caption))
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            log(f"ntfy: {'ok' if resp.status == 200 else resp.status}")
+    tg = ncfg.get("telegram", {})
+    if tg.get("token") and tg.get("chat_id"):
+        boundary = "okambot123"
+        body = bytearray()
+        body += (
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{tg['chat_id']}\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption}\r\n"
+        ).encode()
+        if jpg:
+            body += (
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"snap.jpg\"\r\n"
+                f"Content-Type: image/jpeg\r\n\r\n"
+            ).encode() + jpg + b"\r\n"
+        body += f"--{boundary}--\r\n".encode()
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{tg['token']}/sendPhoto",
+            data=bytes(body),
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            log(f"telegram: {'ok' if json.loads(resp.read().decode()).get('ok') else 'failed'}")
+
+
+# ---- main ------------------------------------------------------------------
+def keep_alive(session: CS2Session, pwd: str) -> threading.Event:
+    """門鈴約 15 秒無媒體流就會斷會話;持續排空 ch1 保活(同官方直播模式)。"""
+    stop = threading.Event()
+
+    def drain() -> None:
+        try:
+            cgi(session, "admin", pwd, "livestream.cgi?streamid=10&substream=2&", timeout=8.0)
+        except Exception:  # noqa: BLE001
+            return
+        while not stop.is_set():
+            try:
+                session.read_exact(1, 4096, timeout=1.0)
+            except CS2Timeout:
+                continue
+            except Exception:  # noqa: BLE001
+                break
+        try:
+            cgi(session, "admin", pwd, "livestream.cgi?streamid=16&substream=0&", timeout=5.0)
+        except Exception:  # noqa: BLE001
+            pass
+
+    threading.Thread(target=drain, daemon=True).start()
+    return stop
+
+
+def run_loop(args: argparse.Namespace, cfg: dict) -> None:
+    vid, pwd = load_creds()
+    poll_seconds = max(5, int(cfg.get("poll_seconds", 15)))
+    cooldown = max(10, int(cfg.get("cooldown_seconds", 120)))
+    save_dir = cfg.get("save_dir") or "doorbell_shots"
+    os.makedirs(save_dir, exist_ok=True)
+
+    session = open_session(vid, pwd)
+    stop = keep_alive(session, pwd)
+    last_alarmlog = read_alarmlog(session, pwd)
+    last_event = 0.0
+
+    try:
+        while True:
+            try:
+                status = read_status(session, pwd)
+                alarm = int(status.get("alarm_status", 0) or 0)
+                logtext = read_alarmlog(session, pwd)
+            except Exception as error:  # noqa: BLE001
+                log(f"poll failed ({error.__class__.__name__}) — 60s 後重新連線")
+                stop.set()
+                try:
+                    session.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                time.sleep(60)  # 讓門鈴休眠釋放會話槽,避免連線風暴
+                session = open_session(vid, pwd)
+                stop = keep_alive(session, pwd)
+                last_alarmlog = read_alarmlog(session, pwd)
+                continue
+            new_lines = [ln for ln in logtext.splitlines() if ln and ln not in last_alarmlog]
+            event = alarm > 0 or bool(new_lines)
+            if event and time.time() - last_event >= cooldown:
+                last_event = time.time()
+                log(f"事件: {ALARM_NAMES.get(alarm, '事件')}")
+                try:
+                    jpg = snapshot(session, pwd)
+                    stamp = time.strftime("%Y%m%d_%H%M%S")
+                    with open(os.path.join(save_dir, f"event_{stamp}.jpg"), "wb") as fh:
+                        fh.write(jpg)
+                    answer = vision_llm(cfg.get("llm", {}), jpg)
+                    log(f"LLM 應門話語: {answer}")
+                    wav = tts_to_wav(cfg.get("tts", {}), answer, save_dir)
+                    play_text(session, pwd, wav)
+                    send_notify(cfg, f"誰在門口:{answer}", jpg)
+                except Exception as error:  # noqa: BLE001
+                    log(f"answering failed: {error}")
+            if new_lines:
+                last_alarmlog = logtext
+            time.sleep(poll_seconds)
+    except KeyboardInterrupt:
+        log("stopped")
+    finally:
+        session.close()
+
+
+def cmd_once(args: argparse.Namespace, cfg: dict) -> None:
+    vid, pwd = load_creds()
+    session = open_session(vid, pwd)
+    status = read_status(session, pwd)
+    logtext = read_alarmlog(session, pwd)
+    print(f"alarm_status={status.get('alarm_status')} log lines={len(logtext.splitlines())}")
+    jpg = snapshot(session, pwd)
+    answer = vision_llm(cfg.get("llm", {}), jpg)
+    print(f"LLM: {answer}")
+    wav = tts_to_wav(cfg.get("tts", {}), answer, os.path.join(HERE, "shots_test"))
+    print(f"TTS -> {wav}")
+    session.close()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="okam-doorbell", description="LLM 應門助理")
+    parser.add_argument("--config")
+    parser.add_argument("--once", action="store_true", help="單次測試:快照+LLM+TTS(不播放/不推播)")
+    args = parser.parse_args()
+
+    cfg: dict = {}
+    path = args.config or os.path.join(HERE, "doorbell.json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            cfg = json.load(fh)
+
+    if args.once:
+        cmd_once(args, cfg)
+    else:
+        run_loop(args, cfg)
+
+
+if __name__ == "__main__":
+    main()

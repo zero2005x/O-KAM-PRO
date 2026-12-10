@@ -1,0 +1,298 @@
+FUNC ram:00005308 FUN_ram_00005308 48
+FUNC ram:0000657c FUN_ram_0000657c 3616
+FUNC ram:0000739c FUN_ram_0000739c 1270
+FUNC ram:000078ca FUN_ram_000078ca 558
+FUNC ram:00007b28 FUN_ram_00007b28 106
+FUNC ram:000081f6 FUN_ram_000081f6 130
+FUNC ram:00008278 FUN_ram_00008278 212
+FUNC ram:0000834c FUN_ram_0000834c 238
+FUNC ram:0000843a FUN_ram_0000843a 362
+FUNC ram:000085a4 FUN_ram_000085a4 248
+FUNC ram:0000869c FUN_ram_0000869c 104
+FUNC ram:00008704 FUN_ram_00008704 180
+FUNC ram:000087b8 FUN_ram_000087b8 212
+FUNC ram:00008b0c FUN_ram_00008b0c 1074
+FUNC ram:00008f6a FUN_ram_00008f6a 530
+FUNC ram:000091a8 FUN_ram_000091a8 2806
+FUNC ram:0000a6a2 FUN_ram_0000a6a2 3656
+FUNC ram:00018a6c FUN_ram_00018a6c 54
+FUNC ram:00018af8 FUN_ram_00018af8 24
+FUNC ram:0003ad4a FUN_ram_0003ad4a 122
+FUNC ram:0003f268 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:0003f280 FUN_ram_0003f280 8
+FUNC ram:0004b02e FUN_ram_0004b02e 524
+FUNC ram:0004cc7a FUN_ram_0004cc7a 362
+FUNC ram:0004e6d4 FUN_ram_0004e6d4 58
+FUNC ram:0004fe42 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:0004fe98 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:0004ffe4 thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:000500e8 thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:00050116 thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:00050144 thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:00050176 FUN_ram_00050176 236
+FUNC ram:00051720 FUN_ram_00051720 4
+FUNC ram:00052146 FUN_ram_00052146 10
+FUNC ram:00052f82 FUN_ram_00052f82 18
+FUNC ram:00053616 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:00053654 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:0005369a thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:000536e2 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:0005376e thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:0005395e FUN_ram_0005395e 192
+FUNC ram:000557d6 FUN_ram_000557d6 24
+FUNC ram:00055944 FUN_ram_00055944 24
+FUNC ram:0005597c FUN_ram_0005597c 30
+FUNC ram:000569e6 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:000569ea FUN_ram_000569ea 86
+FUNC ram:00056a56 FUN_ram_00056a56 118
+FUNC ram:00057892 FUN_ram_00057892 10
+FUNC ram:00059130 FUN_ram_00059130 78
+FUNC ram:0005a188 FUN_ram_0005a188 66
+FUNC ram:0005bede FUN_ram_0005bede 6
+FUNC ram:0005eeb6 FUN_ram_0005eeb6 1
+FUNC ram:0006065c FUN_ram_0006065c 6
+FUNC ram:00061842 FUN_ram_00061842 68
+FUNC ram:00061956 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:00062488 FUN_ram_00062488 54
+FUNC ram:0007c4a6 thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:0007d488 FUN_ram_0007d488 176
+FUNC ram:0007f42c thunk_EXT_FUN_ram_fffed46a 4
+FUNC ram:0007f4d8 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:00083e82 FUN_ram_00083e82 30
+FUNC ram:00084142 FUN_ram_00084142 58
+FUNC ram:0008472e FUN_ram_0008472e 24
+FUNC ram:00084aba FUN_ram_00084aba 94
+FUNC ram:00084b18 FUN_ram_00084b18 52
+FUNC ram:00084b4c FUN_ram_00084b4c 54
+FUNC ram:00084b82 thunk_EXT_FUN_ram_fffed484 4
+FUNC ram:00084bd8 FUN_ram_00084bd8 50
+FUNC ram:0008fbd8 FUN_ram_0008fbd8 38
+FUNC ram:0008fc0a FUN_ram_0008fc0a 36
+FUNC ram:0008fe9e FUN_ram_0008fe9e 106
+FUNC ram:00090bf4 FUN_ram_00090bf4 26
+FUNC ram:00090d76 FUN_ram_00090d76 34
+FUNC ram:0009101c FUN_ram_0009101c 28
+FUNC ram:00091038 FUN_ram_00091038 126
+FUNC ram:00091224 FUN_ram_00091224 24
+FUNC ram:00091642 FUN_ram_00091642 20
+FUNC ram:0009174e FUN_ram_0009174e 102
+FUNC ram:0009189e FUN_ram_0009189e 66
+FUNC ram:00091ac0 FUN_ram_00091ac0 36
+FUNC ram:00091e4c FUN_ram_00091e4c 20
+FUNC ram:00092044 FUN_ram_00092044 1
+FUNC ram:0009206e FUN_ram_0009206e 246
+FUNC ram:00092338 FUN_ram_00092338 50
+FUNC ram:00092bd2 FUN_ram_00092bd2 222
+FUNC ram:00092eba FUN_ram_00092eba 16
+FUNC ram:00092f80 thunk_FUN_ram_00093070 2
+FUNC ram:00093070 FUN_ram_00093070 348
+FUNC ram:00093384 FUN_ram_00093384 430
+FUNC_TOTAL 89
+STR ram:0008501c len=44 \n%-20s:%04d [%s]set wakeup io false fail:%d\n
+STR ram:000850c8 len=43 \n%-20s:%04d [%s]set wakeup io true fail:%d\n
+STR ram:000850f4 len=61 \n%-20s:%04d [%s]support_pir_wakeup:%d, host_type:%d, flag:%d\n
+STR ram:000857dc len=66 \n%-20s:%04d [%s]support_pir_wakeup:%d pir_time:%d pir_interval:%d\n
+STR ram:00085a84 len=51 \n%-20s:%04d [%s]app_hi_channel_cmd_init error:%08x\n
+STR ram:00085b30 len=45 \n%-20s:%04d [%s]hi channel sdio error[%d]:%d\n
+STR ram:00085b80 len=25 app_cmd_handler_get_ip_v6
+STR ram:00085b9c len=22 app_cmd_handler_get_ip
+STR ram:00085bb4 len=26 app_cmd_set_default_filter
+STR ram:00085bd0 len=20 app_cmd_set_sys_time
+STR ram:00085be8 len=20 app_cmd_get_sys_time
+STR ram:00085c00 len=21 app_cmd_system_update
+STR ram:00085c18 len=22 app_cmd_get_wifi_state
+STR ram:00085c30 len=16 app_cmd_start_ap
+STR ram:00085c44 len=20 app_cmd_wifi_connect
+STR ram:00085c5c len=22 app_cmd_get_wakeup_src
+STR ram:00085c74 len=20 app_cmd_system_reset
+STR ram:00085ca4 len=26 app_cmd_get_system_version
+STR ram:00085cc0 len=29 app_cmd_set_heartbeat_timeout
+STR ram:00085ce0 len=21 app_cmd_set_host_type
+STR ram:00085cf8 len=26 app_cmd_set_battery_factor
+STR ram:00085d14 len=25 app_cmd_set_sleep_voltage
+STR ram:00085d30 len=30 app_cmd_set_wifi_enhanced_mode
+STR ram:00085d50 len=25 app_cmd_get_device_backup
+STR ram:00085d6c len=18 app_cmd_iperf_test
+STR ram:00085d80 len=23 app_hi_channel_cmd_init
+STR ram:00085dec len=35 \n%-20s:%04d [%s]version:[%d.%d.%d]\n
+STR ram:00085e10 len=31 \n%-20s:%04d [%s]wakeup_src:%d\n\n
+STR ram:00085e30 len=24 \n%-20s:%04d [%s]wifi:%d\n
+STR ram:00085fcc len=34 \n%-20s:%04d [%s]wakeup_voltage:%d\n
+STR ram:0008600c len=42 \n%-20s:%04d [%s]wifi_enhanced_mode:enable\n
+STR ram:00086038 len=43 \n%-20s:%04d [%s]wifi_enhanced_mode:disable\n
+STR ram:00086348 len=43 \n%-20s:%04d [%s]cmd_id:%d cmd:%s result:%d\n
+STR ram:000863a4 len=11 cmd_get_mac
+STR ram:000863b0 len=10 cmd_get_ip
+STR ram:000863bc len=14 cmd_set_filter
+STR ram:000863cc len=10 cmd_update
+STR ram:000863d8 len=12 cmd_power_on
+STR ram:000863e8 len=13 cmd_power_off
+STR ram:000863f8 len=16 cmd_get_hw_state
+STR ram:0008640c len=17 cmd_get_wifi_mode
+STR ram:00086420 len=12 cmd_start_ap
+STR ram:00086430 len=11 cmd_stop_ap
+STR ram:0008643c len=13 cmd_start_sta
+STR ram:0008644c len=12 cmd_stop_sta
+STR ram:0008645c len=13 cmd_wifi_scan
+STR ram:0008646c len=15 cmd_scan_result
+STR ram:0008647c len=16 cmd_wifi_connect
+STR ram:00086490 len=19 cmd_wifi_disconnect
+STR ram:000864a4 len=26 cmd_get_wifi_connect_state
+STR ram:000864c0 len=20 cmd_enter_deep_sleep
+STR ram:000864d8 len=17 cmd_enter_udsleep
+STR ram:000864ec len=16 cmd_set_pir_mode
+STR ram:00086500 len=21 cmd_get_wakeup_reason
+STR ram:00086518 len=15 cmd_set_ap_ssid
+STR ram:00086528 len=16 cmd_system_reset
+STR ram:0008653c len=20 cmd_set_dsleep_param
+STR ram:00086554 len=20 cmd_get_wifi_version
+STR ram:0008656c len=19 cmd_resume_register
+STR ram:00086580 len=22 cmd_wait_network_sleep
+STR ram:00086598 len=23 cmd_set_hb_timeout_time
+STR ram:000865b0 len=24 cmd_set_light_sleep_mode
+STR ram:000865cc len=20 cmd_hi3861l_poweroff
+STR ram:000865e4 len=17 cmd_set_host_type
+STR ram:000865f8 len=18 cmd_get_reset_flag
+STR ram:0008660c len=28 cmd_enter_dsleep_nowifi_mode
+STR ram:0008662c len=24 cmd_set_tuya_sleep_param
+STR ram:00086648 len=16 cmd_set_sys_time
+STR ram:0008665c len=16 cmd_get_sys_time
+STR ram:00086670 len=26 cmd_wait_ext_network_sleep
+STR ram:0008668c len=26 cmd_wifi_sleep_wakeup_test
+STR ram:000866a8 len=25 cmd_3861_check_sdio_trans
+STR ram:000866c4 len=16 cmd_ipv6_support
+STR ram:000866d8 len=21 cmd_set_sysreset_time
+STR ram:000866f0 len=24 cmd_set_cmcc_sleep_param
+STR ram:0008670c len=20 cmd_close_keepa_conn
+STR ram:00086724 len=26 cmd_exchange_to_uboot_sdio
+STR ram:00086740 len=11 cmd_set_mac
+STR ram:0008674c len=30 cmd_set_wifi_get_enhanced_mode
+STR ram:0008676c len=30 cmd_set_wifi_set_enhanced_mode
+STR ram:0008678c len=18 cmd_set_alarm_plan
+STR ram:000867a0 len=21 cmd_set_sleep_voltage
+STR ram:000867b8 len=22 cmd_set_battery_factor
+STR ram:000867d0 len=21 cmd_set_device_backup
+STR ram:000867e8 len=21 cmd_get_device_backup
+STR ram:00086800 len=13 cmd_get_ip_v6
+STR ram:00086810 len=17 cmd_network_check
+STR ram:00086824 len=19 cmd_set_wifi_params
+STR ram:00086838 len=13 cmd_reset_pir
+STR ram:00086848 len=14 cmd_iperf_test
+STR ram:00086858 len=21 cmd_get_iperf_results
+STR ram:00086870 len=16 cmd_set_pir_type
+STR ram:00086884 len=26 cmd_set_charge_wakeup_time
+STR ram:000868a0 len=14 cmd_set_reboot
+STR ram:000868b0 len=16 cmd_unknown_func
+STR ram:00086ad0 len=44 \n%-20s:%04d [%s]app_wifi_get_gw_addr err:%d\n
+STR ram:000871d8 len=52 \n%-20s:%04d [%s]len:%d data:%.*s len:%d wakeup:%.*s\n
+STR ram:000874f8 len=80 \n%-20s:%04d [%s]keepalive recv task select timeout, pir_wakeup:%d, time_cnt:%d.\n
+STR ram:0008793c len=63 \n%-20s:%04d [%s]check network exit by wakeup pir or reset key.\n
+STR ram:00087b54 len=52 \n%-20s:%04d [%s]hi wifi set pm switch sleep time:%d\n
+STR ram:00087b8c len=60 \n%-20s:%04d [%s]charge:%d  wakeup_voltage:%d wakeup_type:%d\n
+STR ram:00087d64 len=31 \n%-20s:%04d [%s]wakeup_type:%d\n
+STR ram:00087db4 len=50 \n%-20s:%04d [%s]hi lpc register wakeup entry fail\n
+STR ram:00087e5c len=47 \n%-20s:%04d [%s]wakeup_type:%d  charge_type:%d\n
+STR ram:00087e8c len=48 \n%-20s:%04d [%s]voltage:%llu  wakeup_voltage:%d\n
+STR ram:00087ec0 len=157 \n%-20s:%04d [%s]wakeup_type:%d wakeup_times:%d sleep_times:%d sleep_check_refuse_times:%d dsleep_fail_times:%d evt_sts:%d int_sts:%d last_time_vote_state:%d\n
+STR ram:00087f88 len=43 \n%-20s:%04d [%s]hi wifi set pm switch fail\n
+STR ram:00088078 len=14 app_lpc_wakeup
+STR ram:000880c4 len=54 \n%-20s:%04d [%s]start check battery wakeup_voltage:%d\n
+STR ram:0008848c len=54 \n%-20s:%04d [%s]flash partition table init fail:0x%x \n
+STR ram:00088904 len=97 \n%-20s:%04d [%s]app_mem[%d -- %d]: total=%d,used=%d,free=%d,total_lmp=%d,used_lmp=%d,free_lmp=%d\n
+STR ram:00088968 len=26 app_sdio_read_err_callback
+STR ram:00088984 len=29 app_sdio_receive_msg_callback
+STR ram:000889a4 len=26 app_sdio_soft_rst_callback
+STR ram:000889c0 len=19 app_sdio_handle_cmd
+STR ram:000889d4 len=24 sdio_hichannel_task_body
+STR ram:00088a0c len=17 app_sdio_msg_func
+STR ram:00088a20 len=30 app_send_msg_to_sdio_msg_queue
+STR ram:00088a40 len=23 app_sdio_msg_task_start
+STR ram:00088a58 len=21 sdio_reinit_task_body
+STR ram:00088a70 len=23 app_sdio_init_task_body
+STR ram:00088a88 len=15 app_sdio_reinit
+STR ram:00088a98 len=13 app_sdio_init
+STR ram:00088aa8 len=15 app_sdio_deinit
+STR ram:00088b28 len=63 \n%-20s:%04d [%s]app_http_connect error, start to connect wifi.\n
+STR ram:00088b68 len=58 \n%-20s:%04d [%s]connect wifi success, start http connect.\n
+STR ram:00088bec len=47 \n%-20s:%04d [%s]app sdio set callback error:%d\n
+STR ram:00088c4c len=45 \n%-20s:%04d [%s]Falied to create sdio event!\n
+STR ram:00088c7c len=9 sdio_init
+STR ram:00088cdc len=42 \n%-20s:%04d [%s]app_sdio_msg_event:0x%02X\n
+STR ram:00088d20 len=12 app_sdio_msg
+STR ram:00088d60 len=25 app/veepai/src/app_sdio.c
+STR ram:00088d7c len=43 \n%-20s:%04d [%s]app_sdio_read_err_callback\n
+STR ram:00088dd8 len=60 \n%-20s:%04d [%s]app_sdio_receive_msg_callback data [0x%04x]\n
+STR ram:00088e18 len=11 sdio_reinit
+STR ram:00088e24 len=51 \n%-20s:%04d [%s]Falied to create sdio reinit task!\n
+STR ram:00088e58 len=49 \n%-20s:%04d [%s]app_sdio_soft_rst_callback:%d %d\n
+STR ram:00088ef0 len=44 \n%-20s:%04d [%s]firmware version:[%d.%d.%d]\n
+STR ram:00088fdc len=35 \n%-20s:%04d [%s]hi_flash_init fail\n
+STR ram:000890d4 len=33 \n%-20s:%04d [%s]sdio init failed\n
+STR ram:000890f8 len=38 \n%-20s:%04d [%s]app wifi init failed!\n
+STR ram:00089120 len=60 \n%-20s:%04d [%s]wifi mac_addr:%02X:%02X:%02X:%02X:%02X:%02X\n
+STR ram:000891ac len=17 app_wifi_event_cb
+STR ram:000891c0 len=17 app_wifi_scan_sta
+STR ram:000891d4 len=25 app_wifi_advance_scan_sta
+STR ram:000891f0 len=27 app_wifi_scan_with_callback
+STR ram:0008920c len=24 app_wifi_get_scan_result
+STR ram:00089228 len=18 app_wifi_start_sta
+STR ram:00089258 len=16 app_wifi_connect
+STR ram:0008926c len=19 app_wifi_disconnect
+STR ram:00089280 len=17 app_wifi_start_ap
+STR ram:00089294 len=13 app_wifi_init
+STR ram:000892a4 len=19 app_wifi_send_event
+STR ram:000892b8 len=19 app_wifi_wait_event
+STR ram:000892cc len=26 app_wifi_enable_deep_sleep
+STR ram:000892e8 len=27 app_wifi_disable_deep_sleep
+STR ram:00089320 len=19 app_wifi_iperf_test
+STR ram:000893e8 len=50 \n%-20s:%04d [%s]hi_wifi_sta_fast_connect error:%d\n
+STR ram:0008941c len=52 \n%-20s:%04d [%s]hi_wifi_sta_fast_connect success:%d\n
+STR ram:00089454 len=42 \n%-20s:%04d [%s]app_wifi_scan_sta timeout\n
+STR ram:00089480 len=40 \n%-20s:%04d [%s]app_wifi_scan_sta error\n
+STR ram:00089514 len=49 \n%-20s:%04d [%s]app_wifi_wait_event event:0x%08X\n
+STR ram:00089580 len=45 \n%-20s:%04d [%s]hi_wifi_sta_connect error:%d\n
+STR ram:000895b0 len=45 \n%-20s:%04d [%s]hi_wifi_sta_connect success.\n
+STR ram:000895e0 len=58 \n%-20s:%04d [%s]recv wifi disconnect or no network event.\n
+STR ram:0008961c len=49 \n%-20s:%04d [%s]app_wifi_wait_event error:0x%08X\n
+STR ram:0008967c len=25 app/veepai/src/app_wifi.c
+STR ram:00089700 len=56 \n%-20s:%04d [%s]app_wifi_advance_scan_sta error:0x%08X.\n
+STR ram:000897b4 len=41 \n%-20s:%04d [%s]app_wifi_start_sta error\n
+STR ram:000897e0 len=69 \n%-20s:%04d [%s]app_wifi_send_event:APP_WIFI_EVT_WAKEUP error:0x%08X\n
+STR ram:00089828 len=71 \n%-20s:%04d [%s]app_wifi_send_event:APP_WIFI_EVT_STA_EXIT error:0x%08X\n
+STR ram:00089870 len=76 \n%-20s:%04d [%s]app_wifi_wait_event:APP_WIFI_EVT_STA_EXIT_DONE error:0x%08X\n
+STR ram:000898c0 len=73 \n%-20s:%04d [%s]app_wifi_send_event:APP_WIFI_EVT_DEEP_SLEEP error:0x%08X\n
+STR ram:0008990c len=46 \n%-20s:%04d [%s]hi wifi sta set pm param fail\n
+STR ram:00089968 len=49 \n%-20s:%04d [%s]hi wifi arp offload setting fail\n
+STR ram:000899bc len=64 \n%-20s:%04d [%s]app_wifi_event_cb:HI_WIFI_EVT_SCAN_DONE nums:%u\n
+STR ram:00089a00 len=56 \n%-20s:%04d [%s]app_wifi_event_cb:HI_WIFI_EVT_CONNECTED\n
+STR ram:00089a3c len=62 \n%-20s:%04d [%s]app_wifi_event_cb:HI_WIFI_EVT_DISCONNECTED %d\n
+STR ram:00089a7c len=52 \n%-20s:%04d [%s]app_wifi_event_cb:%d, unknown event\n
+STR ram:00089ab4 len=50 \n%-20s:%04d [%s]hi_wifi_sta_scan_results error:%d\n
+STR ram:00089b08 len=44 \n%-20s:%04d [%s]hi_event_create wifi ret:%d\n
+STR ram:00089b38 len=36 \n%-20s:%04d [%s]hi_wifi_init ret:%d\n
+STR ram:00089b60 len=55 \n%-20s:%04d [%s]hi_wifi_register_event_callback ret:%d\n
+STR ram:00089bd8 len=81 \n%-20s:%04d [%s]start app wifi scan sta, curtime: %d, lasttime: %d, difftime: %d\n
+STR ram:00089c2c len=46 \n%-20s:%04d [%s]hi_wifi_sta_scan error:0x%08X\n
+STR ram:00089c5c len=39 \n%-20s:%04d [%s]hi_wifi_sta_scan error\n
+STR ram:00089c84 len=58 \n%-20s:%04d [%s]you need first call `app_wifi_init` func \n
+STR ram:00089cc0 len=56 \n%-20s:%04d [%s]hi_wifi_softap_set_beacon_period ret:%d\n
+STR ram:00089cfc len=44 \n%-20s:%04d [%s]hi_wifi_softap_start ret:%d\n
+STR ram:00089db8 len=43 \n%-20s:%04d [%s]hi_wifi_sta_start error:%d\n
+STR ram:0008c110 len=21 crc_usable      = %d\n
+STR ram:0008c128 len=23 crc_val         = 0x%x\n
+STR ram:0008c83c len=10 flash_prot
+STR ram:0008c8c4 len=24 Fail to start FlashProt\n
+STR ram:0008e4a0 len=31 wifi device exit successfully!\n
+STR ram:0008e4c0 len=29 wifi host exit successfully!\n
+STR ram:0008e4e0 len=33 wifi platform exit successfully!\n
+STR ram:0008f053 len=22 -hcc unc alloc fail!\r\n
+STR ram:0008f080 len=21 hcc_task_init fail!\r\n
+STR ram:0008f1a0 len=23 hcc header is unvalid\r\n
+STR ram:0008f1b8 len=48 hcc_msg_callback:: heartbeat count is exception\n
+STR ram:0008f24c len=57 hcc_process_single_package:: single_package too long[%d]\n
+STR ram:0008f288 len=31 hcc_read_err_callback occurs.\r\n
+STR ram:0008f2a8 len=26 sdio driver init success\r\n
+STR ram:0008f2d8 len=20 hcc_unc_buf_init:%d\n
+STR ram:0008f4cc len=37 hi_wifi_driverif_send:netbuf is null\n
+STR ram:0008f4f4 len=54 hi_wifi_driverif_send:hwal_skb_convert_2_pbuf is fail\n
+STR_TOTAL 207

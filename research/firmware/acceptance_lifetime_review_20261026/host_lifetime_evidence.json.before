@@ -1,0 +1,379 @@
+{
+  "schema": "okam.hi3861l.host_lifetime.v1",
+  "inputs": {
+    "module": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko",
+      "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441",
+      "size": 110149
+    }
+  },
+  "coordinates": {
+    "mode0_constructor": "0x6310..0x6324",
+    "alloc": "hcc_adapt_alloc_unc_buf 0x63e4; skb_put 0x6430; conversion 0x6444",
+    "build_list": "0x9818; callback 0x98a8/0x98b0; list node 0x98e0",
+    "transfer_list": "0x965c; count0 tail 0x96a8/0x96b4",
+    "sglist": "0x945c; fields 0x94f0/0x9500; sum 0x9590",
+    "transfer_scatt": "0x8f04; pad 0x8f60/0x8f70/0x8f7c/0x8f88",
+    "mmc": "0x8c08; mmc_wait_for_req 0x8d98",
+    "queue": "0x37f0..0x3818; parser 0x5da4"
+  },
+  "constructor": {
+    "header_pointer": 1245184,
+    "netbuf": 1179648,
+    "length": 96,
+    "mode": 0,
+    "original_data": 1245184,
+    "identity": true,
+    "trace": [
+      {
+        "section_offset": "0x6310",
+        "word": "0x8e4200a4",
+        "effective_address": "0x1200a4"
+      },
+      {
+        "section_offset": "0x6314",
+        "word": "0xae020000",
+        "effective_address": "0x110000"
+      },
+      {
+        "section_offset": "0x6318",
+        "word": "0x8e420050",
+        "effective_address": "0x120050"
+      },
+      {
+        "section_offset": "0x631c",
+        "word": "0xae120008",
+        "effective_address": "0x110008"
+      },
+      {
+        "section_offset": "0x6320",
+        "word": "0xae020004",
+        "effective_address": "0x110004"
+      },
+      {
+        "section_offset": "0x6324",
+        "word": "0xae00000c",
+        "effective_address": "0x11000c"
+      }
+    ]
+  },
+  "call_arguments": {
+    "skb_put": {
+      "skb_in_a0": true,
+      "span_in_a1_delay": true,
+      "call_rs2": true
+    },
+    "conversion": {
+      "skb_in_a0": true,
+      "mode0_in_a1_delay": true,
+      "call_rs2": true
+    }
+  },
+  "delay_slots": {
+    "hcc_transfer_count_delay": {
+      "site": "0x363c",
+      "delay": "0x3640",
+      "bytes": "21300000"
+    },
+    "skb_put_delay": {
+      "site": "0x6430",
+      "delay": "0x6434",
+      "a1_rs": 16
+    },
+    "conversion_delay": {
+      "site": "0x6444",
+      "delay": "0x6448",
+      "a1_rs": 0
+    },
+    "sg_call_delay": {
+      "site": "0x95c8",
+      "delay": "0x95cc",
+      "a0_rd": 7,
+      "a0_rs": 19
+    },
+    "scatt_call_delay": {
+      "site": "0x90fc",
+      "delay": "0x9100",
+      "a0_rd": 7,
+      "a0_rs": 22
+    }
+  },
+  "post_constructor_payload_field_stores": [],
+  "list_node_stores": [
+    {
+      "function": "oal_sdio_build_rx_list",
+      "section_offset": "0x98e0",
+      "bytes": "18003eae",
+      "text": "sw $30, 24($17)",
+      "offset": 24
+    },
+    {
+      "function": "oal_sdio_build_rx_list",
+      "section_offset": "0x98e4",
+      "bytes": "1c0025ae",
+      "text": "sw $5, 28($17)",
+      "offset": 28
+    },
+    {
+      "function": "hcc_transfer_rx_data_handler",
+      "section_offset": "0x3800",
+      "bytes": "180004ae",
+      "text": "sw $4, 24($16)",
+      "offset": 24
+    },
+    {
+      "function": "hcc_transfer_rx_data_handler",
+      "section_offset": "0x3804",
+      "bytes": "1c0003ae",
+      "text": "sw $3, 28($16)",
+      "offset": 28
+    },
+    {
+      "function": "hcc_transfer_rx_handler",
+      "section_offset": "0x1f94",
+      "bytes": "180024ae",
+      "text": "sw $4, 24($17)",
+      "offset": 24
+    },
+    {
+      "function": "hcc_transfer_rx_handler",
+      "section_offset": "0x1f98",
+      "bytes": "1c0023ae",
+      "text": "sw $3, 28($17)",
+      "offset": 28
+    }
+  ],
+  "sg": {
+    "destination": {
+      "section_offset": "0x94f0",
+      "bytes": "e8ff488c",
+      "text": "lw $8, -24($2)",
+      "offset": -24
+    },
+    "length": {
+      "section_offset": "0x9500",
+      "bytes": "ecff498c",
+      "text": "lw $9, -20($2)",
+      "offset": -20
+    },
+    "checks": {
+      "destination_address_align4": true,
+      "length_align32": true,
+      "total_sum": true,
+      "total_store": true
+    },
+    "scatter_call": "oal_sdio_transfer_scatt",
+    "scatt_padding": {
+      "threshold_512": true,
+      "align512_add": true,
+      "pad_len": true,
+      "extra_entry": true
+    },
+    "mmc_call": "oal_mmc_io_rw_scat_extended",
+    "mmc_wait": "mmc_wait_for_req",
+    "sg_named_relocations": [
+      "sdio_release_host",
+      "sdio_release_host",
+      "oal_print_nlogs",
+      "check_sg_format",
+      "check_sg_format",
+      "mmc_set_data_timeout",
+      "mmc_set_data_timeout",
+      "mmc_wait_for_req",
+      "mmc_wait_for_req",
+      "$LC0",
+      "$LC0",
+      "warn_slowpath_null",
+      "warn_slowpath_null",
+      "$LC0",
+      "strrchr",
+      "strrchr",
+      "$LC21",
+      "$LC21",
+      "oal_print_nlogs",
+      "oal_print_nlogs",
+      "",
+      "",
+      "mem_map",
+      "mem_map",
+      "$LC0",
+      "$LC0",
+      "warn_slowpath_null",
+      "warn_slowpath_null",
+      "sdio_claim_host",
+      "sdio_claim_host",
+      "sdio_release_host",
+      "sdio_release_host",
+      "oal_mmc_io_rw_scat_extended",
+      "oal_mmc_io_rw_scat_extended",
+      "sdio_release_host",
+      "sdio_release_host",
+      "$LC0",
+      "$LC0",
+      "strrchr",
+      "strrchr",
+      "$LC22",
+      "$LC22",
+      "",
+      "",
+      "oal_print_nlogs",
+      "oal_print_nlogs",
+      "$LC0",
+      "$LC0",
+      "strrchr",
+      "strrchr",
+      "$LC26",
+      "$LC26",
+      "",
+      "",
+      "oal_print_nlogs",
+      "oal_print_nlogs",
+      "$LC0",
+      "$LC0",
+      "warn_slowpath_null",
+      "warn_slowpath_null",
+      "$LC0",
+      "strrchr",
+      "strrchr",
+      "$LC23",
+      "$LC23",
+      "",
+      "",
+      "$LC0",
+      "$LC0",
+      "strrchr",
+      "strrchr",
+      "$LC24",
+      "$LC24",
+      "",
+      "",
+      "oal_print_nlogs",
+      "oal_print_nlogs",
+      "$LC0",
+      "warn_slowpath_null",
+      "warn_slowpath_null",
+      "$LC0",
+      "strrchr",
+      "strrchr",
+      "$LC25",
+      "$LC25",
+      "",
+      "",
+      "oal_print_nlogs",
+      "oal_print_nlogs",
+      "$LC27",
+      "$LC27",
+      "",
+      "",
+      "oal_print_nlogs",
+      "$LC0"
+    ],
+    "path": "hcc_transfer a2=0 -> transfer_list count0 -> sglist -> transfer_scatt -> mmc_wait_for_req",
+    "destination_source": "wrapper+0 (skb.data at constructor)",
+    "length_source": "wrapper+4 (skb.len after skb_put(span))",
+    "total_source": "sum of wrapper+4 over list entries; transfer_scatt adds align4/512 padding"
+  },
+  "queue": {
+    "header_read": [
+      {
+        "function": "hcc_transfer_rx_data_handler",
+        "section_offset": "0x3668",
+        "bytes": "0000028e",
+        "text": "lw $2, 0($16)",
+        "offset": 0
+      }
+    ],
+    "parser_header": [
+      {
+        "function": "hcc_adapt_rx_data_process",
+        "section_offset": "0x5dbc",
+        "bytes": "0000828c",
+        "text": "lw $2, 0($4)",
+        "offset": 0
+      }
+    ],
+    "parser_netbuf": [
+      {
+        "function": "hcc_adapt_rx_data_process",
+        "section_offset": "0x5e10",
+        "bytes": "0800118e",
+        "text": "lw $17, 8($16)",
+        "offset": 8
+      }
+    ],
+    "parser_len": [
+      {
+        "function": "hcc_adapt_rx_data_process",
+        "section_offset": "0x5e20",
+        "bytes": "5000248e",
+        "text": "lw $4, 80($17)",
+        "offset": 80
+      }
+    ],
+    "parser_data": [
+      {
+        "function": "hcc_adapt_rx_data_process",
+        "section_offset": "0x5ef0",
+        "bytes": "a400258e",
+        "text": "lw $5, 164($17)",
+        "offset": 164
+      }
+    ]
+  },
+  "failure": {
+    "branch_site": "0x3644",
+    "bytes": "f4004014",
+    "text": "bne $2, $0, 244",
+    "target": "0x3a18"
+  },
+  "coverage": {
+    "functions": [
+      "hcc_structure_conversion",
+      "hcc_adapt_alloc_unc_buf",
+      "oal_sdio_build_rx_list",
+      "hcc_transfer_rx_data_handler",
+      "hcc_transfer_rx_handler",
+      "oal_sdio_transfer_list",
+      "oal_sdio_tranfer_sglist_memory",
+      "oal_sdio_transfer_scatt",
+      "oal_mmc_io_rw_scat_extended",
+      "hcc_adapt_rx_data_process"
+    ],
+    "scope": "exact reviewed functions/ranges; not a whole-module alias/invariance proof"
+  },
+  "checks": {
+    "module_sha256": true,
+    "wrapper_identity_local": true,
+    "constructor_mode0": true,
+    "constructor_header_equals_skb_data": true,
+    "constructor_netbuf": true,
+    "constructor_length_is_skb_len": true,
+    "skb_put_call": true,
+    "skb_put_args": true,
+    "conversion_call_mode0": true,
+    "conversion_args_mode0": true,
+    "no_post_constructor_payload_field_stores": true,
+    "list_node_stores_only": true,
+    "sg_destination_is_wrapper0": true,
+    "sg_length_is_wrapper4": true,
+    "sg_call": true,
+    "mmc_call": true,
+    "sg_total_sum": true,
+    "sg_scatt_padding": true,
+    "sg_no_sdio_readsb": true,
+    "hcc_transfer_count0": true,
+    "queue_header_read": true,
+    "delay_slots": true,
+    "parser_header_read": true,
+    "parser_netbuf_read": true,
+    "parser_len_read": true,
+    "parser_data_read": true,
+    "failure_branch": true
+  },
+  "limitations": [
+    "No runtime/wire; kernel ABI and DMA behavior are assumptions.",
+    "The scan covers the exact reviewed RX-chain functions, not every module alias.",
+    "mode0 only; mode1 and commit_memory paths are separate.",
+    "SG destination alignment of skb.data is a kernel allocator assumption; SG code rejects unaligned pointers."
+  ]
+}

@@ -1,0 +1,1911 @@
+#!/usr/bin/env python3
+"""okam-watch — face watchlist for an O-KAM Pro camera, with tiered alerts.
+
+Pipeline
+--------
+    event (alarm log / alarm status)
+      -> capture   high-resolution frame (stream, else snapshot.cgi)
+      -> detect    YuNet, then a quality gate
+      -> embed     SFace, then match against the enrolled watchlist
+      -> rules     time window + identity -> immediate / digest / ignore
+      -> notify    instant push, or accumulate into one daily digest
+      -> store     sqlite row + crop on disk, with retention
+
+Commands
+--------
+    doctor     Measure what this host can actually capture. Run this first:
+               the entire feature depends on getting enough pixels per face.
+    enroll     Add a consenting person to the watchlist.
+    gallery    Inspect / audit / remove watchlist entries.
+    once       Run one poll cycle and print every stage (no notification
+               unless --notify is given).
+    run        The service loop.
+    digest     Send the pending digest now.
+    explain    Show the active rules.
+
+Configuration
+-------------
+Everything comes from a JSON config; see config.example.json. Credentials are
+never read from this file's directory by default and never written to it.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import getpass
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from lib.capture import Capturer  # noqa: E402
+from lib.face import FaceEngine, crop_with_margin, upscale_for_display  # noqa: E402
+from lib.gallery import Gallery  # noqa: E402
+from lib.cloudtrigger import (  # noqa: E402
+    CloudError, CloudEventSource, mask_event_id,
+)
+from lib.notify import (Notifier, ReachabilityAlert, build_digest,
+                         pick_digest_image)  # noqa: E402
+from lib.rules import (Action, Decision, Identity, RuleConfig, RuleEngine,  # noqa: E402
+                        Window)
+from lib.session import (  # noqa: E402
+    CameraBusyError, CameraSession, SessionError, camera_busy_for,
+)
+from lib.store import EventRecord, EventStore  # noqa: E402
+
+DEFAULT_CONFIG = HERE / "config.json"
+
+BANNER = "okam-watch"
+
+
+def log(message: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {message}", flush=True)
+
+
+# --------------------------------------------------------------------------
+# configuration
+#
+# Shared with the `measure` CLI via lib/config.py, so the model paths and
+# face-gate defaults cannot drift between the two entry points.
+# --------------------------------------------------------------------------
+from lib.config import (build_engine, build_rules, clip_recheck_config,  # noqa: E402,F401
+                        load_config, resolve_paths)
+
+
+
+# --------------------------------------------------------------------------
+# the pipeline
+# --------------------------------------------------------------------------
+def presence_label(result: dict, decision: Decision) -> str:
+    if (decision.identity is Identity.AMBIGUOUS
+            or result.get("identity") == "unidentifiable_face"):
+        return "身分不明"
+    return decision.person_name or "陌生人"
+
+
+def analyse(engine: FaceEngine, gallery: Gallery, rules: RuleEngine,
+            image, when: dt.datetime, *, now_epoch: float | None = None) -> dict:
+    """Run detection -> embedding -> match -> rule decision on one frame.
+
+    Three outcomes, and the difference between the last two is the whole point:
+
+    * a usable face       -> normal identification
+    * faces, none usable  -> somebody is there and we cannot say who: back
+      turned, masked, or too far away. Still an unknown presence, and it
+      follows the stranger rules.
+    * no face at all      -> nothing happened. Ignore.
+
+    The third case used to be folded into the second by calling `decide` with a
+    hardcoded `similarity=0.20`. That is below any sane threshold, so every
+    empty frame classified as a stranger -- an empty corridor raising stranger
+    alerts, once per cooldown, indefinitely. Measured against the real camera
+    on 2026-09-13: a frame reporting `detected: 0` produced
+    "immediate -- stranger during allowed hours".
+    """
+    faces = engine.process(image)
+    usable = [f for f in faces if f.quality and f.quality.ok and f.embedding is not None]
+
+    if not usable:
+        reasons = [r for f in faces for r in (f.quality.reasons if f.quality else [])]
+        if not faces:
+            # Nobody in frame: not an event, not a stranger, not a digest line.
+            return {
+                "detected": 0,
+                "usable": 0,
+                "rejected_reasons": [],
+                "identity": "no_face",
+                "match": None,
+                "best_similarity": None,
+                "decision": Decision(Action.IGNORE, Identity.UNKNOWN,
+                                     "no face detected"),
+                "best_face": None,
+            }
+        # Faces present, all rejected by the quality gate. The presence is
+        # real even though the identity is not, so this is an unknown presence
+        # and is handled exactly like a confirmed stranger.
+        decision = rules.decide(when, similarity=None, margin=None,
+                                person_name=None, now_epoch=now_epoch)
+        return {
+            "detected": len(faces),
+            "usable": 0,
+            "rejected_reasons": reasons,
+            "identity": "unidentifiable_face",
+            "match": None,
+            "best_similarity": None,
+            "decision": decision,
+            "best_face": None,
+        }
+
+    # Judge every usable face: a nearby family member must not hide a
+    # smaller stranger in the same frame. Apply cooldown only to the selected
+    # event, otherwise an unselected face could consume the stranger cooldown.
+    candidates = []
+    priority = {Identity.KNOWN: 0, Identity.AMBIGUOUS: 1, Identity.UNKNOWN: 2}
+    for face in usable:
+        candidate = gallery.match(face.embedding,
+                                  threshold=rules.config.match_threshold)
+        identity = rules.classify(candidate.similarity if candidate else None,
+                                  candidate.margin if candidate else None)
+        candidates.append((priority[identity], face.width, face, candidate))
+    _, _, best, match = max(candidates, key=lambda item: item[:2])
+    if len(usable) < len(faces) and all(c[0] == 0 for c in candidates):
+        # Family plus an unusable face is still an unidentified presence.
+        decision = rules.decide(when, similarity=None, margin=None,
+                                person_name=None, now_epoch=now_epoch)
+        return {
+            "detected": len(faces), "usable": len(usable),
+            "rejected_reasons": [r for f in faces
+                                 for r in (f.quality.reasons if f.quality else [])],
+            "identity": "unidentifiable_face", "match": None,
+            "best_similarity": None, "decision": decision, "best_face": None,
+        }
+    decision = rules.decide(
+        when,
+        similarity=match.similarity if match else None,
+        margin=match.margin if match else None,
+        person_name=match.name if match else None,
+        now_epoch=now_epoch,
+    )
+    # The raw best similarity, which `match` discards when it is below the
+    # threshold. The clip-recheck trigger needs the number itself to decide
+    # whether this face was *nearly* identified (spec section 2, third
+    # trigger); without it the only answer available is "no match", which is
+    # the same for 0.54 and 0.05. `Gallery.match` returns None below the
+    # threshold, so the per-person scores have to be asked for directly --
+    # `similarity()` lives on Person, not on Gallery.
+    best_similarity = (match.similarity if match
+                       else max((p.similarity(best.embedding)
+                                 for p in gallery.active), default=None))
+    return {
+        "detected": len(faces),
+        "usable": len(usable),
+        "rejected_reasons": [],
+        "identity": decision.identity.value,
+        "match": match,
+        "best_similarity": best_similarity,
+        "decision": decision,
+        "best_face": best,
+    }
+
+
+def record_event(store: EventStore, result: dict, capture, captures_dir: Path,
+                 *, source_note: str = "",
+                 when: dt.datetime | None = None) -> EventRecord:
+    """Write one event row.
+
+    `when` is the moment the EVENT happened, not the moment this runs. They
+    differ by the entire capture path -- the camera wakes, the stream starts,
+    a frame is decoded; measured at 20-60 s, and 59 s on the one occasion it
+    was timed. Storing the capture time as `local_time` meant the
+    forbidden-window rules had been applied to one clock and the record read
+    back on another, so an event at 05:59:50 recorded at 06:00:40 was filed on
+    the wrong side of the 23:00-06:00 boundary. `seen_at` keeps the recording
+    moment, `event_at` holds the event's own time, and `local_time` is derived
+    from the event so the digest and the rules agree.
+    """
+    stem = time.strftime("%Y%m%d_%H%M%S")
+    captures_dir.mkdir(parents=True, exist_ok=True)
+
+    frame_path = captures_dir / f"{stem}_frame.jpg"
+    frame_path.write_bytes(capture.jpeg)
+
+    crop_path = None
+    face = result.get("best_face")
+    if face is not None:
+        crop = crop_with_margin(capture.image, face.box)
+        crop = upscale_for_display(crop, 240)
+        crop_file = captures_dir / f"{stem}_crop.jpg"
+        import cv2
+        cv2.imwrite(str(crop_file), crop)
+        crop_path = str(crop_file)
+
+    now = time.time()
+    # The event's own time. Callers that know it pass it; `_poll_once` always
+    # does. Falling back to `now` keeps old call sites working, at the cost of
+    # the accuracy this argument exists to restore.
+    event_dt = when or dt.datetime.fromtimestamp(now)
+    event_epoch = event_dt.timestamp()
+    decision = result["decision"]
+    match = result.get("match")
+    event = EventRecord(
+        seen_at=now,
+        event_at=event_epoch,
+        local_time=event_dt.isoformat(timespec="seconds"),
+        identity=decision.identity.value,
+        person_name=decision.person_name,
+        similarity=decision.similarity,
+        action=decision.action.value,
+        reason=decision.reason + (f" | {source_note}" if source_note else ""),
+        image_path=crop_path,
+        frame_path=str(frame_path),
+        source=capture.source,
+    )
+    store.record(event)
+    return event
+
+
+# --------------------------------------------------------------------------
+# commands
+# --------------------------------------------------------------------------
+def cmd_doctor(args, config) -> int:
+    """Measure the capture paths. This is the go/no-go check for the feature."""
+    engine = build_engine(config)
+    log("probing capture paths (this contacts the camera)...")
+    with CameraSession(config) as session:
+        capturer = Capturer(session, config)
+        report = capturer.probe()
+    print()
+    print(report.render())
+    print()
+    print(f"face engine: detector + recognizer loaded OK "
+          f"(min_face_px={engine.min_face_px}, max_yaw={engine.max_yaw})")
+    best = report.best
+    return 0 if best and best.width >= 640 else 1
+
+
+def _photos_from_files(patterns: list[str]) -> list[tuple[str, "object"]]:
+    """Load images from file paths or globs. Missing/unreadable are reported."""
+    import cv2
+    import glob as _glob
+
+    out = []
+    for pattern in patterns:
+        matches = sorted(_glob.glob(pattern)) or [pattern]
+        for m in matches:
+            path = Path(m)
+            if not path.is_file():
+                log(f"  no such file: {path}")
+                continue
+            image = cv2.imread(str(path))
+            if image is None:
+                log(f"  unreadable image: {path}")
+                continue
+            out.append((f"file:{path.name}", image))
+    return out
+
+
+def _find_adb() -> str | None:
+    """Locate an adb that can actually see the device.
+
+    Under WSL2 a USB phone belongs to Windows: the Windows adb.exe sees it
+    while a Linux adb inside the distro does not (measured 2026-09-11 --
+    adb.exe listed two devices, adb listed none). Same rule as
+    android-project/lib/device.sh.
+    """
+    import glob as _glob
+    import shutil
+    import subprocess
+
+    env = os.environ.get("ADB")
+    if env:
+        return env
+    is_wsl = bool(os.environ.get("WSL_DISTRO_NAME") or os.environ.get("WSL_INTEROP"))
+    if not is_wsl:
+        try:
+            if "microsoft" in Path("/proc/version").read_text().lower():
+                is_wsl = True
+        except OSError:
+            pass
+    if is_wsl:
+        for pattern in ("/mnt/c/Users/*/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+                        "/mnt/c/Android/Sdk/platform-tools/adb.exe",
+                        "/mnt/c/platform-tools/adb.exe"):
+            hits = sorted(_glob.glob(pattern))
+            if hits:
+                return hits[0]
+    return shutil.which("adb")
+
+
+def _photos_from_phone(args, patterns: list[str]) -> list[tuple[str, object]]:
+    """Pull photos off the phone over adb.
+
+    The phone is where the photos actually are, and it is the camera the
+    system will recognise people with -- so a photo taken on it is closer to
+    the live distribution than a scanned or emailed one.
+    """
+    import cv2
+    import subprocess
+    import tempfile
+
+    adb = _find_adb()
+    if not adb:
+        log("  adb not found; see docs/MIGRATION_LINUX.md (WSL2 needs adb.exe)")
+        return []
+
+    proc = subprocess.run([adb, "devices"], capture_output=True, text=True)
+    devices = [line.split()[0] for line in proc.stdout.replace("\r", "").splitlines()[1:]
+               if len(line.split()) >= 2 and line.split()[1] == "device"]
+    if not devices:
+        log(f"  no adb device in state 'device' (adb={adb})")
+        return []
+    serial = args.serial or (devices[0] if len(devices) == 1 else None)
+    if serial is None:
+        log(f"  {len(devices)} devices attached; pass --serial. Found: {devices}")
+        return []
+    if serial not in devices:
+        log(f"  device {serial} is not attached (attached: {devices})")
+        return []
+
+    out: list[tuple[str, object]] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for pattern in patterns:
+            remote = pattern
+            listing = subprocess.run(
+                [adb, "-s", serial, "shell", "ls", remote],
+                capture_output=True, text=True)
+            names = [n.strip() for n in listing.stdout.replace("\r", "").splitlines()
+                     if n.strip() and "No such file" not in n]
+            if not names:
+                log(f"  no match on the phone: {remote}")
+                continue
+            for name in names:
+                dest = Path(tmp) / Path(name).name
+                pull = subprocess.run(
+                    [adb, "-s", serial, "pull", name, str(dest)],
+                    capture_output=True, text=True)
+                if not dest.is_file():
+                    log(f"  pull failed for {name}: "
+                        f"{pull.stderr.strip()[:80] or pull.stdout.strip()[:80]}")
+                    continue
+                image = cv2.imread(str(dest))
+                if image is None:
+                    log(f"  not a readable image: {name}")
+                    continue
+                out.append((f"phone:{Path(name).name}", image))
+    return out
+
+
+def cmd_enroll(args, config) -> int:
+    """Enrol one consenting person, from any mixture of photo sources.
+
+    Photos can come from the workstation, the phone, or the camera itself, and
+    the sources can be mixed for one person -- which is worth doing, because a
+    template set that only contains one angle matches only that angle.
+
+    Every image goes through the same quality gate as live traffic. Enrolling
+    from a flattering photo and matching against a 50 px corridor crop compares
+    two different distributions; the gate is what stops that, so a rejected
+    image is reported with its reason rather than silently dropped.
+    """
+    engine = build_engine(config)
+    gallery = Gallery.load(config["paths"]["gallery"])
+    images: list[tuple[str, object]] = []
+
+    # -- from files --------------------------------------------------------
+    if args.image:
+        found = _photos_from_files(args.image)
+        log(f"files: {len(found)} usable")
+        images.extend(found)
+
+    # -- from the phone ----------------------------------------------------
+    if args.from_phone:
+        found = _photos_from_phone(args, args.from_phone)
+        log(f"phone: {len(found)} usable")
+        images.extend(found)
+
+    # -- from the camera ---------------------------------------------------
+    if args.from_camera:
+        found = _photos_from_camera(config, engine, args.from_camera)
+        log(f"camera: {len(found)} usable")
+        images.extend(found)
+
+    if not images:
+        raise SystemExit(
+            "no usable images. Give at least one of:\n"
+            "  --image <path|glob>     a file on this machine\n"
+            "  --from-phone <glob>     a photo on the phone (needs adb)\n"
+            "  --from-camera N         capture N frames from the camera now")
+
+    # -- consent -----------------------------------------------------------
+    consent = _gather_consent(args, name=args.name)
+
+    result = gallery.enroll(
+        engine, images,
+        name=args.name,
+        consented_at=consent["consented_at"],
+        consent_note=consent["consent_note"],
+        person_id=args.person_id,
+    )
+    person = gallery.people.get(result.get("person_id")) if result.get("person_id") else None
+    if person is not None:
+        person.consent_method = consent["consent_method"]
+        person.consent_scope = consent["consent_scope"]
+        person.consent_revocable = consent["consent_revocable"]
+        person.consent_witness = consent["consent_witness"]
+        person.consent_document = consent["consent_document"]
+
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if not result["enrolled"]:
+        log("nothing enrolled: every image failed the quality gate")
+        return 1
+
+    gallery.save()
+    _write_gallery_thumbnail(config, engine, person, images)
+    # Only on a real change. Nothing accepted is a refusal, not an enrolment,
+    # and the web interface refuses it for the same reason -- a log line saying
+    # someone was enrolled when they were not is worse than no line.
+    _audit_cli(config, "enroll",
+               target=person.person_id if person else args.name,
+               detail=f"enrolled {args.name}: "
+                      f"{len(result.get('accepted', []))} accepted, "
+                      f"{len(result.get('rejected', []))} rejected",
+               after={"name": args.name,
+                      "consent_method": consent["consent_method"],
+                      "consent_scope": consent["consent_scope"]})
+    log(f"saved gallery -> {config['paths']['gallery']} "
+        f"({len(gallery.people)} people)")
+    return 0
+
+
+def _gather_consent(args, *, name: str) -> dict:
+    """Collect the consent record, prompting for anything not given.
+
+    Consent is the legal basis for holding a face template, so it is required
+    rather than defaulted, and it is structured -- method, scope, whether it can
+    be withdrawn, and who was present -- because "he said it was fine" does not
+    answer what was agreed to or whether it can be taken back.
+    """
+    import datetime as dt
+
+    method = args.consent_method
+    scope = args.consent_scope
+    interactive = not (args.consent_method and args.consent_scope)
+
+    if interactive and not args.yes:
+        print()
+        print(f"同意紀錄 — {name}")
+        print("-" * 58)
+        print("這是持有生物特徵範本的法律依據，必填。")
+        print("「同意被拍攝」不等於「同意被建立臉部範本」——")
+        print("兩者是不同的授權，請確認對方同意的是後者。")
+        print()
+        if not method:
+            print("方式：1=書面  2=口頭  3=數位（訊息往來）  4=法定代理人")
+            choice = input("  選擇 [1]: ").strip() or "1"
+            method = {"1": "written", "2": "verbal",
+                      "3": "digital", "4": "guardian"}.get(choice, "verbal")
+        if not scope:
+            scope = input("  對方同意的範圍 [臉部辨識用於門口監控]: ").strip() \
+                or "臉部辨識用於門口監控"
+    elif args.yes:
+        method = method or "written"
+        scope = scope or "臉部辨識用於門口監控"
+
+    if not method or not scope:
+        raise SystemExit(
+            "consent is required. Pass --consent-method and --consent-scope, "
+            "or run without --yes to be prompted.")
+
+    allowed = ("written", "verbal", "digital", "guardian")
+    if method not in allowed:
+        raise SystemExit(f"--consent-method must be one of: {', '.join(allowed)}")
+
+    return {
+        "consented_at": args.consented_at or dt.datetime.now().isoformat(timespec="seconds"),
+        "consent_note": args.consent or "",
+        "consent_method": method,
+        "consent_scope": scope,
+        "consent_revocable": not args.consent_not_revocable,
+        "consent_witness": args.consent_witness or "",
+        "consent_document": args.consent_document or "",
+    }
+
+
+def _photos_from_camera(config, engine, count: int) -> list[tuple[str, object]]:
+    """Capture frames from the camera while the person stands in front of it.
+
+    Worth doing even when good photos already exist: this is the same lens,
+    angle, lighting and lens distortion as live traffic, which is what the
+    template will actually be matched against.
+    """
+    import cv2
+    import time as _time
+
+    images: list[tuple[str, object]] = []
+    try:
+        session = CameraSession(config)
+        session.ensure()
+        capturer = Capturer(session, config)
+        log(f"  capturing {count} frame(s) — the person should be at the door now")
+        for i in range(count):
+            capture = capturer.best()
+            images.append((f"camera:{i+1}", capture.image))
+            log(f"    frame {i+1}/{count}: {capture.width}x{capture.height} "
+                f"via {capture.source}")
+            if i + 1 < count:
+                _time.sleep(1.5)
+        session.close()
+    except Exception as exc:  # noqa: BLE001
+        log(f"  camera capture failed: {type(exc).__name__}: {exc}")
+    return images
+
+
+def _write_gallery_thumbnail(config, engine, person, images) -> None:
+    """Save one crop per person so the web gallery can show a face.
+
+    Without this the gallery page lists names with no pictures, and the whole
+    point of looking at it is to notice a template that came out blurry.
+    """
+    if person is None:
+        return
+    import cv2
+    from lib.face import crop_with_margin, upscale_for_display
+
+    dest = Path(config["paths"]["captures"]).parent / "gallery" / "crops"
+    dest.mkdir(parents=True, exist_ok=True)
+    for _, image in images:
+        faces = [f for f in engine.process(image)
+                 if f.quality and f.quality.ok and f.embedding is not None]
+        if not faces:
+            continue
+        best = max(faces, key=lambda f: f.width)
+        crop = upscale_for_display(crop_with_margin(image, best.box), 240)
+        path = dest / f"{person.person_id}.jpg"
+        cv2.imwrite(str(path), crop)
+        os.chmod(path, 0o600)
+        log(f"  gallery thumbnail -> {path.name}")
+        return
+
+
+def cmd_gallery(args, config) -> int:
+    """Inspect, or change the watchlist from the command line.
+
+    `--withdraw` is the same action the web interface performs and is the right
+    one for "stop matching me": it keeps the record that consent was given and
+    later withdrawn. `--purge` erases everything including that record, which is
+    a different request -- "delete my data" -- and is deliberately not something
+    the web interface can do, because it cannot be undone.
+    """
+    gallery = Gallery.load(config["paths"]["gallery"])
+
+    if args.withdraw:
+        ok = gallery.withdraw(args.withdraw, reason=args.reason or "")
+        if ok:
+            gallery.save()
+            person = gallery.people.get(args.withdraw)
+            # Withdrawing consent is the action a person is most entitled to
+            # have recorded, and it is the one that has to survive someone
+            # later asking "when did they ask us to stop?".
+            _audit_cli(config, "withdraw", target=args.withdraw,
+                       detail=args.reason or "consent withdrawn",
+                       after={"consent_withdrawn_at":
+                              getattr(person, "consent_withdrawn_at", "")})
+        log(f"withdrawn: {args.withdraw} (no longer matched, record kept)"
+            if ok else f"not found: {args.withdraw}")
+        return 0 if ok else 1
+
+    if args.restore:
+        ok = gallery.restore(args.restore)
+        if ok:
+            gallery.save()
+            _audit_cli(config, "restore", target=args.restore,
+                       detail="withdrawal reversed from the command line")
+        log(f"restored: {args.restore}" if ok else f"not found: {args.restore}")
+        return 0 if ok else 1
+
+    if args.purge or args.remove:
+        target = args.purge or args.remove
+        person = gallery.people.get(target)
+        if person is None:
+            log(f"not found: {target}")
+            return 1
+        if not args.yes:
+            print(f"這會永久刪除 {person.name}（{target}），"
+                  f"包括同意紀錄，無法復原。")
+            print("若只是要停止比對，請改用 --withdraw。")
+            if input("確定要刪除？輸入該人的識別碼以確認: ").strip() != target:
+                print("已取消。")
+                return 1
+        # Captured before the purge, because the purge is what destroys it.
+        # Afterwards the audit entry is the only remaining evidence that this
+        # person ever consented, when, and to what -- which is exactly what
+        # someone will need if the deletion is ever questioned.
+        consent_record = {
+            "name": person.name,
+            "consented_at": person.consented_at,
+            "consent_method": person.consent_method,
+            "consent_scope": person.consent_scope,
+            "consent_withdrawn_at": person.consent_withdrawn_at,
+            "templates": len(person.embeddings),
+        }
+        gallery.purge(target)
+        gallery.save()
+        _audit_cli(config, "purge", target=target,
+                   detail="person and consent record destroyed from the "
+                          "command line; this entry is the remaining record",
+                   before=consent_record)
+        log(f"purged: {target} (consent record destroyed)")
+        return 0
+
+    engine = build_engine(config)
+    print(json.dumps({
+        "path": str(config["paths"]["gallery"]),
+        "audit": gallery.audit(engine),
+        "people": [
+            {"person_id": p.person_id, "name": p.name,
+             "templates": len(p.embeddings), "consented_at": p.consented_at,
+             "sources": p.sources}
+            for p in gallery.people.values()
+        ],
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+#: Below this width a capture cannot answer "who is at the door" on this
+#: camera. The main stream is 2304x1296; snapshot.cgi tops out at 640x360.
+INADEQUATE_WIDTH = 1000
+
+
+def _clip_recheck_reason(config, capture, result: dict, rules, *,
+                         inadequate: bool) -> str | None:
+    """Why this event deserves a clip recheck, or None. Spec section 2.
+
+    Three triggers, and deliberately nothing else:
+
+    * the capture came from `snapshot` and is below INADEQUATE_WIDTH -- the
+      frame cannot answer the question at all;
+    * faces were detected but every one failed the quality gate -- presence is
+      real, identity is not;
+    * the best usable face landed in
+      `[clip_recheck_band, match_threshold)` -- nearly identified is exactly
+      the case a second, better look can settle.
+
+    A confident match, a confident stranger and an empty frame are NOT queued.
+    The live verdict answered those, and a replay costs minutes of blindness
+    (docs/P2P_SD_PLAYBACK.md 4.2); spending it on a question already answered
+    would blind the camera for nothing.
+
+    This function is pure: it reads the result and returns a reason string.
+    The caller does the single INSERT.
+    """
+    if inadequate:
+        return f"small_capture:{capture.width}x{capture.height}"
+    detected = result.get("detected") or 0
+    usable = result.get("usable") or 0
+    if detected > 0 and usable == 0:
+        reasons = ",".join((result.get("rejected_reasons") or [])[:3])[:80]
+        return f"faces_not_usable:{reasons}" if reasons else "faces_not_usable"
+    similarity = result.get("best_similarity")
+    if similarity is not None:
+        band = float(clip_recheck_config(config)["clip_recheck_band"])
+        threshold = float(rules.config.match_threshold)
+        if band <= similarity < threshold:
+            return f"similarity_band:{similarity:.3f}<{threshold:.2f}"
+    return None
+
+
+def _poll_once(config, engine, gallery, rules, store, notifier,
+               *, do_notify: bool, label: str,
+               when: dt.datetime | None = None,
+               source_note: str = "") -> dict:
+    # The session is created but *not* connected here. The stream path opens
+    # its own session (video and CGI cannot share a socket), so connecting this
+    # one first bought nothing on the common path -- it cost a whole extra P2P
+    # session, and `read_alarm_state` was the only thing using it, to produce a
+    # log line nobody read. Measured cost: two `connected` lines per capture and
+    # seconds of delay against an event that has already happened.
+    #
+    # The snapshot fallback connects on demand (see Capturer.snapshot).
+    session = CameraSession(config)
+    capturer = Capturer(session, config)
+
+    def pick_best(captures):
+        """The frame most likely to be identifiable, not the first one.
+
+        A doorbell capture is a lottery: the person is turning, leaning in or
+        straightening up, and which instant the decoder lands on decides
+        whether the embedding is any good. Measured on this camera: one frame
+        scored 0.463 against the right person (correct identity, below the
+        0.55 match threshold -- so counted as a stranger), another scored 0.252
+        against the wrong one. Identical pipeline, different instant.
+
+        Ranking, highest first:
+          1. a face that passes the quality gate -- those are the only ones
+             that can match at all, and among them the biggest and sharpest;
+          2. failing that, the largest detected face, so the event records the
+             real rejection reason ("pose too extreme") instead of "no face",
+             which is a different and much less useful sentence.
+        """
+        best, best_key = None, None
+        for cap in captures:
+            faces = engine.process(cap.image, embed_rejected=True)
+            usable = [f for f in faces
+                      if f.quality and f.quality.ok and f.embedding is not None]
+            if usable:
+                f = max(usable, key=lambda x: x.width)
+                key = (2, f.quality.width_px * f.quality.sharpness)
+            elif faces:
+                key = (1, max(f.width for f in faces))
+            else:
+                key = (0, 0)
+            if best_key is None or key > best_key:
+                best, best_key = cap, key
+        if best_key and best_key[0] >= 2:
+            log(f"picked frame {best_key[1]:,.0f} (gate-passing face) out of "
+                f"{len(captures)}")
+        elif best_key and best_key[0] == 1:
+            log(f"picked the largest of {len(captures)} frames "
+                f"({best_key[1]}px) — none passed the gate")
+        return best
+
+    capture = capturer.best(choose=pick_best)
+    log(f"captured {capture.width}x{capture.height} via {capture.source} "
+        f"in {capture.elapsed_s:.2f}s")
+    if session.connected:
+        session.close()
+
+    # The decision uses the time the event HAPPENED, not the time we got
+    # around to looking. An event at 03:00 is a forbidden-window event even if
+    # a slow poll or a cloud round trip lands it at 03:00:40; using `now` would
+    # quietly reclassify late-night events as daytime.
+    when = when or dt.datetime.now()
+    result = analyse(engine, gallery, rules, capture.image, when,
+                     now_epoch=time.time())
+    decision = result["decision"]
+
+    # A capture that fell back to snapshot.cgi is 640x360 on this camera. At
+    # that size the detector usually finds no face at all for someone standing
+    # at the door, so "detected: 0" there is NOT evidence that nobody was
+    # present -- it is evidence the capture was too small to answer the
+    # question. Recording it as "no face detected" made the two
+    # indistinguishable, which is the same silent-failure shape this project
+    # has had to fix three times already (the event-id collision, the missing
+    # camera credentials, the gallery that was only read at startup).
+    #
+    # The verdict is corrected rather than the event dropped: the capture is
+    # still evidence that something triggered the doorbell, and hiding it would
+    # trade one silent failure for another.
+    inadequate = (capture.source.startswith("snapshot")
+                  and capture.width < INADEQUATE_WIDTH)
+    if inadequate and result["detected"] == 0:
+        decision = Decision(
+            Action.IGNORE, decision.identity,
+            f"capture too small to judge ({capture.width}x{capture.height} "
+            f"snapshot; main stream unavailable) -- not the same as nobody there",
+            None, None)
+        result["decision"] = decision
+        log(f"WARNING: main stream unavailable, fell back to "
+            f"{capture.width}x{capture.height} -- this capture cannot identify "
+            f"anyone, so the event must not be read as 'no one was there'")
+
+    print(f"  detected      : {result['detected']} (usable {result['usable']})")
+    if result["rejected_reasons"]:
+        print(f"  rejected      : {result['rejected_reasons'][:4]}")
+    match = result.get("match")
+    print(f"  match         : "
+          + (f"{match.name} sim={match.similarity:.3f} margin={match.margin:.3f} "
+             f"confirmed={match.confirmed}" if match else "none (stranger)"))
+    print(f"  decision      : {decision.action.value} — {decision.reason}")
+
+    event = record_event(store, result, capture, Path(config["paths"]["captures"]),
+                         source_note=(source_note or f"capture={capture.source}"),
+                         when=when)
+    log(f"recorded event #{event.id}")
+
+    # -- clip recheck: enqueue only, never fetch ---------------------------
+    # One INSERT and nothing else. No camera contact, no waiting: the replay
+    # happens in okam-clipworker, a separate service, because a fetch blinds
+    # live monitoring for minutes (docs/EVENT_CLIP_INTEGRATION.md section 2).
+    # If this ever grows a network call or a sleep, it is in the wrong place.
+    recheck_reason = _clip_recheck_reason(config, capture, result, rules,
+                                          inadequate=inadequate)
+    if recheck_reason and event.id is not None:
+        store.enqueue_clip_request(when.timestamp(), event_id=event.id,
+                                   reason=recheck_reason)
+        log(f"clip recheck queued for event #{event.id}: {recheck_reason} "
+            f"(the worker decides whether to spend a replay on it)")
+
+    if do_notify and decision.action is Action.IMMEDIATE:
+        image_bytes = None
+        # Attaching the crop is a choice, not a given: the photo is a face, and
+        # every channel here is a third party. `notify.include_photo = false`
+        # still sends the alert, just not the image.
+        if (config.get("notify") or {}).get("include_photo", True) \
+                and event.image_path and Path(event.image_path).is_file():
+            image_bytes = Path(event.image_path).read_bytes()
+        # The title has to describe the actual reason. It used to say
+        # "夜間異常" unconditionally, which stopped being true when daytime
+        # strangers became an immediate alert -- a daytime alert would have
+        # arrived labelled as a night-time one.
+        night = build_rules(config).config.forbidden.contains(when)
+        who = presence_label(result, decision)
+        title = f"{'夜間' if night else '日間'}警報：{who}"
+        results = notifier.send_immediate(title, decision.reason, image_bytes)
+        for r in results:
+            log(f"notify {r.channel}: {'ok' if r.ok else 'FAIL'} {r.detail}")
+        if any(r.ok for r in results):
+            store.mark_notified([event.id])
+    return result
+
+
+def _gallery_stamp(path) -> float:
+    """mtime of the gallery metadata, or 0 when it is not there yet."""
+    try:
+        return Path(path).stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _reload_gallery(config, gallery, stamp):
+    """Re-read the watchlist if it changed on disk. Returns (gallery, stamp).
+
+    The service used to load the gallery once at startup and keep that object
+    for its whole life, so enrolling someone in the web interface changed
+    nothing: the person existed on disk, `/gallery` listed them, and the running
+    watcher went on classifying them as a stranger. The warning it prints at
+    startup ("gallery is empty") made it worse -- it is exactly the message that
+    would have explained the behaviour, printed once, hours earlier.
+
+    Same reasoning as `Ctx.fresh_accounts()`: reloading on mtime is cheaper than
+    getting the operator to remember a restart, and the failure it prevents is
+    completely silent.
+    """
+    fresh = _gallery_stamp(Path(config["paths"]["gallery"]) / "gallery.json")
+    if not fresh or fresh == stamp:
+        return gallery, stamp
+    try:
+        reloaded = Gallery.load(config["paths"]["gallery"])
+    except Exception as exc:  # noqa: BLE001
+        # A half-written file must not take the watcher down; keep the copy in
+        # use and try again next cycle.
+        log(f"gallery reload failed ({type(exc).__name__}: {exc}) — keeping the "
+            f"previous list")
+        return gallery, stamp
+    before, after = len(gallery.people), len(reloaded.people)
+    log(f"watchlist reloaded: {before} -> {after} people, "
+        f"{sum(len(p.embeddings) for p in reloaded.people.values())} templates")
+    if not reloaded.people:
+        log("WARNING: gallery is empty — everything will classify as a stranger")
+    return reloaded, fresh
+
+
+def cmd_once(args, config) -> int:
+    engine = build_engine(config)
+    gallery = Gallery.load(config["paths"]["gallery"])
+    rules = build_rules(config)
+    notifier = Notifier(config.get("notify", {}), dry_run=not args.notify)
+
+    if not gallery.people:
+        log("WARNING: gallery is empty — everything will classify as a stranger")
+
+    with EventStore(config["paths"]["store"]) as store:
+        _poll_once(config, engine, gallery, rules, store, notifier,
+                   do_notify=args.notify, label="once")
+    return 0
+
+
+def cmd_run(args, config) -> int:
+    engine = build_engine(config)
+    gallery = Gallery.load(config["paths"]["gallery"])
+    rules = build_rules(config)
+    notifier = Notifier(config.get("notify", {}), dry_run=args.dry_run)
+    poll_seconds = max(3, int(config.get("poll_seconds", 5)))
+    #: Waking the camera every cycle is what the cloud trigger exists to avoid,
+    #: so the fallback polls it far more slowly than the cloud log is polled.
+    #: One interval for both is how "poll every 5s" turns into waking a battery
+    #: doorbell every 5s the moment the cloud has a bad minute.
+    fallback_seconds = max(poll_seconds, int(config.get("camera_poll_seconds", 30)))
+    digest_hour = int(config.get("digest_hour", 8))
+    retention_days = int(config.get("retention_days", 14))
+
+    if not gallery.people:
+        log("WARNING: gallery is empty — everything will classify as a stranger")
+    if not notifier.configured:
+        log("WARNING: no notification channel configured; running in observe-only mode")
+
+    log(f"starting: poll={poll_seconds}s digest_hour={digest_hour:02d}:00 "
+        f"retention={retention_days}d")
+    last_digest_day = None
+
+    # The trigger decides what this loop costs the camera. With the cloud log
+    # available, a cycle is a cheap HTTPS call and the camera is woken only for
+    # a real event. Without it, every cycle wakes the camera -- which is what
+    # the code did before, and what the measured session limits make expensive.
+    cloud = CloudEventSource(config)
+    cloud_ok, cloud_why = cloud.ready()
+    if cloud_ok:
+        log(f"trigger: cloud event log ({cloud_why}); camera woken only on a "
+            f"fresh event")
+    else:
+        log(f"trigger: cloud unavailable ({cloud_why})")
+        log("WARNING: every cycle will wake the camera. This is expensive on a "
+            "battery device and is what the session limits punish.")
+
+    stamp = _gallery_stamp(Path(config["paths"]["gallery"]) / "gallery.json")
+    with EventStore(config["paths"]["store"]) as store:
+        reach = ReachabilityAlert(
+            consecutive_failures=int(config.get("unreachable_after_failures", 3)))
+        cloud_failures = 0
+        while True:
+            # Before anything is classified: has the watchlist changed?
+            gallery, stamp = _reload_gallery(config, gallery, stamp)
+            due: list[tuple[dt.datetime | None, str]] = []
+            try:
+                if cloud_ok:
+                    fresh = cloud.new_events()
+                    cloud_failures = 0
+                    for event in fresh:
+                        if event.is_fresh(cloud.freshness_seconds):
+                            due.append((event.when, f"cloud-event={event.event_id}"))
+                            # The id carries the device UID; the log keeps a
+                            # prefix so a line can still be tied to a camera.
+                            log(f"event {mask_event_id(event.event_id)} at "
+                                f"{event.when:%H:%M:%S} ({event.age_seconds:.0f}s ago)")
+                        else:
+                            # The camera can only photograph now. An event
+                            # buffered while the service was down has nobody
+                            # left in front of it; recording it as a capture
+                            # would attach a fresh frame to a stale event.
+                            log(f"stale event {mask_event_id(event.event_id)} at "
+                                f"{event.when:%H:%M:%S} ({event.age_seconds / 60:.0f} min "
+                                f"old) — no capture, the person has gone")
+                            store.record_missed(event.when, event.event_id)
+                else:
+                    due.append((None, ""))
+            except CloudError as exc:
+                cloud_failures += 1
+                log(f"cloud trigger failed ({cloud_failures}): {exc}")
+                if cloud_failures >= int(config.get("cloud_fallback_after", 3)):
+                    # Falling back means waking the camera every cycle, which
+                    # is expensive but better than being blind.
+                    log("falling back to polling the camera directly")
+                    due.append((None, "fallback: cloud unavailable"))
+
+            for when, note in due:
+                try:
+                    _poll_once(config, engine, gallery, rules, store, notifier,
+                               do_notify=not args.dry_run, label="run",
+                               when=when, source_note=note)
+                    if reach.record_success():
+                        log("camera is reachable again")
+                except CameraBusyError as exc:
+                    # The camera is serving someone else — almost always the
+                    # phone app, which is the client a person is looking at.
+                    # Wait out the whole backoff window instead of retrying on
+                    # this loop's cadence: every retry inside the window is
+                    # another refusal, and the camera answers a busy client with
+                    # silence, so the phone would keep failing too.
+                    wait = max(60.0, camera_busy_for())
+                    log(f"camera busy: {exc} — waiting {wait:.0f}s")
+                    time.sleep(wait)
+                except SessionError as exc:
+                    log(f"session error: {exc} — backing off 60s")
+                    _maybe_alert_unreachable(reach, notifier, config, exc,
+                                             dry_run=args.dry_run, store=store)
+                    time.sleep(60)
+                except Exception as exc:  # noqa: BLE001
+                    log(f"cycle failed: {type(exc).__name__}: {exc}")
+                    _maybe_alert_unreachable(reach, notifier, config, exc,
+                                             dry_run=args.dry_run, store=store)
+
+            now = dt.datetime.now()
+            if now.hour == digest_hour and last_digest_day != now.date():
+                _send_digest(config, store, notifier, dry_run=args.dry_run)
+                last_digest_day = now.date()
+                purged = store.purge(retention_days)
+                if purged:
+                    log(f"retention: purged {purged} events older than {retention_days}d")
+                # `purge` removes the files its events point at. Anything left
+                # behind is a capture no event ever claimed -- written by a run
+                # that failed before the row landed -- and nothing else in the
+                # project would ever delete it.
+                swept = store.sweep_captures(Path(config["paths"]["captures"]),
+                                             retention_days)
+                if swept:
+                    log(f"retention: removed {swept} unreferenced capture file(s) "
+                        f"older than {retention_days}d")
+
+            # The cloud log is a cheap HTTPS call; the camera is not. Sleeping
+            # the short interval costs nothing when nothing happened, and the
+            # long one applies exactly when the camera is being woken each pass.
+            time.sleep(poll_seconds if cloud_ok else fallback_seconds)
+
+
+def _maybe_alert_unreachable(reach, notifier: Notifier, config, exc: Exception,
+                             *, dry_run: bool, store=None) -> None:
+    """Tell someone the camera has been unreachable for a while -- once a day.
+
+    Without this, a camera that died a week ago is indistinguishable from a
+    quiet week: the run loop keeps logging failures that nobody reads, and the
+    absence of alerts reads as good news.
+
+    Suppressed while a clip replay is running. During a replay the camera
+    deliberately refuses connections, so every fetch would otherwise produce
+    exactly this alert -- the one message that is supposed to mean "the camera
+    is gone". The suppression is announced in the log rather than silent: a
+    suppressed alert that leaves no trace is how a real outage hides inside a
+    feature that nobody remembers is running
+    (docs/EVENT_CLIP_INTEGRATION.md section 4).
+    """
+    blind_until = store.get_blind_until() if store is not None else 0.0
+    if blind_until > time.time():
+        log(f"camera unreachable, but a clip replay is expected to be running "
+            f"({blind_until - time.time():.0f}s of the announced blind window "
+            f"left, until "
+            f"{time.strftime('%H:%M:%S', time.localtime(blind_until))}) — "
+            f"not alerting: {type(exc).__name__}: {str(exc)[:140]}")
+        return
+    if not reach.record_failure():
+        return
+    minutes = (reach.consecutive_failures
+               * max(5, int(config.get("camera_poll_seconds", 30)))) / 60
+    title = "[okam-watch] 相機失聯"
+    body = (
+        f"相機已連續 {reach.consecutive_failures} 次無法連線（約 {minutes:.0f} 分鐘以上）。\n"
+        f"最近一次錯誤：{type(exc).__name__}: {str(exc)[:200]}\n\n"
+        "常見原因：電量耗盡、Wi-Fi 中斷、或 session 額度用盡（連續使用後會拒絕連線，"
+        "休息即可恢復）。\n"
+        "這是今日唯一一則失聯通知；相機恢復前不會再發。\n"
+    )
+    if dry_run:
+        log(f"unreachable: DRY RUN, would send {title!r}")
+        return
+    for r in notifier.send_immediate(title, body, None):
+        log(f"unreachable {r.channel}: {'ok' if r.ok else 'FAIL'} {r.detail}")
+
+
+def _send_digest(config, store: EventStore, notifier: Notifier, *, dry_run: bool) -> None:
+    pending = store.pending_digest()
+    if build_rules(config).config.suppress_known_always:
+        # Also suppress family events queued before this setting took effect.
+        suppressed = [e.id for e in pending if e.identity == "known" and e.id is not None]
+        if suppressed and not dry_run:
+            store.mark_notified(suppressed)
+        pending = [e for e in pending if e.identity != "known"]
+    if not pending:
+        log("digest: nothing pending")
+        return
+    day = dt.date.today().isoformat()
+    subject, body = build_digest(pending, day=day)
+    print("-" * 62)
+    print(subject)
+    print("-" * 62)
+    print(body)
+    print("-" * 62)
+    # The same choice the immediate alert offers, applied here too. It was not:
+    # `include_photo = false` stopped the alert photographs while the digest
+    # kept attaching one every day, so a face still left the house on a schedule
+    # -- which is the opposite of what turning the setting off is for.
+    #
+    # Decided before the dry-run return so `okam-watch digest` says what it
+    # would do with the photograph. A setting whose effect can only be observed
+    # by actually sending something to a third party is a setting nobody
+    # verifies.
+    photo = None
+    if (config.get("notify") or {}).get("include_photo", True):
+        photo = pick_digest_image(pending)
+        photo_note = f"photo {len(photo)}B" if photo else "no photo available"
+    else:
+        photo_note = "photo withheld (notify.include_photo = false)"
+    if dry_run:
+        log(f"digest: DRY RUN, would send {len(pending)} events, {photo_note}")
+        return
+    log(f"digest: {photo_note}")
+    results = notifier.send_digest(subject, body, photo)
+    for r in results:
+        log(f"digest {r.channel}: {'ok' if r.ok else 'FAIL'} {r.detail}")
+    if any(r.ok for r in results):
+        store.mark_notified([e.id for e in pending if e.id is not None])
+
+
+def cmd_digest(args, config) -> int:
+    notifier = Notifier(config.get("notify", {}), dry_run=not args.send)
+    with EventStore(config["paths"]["store"]) as store:
+        _send_digest(config, store, notifier, dry_run=not args.send)
+    return 0
+
+
+def cmd_explain(args, config) -> int:
+    rules = build_rules(config)
+    gallery = Gallery.load(config["paths"]["gallery"])
+    notifier = Notifier(config.get("notify", {}))
+    print(json.dumps({
+        "rules": rules.explain(),
+        "gallery": gallery.audit(build_engine(config)),
+        "notify_configured": notifier.configured,
+        # Named per channel rather than one boolean: "notification is on" is
+        # not useful when the channel you assumed is the one not configured.
+        "channels": dict(notifier.channel_status()),
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _config_path(args) -> Path:
+    """The config file a command must read *and write*.
+
+    `load_config` honours OKAM_WATCH_CONFIG, but the three places that need the
+    path itself rebuilt it from `args.config or DEFAULT_CONFIG` and so ignored
+    the environment. `setup` under OKAM_WATCH_CONFIG therefore edited the
+    default config.json rather than the file it had just read: the channels
+    appeared to be saved, and went somewhere else. `web` had the same fault in
+    the path it hands the interface for writing settings back.
+
+    Found by a test that pointed the variable at a temporary file, ran the
+    wizard, and then could not find the value it had just written -- having
+    meanwhile written test values into the developer's real config.json.
+    """
+    return Path(args.config or os.environ.get("OKAM_WATCH_CONFIG")
+                or DEFAULT_CONFIG)
+
+
+def _audit_cli(config, action: str, *, target: str = "", detail: str = "",
+               before=None, after=None) -> None:
+    """Record a change made from the command line.
+
+    The interface records its own changes; the CLI used to record nothing, so
+    `okam-watch user add evil --admin`, then `user remove evil`, left the audit
+    page completely silent. Whoever has SSH can therefore change accounts
+    invisibly, which is the one thing an accountability log must not allow.
+
+    The actor is the OS user who ran the command, because over SSH that is the
+    only identity available and it is a real one.
+    """
+    try:
+        from lib.audit import AuditLog
+        store = (config.get("paths") or {}).get("store")
+        if not store:
+            return
+        import getpass
+        try:
+            who = getpass.getuser()
+        except Exception:  # noqa: BLE001
+            who = "?"
+        with AuditLog(str(store)) as log:
+            log.record(f"cli:{who}", action, target=target, detail=detail,
+                       ip="local", before=before, after=after)
+    except Exception as exc:  # noqa: BLE001
+        # Never fail a change that already happened because the log could not
+        # be written -- but never hide it either.
+        print(f"WARNING: audit entry not recorded: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
+
+
+def _accounts_for(config):
+    """Where the web accounts live. Beside the gallery, in the state dir."""
+    from lib.accounts import AccountStore
+    path = (config.get("web") or {}).get("accounts_file") \
+        or (Path(config["paths"]["gallery"]).parent / "accounts.json")
+    return AccountStore(path)
+
+
+def cmd_capture(args, config) -> int:
+    """Capture main-stream frames and enrol the ones the gate accepts.
+
+    Why this exists rather than "screenshot the app": the cloud event snapshots
+    are 640x360, and a face at that size produces an embedding that does not
+    cohere even with other photos of the same person (measured: two frames of
+    one person matched each other at 0.27, while that person's main-stream
+    templates match at 0.72). The main stream is 2304x1296 -- 3.6x larger -- and
+    is the only source that produced usable templates for this camera.
+
+    It samples continuously and keeps the best few frames rather than the first
+    few, because the difference between a person's best and worst frame at a
+    doorbell is the difference between a template that matches and one that does
+    not. Frames are ranked by face width x sharpness, and one is kept per
+    --min-gap seconds so the set is not six copies of the same instant.
+    """
+    import cv2
+    import time as _time
+    import datetime as _dt
+    from lib.capture import Capturer
+    from lib.stream import FrameBuffer, StreamSampler
+    from lib.session import CameraSession
+
+    engine = build_engine(config)
+    seconds = float(args.seconds)
+    interval = float(args.interval)
+    keep = int(args.keep)
+    min_gap = float(args.min_gap)
+
+    gallery = Gallery.load(config["paths"]["gallery"])
+    person = None
+    if args.person:
+        person = gallery.people.get(args.person)
+        if person is None:
+            for candidate in gallery.people.values():
+                if candidate.name == args.person:
+                    person = candidate
+                    break
+        if person is None:
+            log(f"no such person: {args.person}")
+            log("可用的人：" + "、".join(sorted(p.name for p in gallery.people.values())))
+            return 1
+
+    if person and not args.enroll:
+        log(f"capturing for {person.name} — add --enroll to actually store them")
+    elif person:
+        log(f"capturing for {person.name} ({person.person_id}), "
+            f"{len(person.embeddings)} templates now")
+
+    log(f"sampling the main stream for {seconds:.0f}s "
+        f"(one frame every {min_gap:.0f}s at most, keeping the best {keep})")
+    log("請站在門鈴前，像平常一樣自然移動；太遠或太側面都不會通過")
+
+    candidates = []          # (score, when, image, quality)
+    last_kept = 0.0
+    seen = 0
+
+    with CameraSession(config) as session:
+        capturer = Capturer(session, config)
+        sampler = StreamSampler(config, capturer)
+        try:
+            sampler.start()
+            deadline = _time.time() + seconds
+            next_sample = _time.time()
+            buffer = FrameBuffer()
+            while _time.time() < deadline:
+                try:
+                    payload, _frame_type = sampler.read_frame(10.0)
+                except Exception as exc:  # noqa: BLE001
+                    # Drain continuously: reading only at sample time overflows
+                    # the channel and loses framing alignment for good.
+                    print(f"  read failed: {type(exc).__name__}: {str(exc)[:70]}")
+                    buffer.clear()
+                    _time.sleep(1.0)
+                    continue
+
+                buffer.add(payload)
+                if _time.time() < next_sample:
+                    continue
+                next_sample = _time.time() + 0.2
+
+                jpeg = buffer.decode_jpeg(capturer.ffmpeg, sampler.codec)
+                if jpeg is None:
+                    continue
+                capture = capturer._to_capture(
+                    jpeg, f"stream:sub{capturer.substream}:{sampler.codec}", 0.0)
+                faces = engine.process(capture.image)
+                usable = [f for f in faces if f.quality and f.quality.ok
+                          and f.embedding is not None]
+                seen += 1
+                if not usable:
+                    continue
+
+                best = max(usable, key=lambda f: f.width)
+                score = best.quality.width_px * best.quality.sharpness
+                now = _time.time()
+                if now - last_kept < min_gap and candidates:
+                    if score <= candidates[-1][0]:
+                        continue
+                    candidates.pop()          # better frame of the same moment
+                last_kept = now
+                candidates.append((score, _dt.datetime.now(), capture.image, best.quality))
+                candidates.sort(key=lambda c: c[0], reverse=True)
+                del candidates[keep:]
+                log(f"  候選 {len(candidates)}：{best.quality.width_px}px  "
+                    f"清晰 {best.quality.sharpness:.0f}  yaw {best.quality.yaw:.2f}  "
+                    f"分數 {score:,.0f}")
+        finally:
+            sampler.stop()
+
+    log(f"取樣結束：看了 {seen} 個時間點，找到 {len(candidates)} 張候選")
+    if not candidates:
+        log("沒有任何通過品質閘門的畫面。靠近一點、光線亮一點、臉朝鏡頭再試一次。")
+        return 1
+
+    print()
+    print("  候選畫面（依分數排序）")
+    print("  " + "=" * 62)
+    for i, (score, when, _img, q) in enumerate(candidates, 1):
+        print(f"  {i}. {when:%H:%M:%S}  {q.width_px}px  清晰 {q.sharpness:>7.1f}  "
+              f"yaw {q.yaw:.2f}  分數 {score:,.0f}")
+
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        for i, (_score, when, img, _q) in enumerate(candidates, 1):
+            name = out / f"capture_{when:%Y%m%d_%H%M%S}_{i}.jpg"
+            cv2.imwrite(str(name), img, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+        log(f"已寫出 {len(candidates)} 張到 {out}")
+
+    if not person or not args.enroll:
+        if person:
+            log("沒有寫入名單。加上 --enroll 才會真的入庫。")
+        return 0
+
+    images = [(f"capture:{when:%Y-%m-%d %H:%M:%S}", img)
+              for _score, when, img, _q in candidates]
+    result = gallery.add_samples(engine, person.person_id, images)
+    if not result["accepted"]:
+        log("重新過閘門時沒有通過，未入庫（原因："
+            + "; ".join(r["source"] + ": " + "、".join(r["reasons"][:2])
+                        for r in result["rejected"][:3]) + "）")
+        return 1
+    gallery.save()
+    log(f"已入庫 {len(result['accepted'])} 張，"
+        f"{person.name} 現在有 {len(person.embeddings)} 個模板"
+        f"（{len(person.samples)} 張照片）")
+    return 0
+
+
+def cmd_user(args, config) -> int:
+    from lib.accounts import AccountError
+    store = _accounts_for(config)
+
+    if args.action == "list":
+        if not store.accounts:
+            print("no accounts yet. Create the first one with:")
+            print("  okam-watch user add <name> --admin")
+            return 0
+        print(f"{'username':12} {'role':9} {'caps':4} {'2fa':4} {'last login':21} "
+              f"{'pw':4} {'email':26} name")
+        for a in sorted(store.accounts.values(), key=lambda x: x.username):
+            flag = "must" if a.must_change_password else "ok"
+            twofa = "on" if a.needs_mfa else ("on?" if a.mfa_active else "-")
+            print(f"{a.username:12} {a.role:9} {len(a.capabilities):<4} {twofa:4} "
+                  f"{a.last_login or '-':21} {flag:4} "
+                  f"{(a.email or '(not set)'):28} {a.display_name}")
+        print()
+        print("  caps = 能力數量。用 `user show <名稱>` 看是哪幾項。")
+        print("  2fa  = on 已強制 / on? 已設定但未強制 / - 未設定。")
+        print("  沒有 Email 的帳號，登入碼只能用共用通道（Telegram）收到，")
+        print("  等於全家人的登入碼都落在同一個對話裡。用 `user email` 補上。")
+        return 0
+
+    if args.action == "roles":
+        from lib.permissions import CAPABILITIES, PRESETS
+        print("  可用的角色預設（--role 的值）：")
+        for name, caps in PRESETS.items():
+            print(f"    {name:10} {len(caps):2} 項  {', '.join(sorted(caps))}")
+        print()
+        print("  能力清單（--capability 的值）：")
+        for c, label in CAPABILITIES.items():
+            print(f"    {c:20} {label}")
+        return 0
+
+    if not args.username:
+        print("error: this action needs a username", file=sys.stderr)
+        return 2
+    try:
+        if args.action == "add":
+            generated = False
+            pw = args.password
+            if args.generate:
+                from lib.accounts import generate_password
+                pw = generate_password()
+                generated = True
+            elif not pw:
+                pw = getpass.getpass("password: ")
+                if pw != getpass.getpass("repeat: "):
+                    print("passwords do not match", file=sys.stderr)
+                    return 2
+            # A password someone else chose must be replaced by its owner.
+            # Default to forcing it whenever we generated or accepted one on
+            # the command line; --no-must-change overrides for a script that
+            # is provisioning an account it will immediately use.
+            must = args.must_change or generated or bool(args.password)
+            if args.no_must_change:
+                must = False
+            acct = store.add(args.username, pw,
+                             role="admin" if args.admin else "viewer",
+                             display_name=args.display_name or "",
+                             must_change=must,
+                             # `user add --capability ...` used to be accepted
+                             # and silently ignored: the flag existed, the
+                             # parser took it, and this call did not pass it
+                             # on, so the account came out as a plain viewer.
+                             # Found when a test account created with
+                             # --capability enroll got 403 on /enroll.
+                             capabilities=args.capability)
+            if args.capability:
+                print(f"    能力：{len(acct.capabilities)} 項 "
+                      f"({', '.join(sorted(acct.capabilities))})")
+            _audit_cli(config, "account_created", target=acct.username,
+                       detail=f"role={acct.role} must_change={must} "
+                              f"capabilities={len(acct.capabilities)}",
+                       after={"username": acct.username,
+                              "capabilities": acct.capabilities})
+            print(f"created {acct.username} ({acct.role})"
+                  + ("  [must change password at first login]" if must else ""))
+            if generated:
+                print()
+                print(f"    password: {pw}")
+                print()
+                print("    這組密碼只顯示這一次，且第一次登入後必須更改。")
+        elif args.action == "remove":
+            before_caps = list(store.accounts[args.username.strip().lower()].capabilities) \
+                if args.username.strip().lower() in store.accounts else []
+            removed = store.remove(args.username)
+            if removed:
+                _audit_cli(config, "account_removed", target=args.username,
+                           detail="removed from the command line",
+                           before={"capabilities": before_caps})
+            print(f"removed {args.username}" if removed
+                  else f"no such account: {args.username}")
+        elif args.action == "passwd":
+            pw = args.password
+            if args.generate:
+                from lib.accounts import generate_password
+                pw = generate_password()
+            if not pw:
+                pw = getpass.getpass("new password: ")
+                if pw != getpass.getpass("repeat: "):
+                    print("passwords do not match", file=sys.stderr)
+                    return 2
+            # Default the OTHER way from `user add`: an admin resetting a
+            # forgotten password is in the same position as one creating the
+            # account -- they chose the password and therefore know it, so the
+            # owner should pick their own again. The earlier version of this
+            # block cleared the flag by default, contradicting the comment
+            # directly above it.
+            force = not args.no_must_change
+            store.set_password(args.username, pw, clear_must_change=not force)
+            _audit_cli(config, "password_reset", target=args.username,
+                       detail="reset from the command line; "
+                              + ("must change at next login" if force
+                                 else "may keep this password"))
+            print(f"password changed for {args.username}"
+                  + ("  [must change at next login]" if force else ""))
+            if args.generate:
+                print(f"    password: {pw}")
+        elif args.action == "show":
+            acct = store.accounts.get(args.username.strip().lower())
+            if acct is None:
+                print(f"no such account: {args.username}", file=sys.stderr)
+                return 1
+            from lib.permissions import CAPABILITIES, unknown
+            print(f"  {acct.username}  ({acct.display_name})")
+            print(f"  role label : {acct.role}")
+            print(f"  last login : {acct.last_login or 'never'}")
+            print(f"  password   : {'must change' if acct.must_change_password else 'ok'}")
+            print(f"  email      : "
+                  + (acct.email or "(not set -- 登入碼只能用共用通道)"))
+            print(f"  2fa        : "
+                  + ("required" if acct.needs_mfa
+                     else ("configured, not required" if acct.mfa_active
+                           else "off"))
+                  + f"   備用碼 {acct.unused_backup_codes} 組"
+                  + f"   裝置 {len(acct.devices)} 台")
+            print(f"  capabilities ({len(acct.capabilities)}):")
+            for c in sorted(CAPABILITIES):
+                mark = "x" if c in acct.capabilities else " "
+                print(f"    [{mark}] {c:20} {CAPABILITIES[c]}")
+            for c in unknown(acct.capabilities):
+                print(f"    [?] {c:20} （本版不認識這個能力，但保留著）")
+        elif args.action == "caps":
+            if not args.capability:
+                print("error: give at least one --capability, or use --role",
+                      file=sys.stderr)
+                return 2
+            before = list(store.accounts[args.username.strip().lower()].capabilities)
+            store.set_capabilities(args.username, args.capability)
+            after = list(store.accounts[args.username.strip().lower()].capabilities)
+            _audit_cli(config, "capabilities_changed", target=args.username,
+                       detail="set from the command line",
+                       before={"capabilities": before},
+                       after={"capabilities": after})
+            print(f"{args.username} 的能力已更新（{len(before)} -> {len(after)} 項）")
+            for c in sorted(set(before) | set(after)):
+                if c in before and c not in after:
+                    print(f"  - {c}")
+                elif c not in before and c in after:
+                    print(f"  + {c}")
+        elif args.action == "role":
+            role_before = list(store.accounts[args.username.strip().lower()].capabilities)
+            store.set_role(args.username, args.role)
+            _audit_cli(config, "capabilities_changed", target=args.username,
+                       detail=f"role set to {args.role} from the command line",
+                       before={"capabilities": role_before},
+                       after={"capabilities": list(
+                           store.accounts[args.username.strip().lower()].capabilities)})
+            print(f"{args.username} 的角色改為 {args.role}"
+                  f"（{len(store.accounts[args.username.strip().lower()].capabilities)} 項能力）")
+        elif args.action == "rename":
+            if not args.new_name:
+                print("error: rename needs --new-name", file=sys.stderr)
+                return 2
+            store.rename(args.username, args.new_name)
+            _audit_cli(config, "account_renamed", target=args.new_name,
+                       detail=f"renamed from {args.username} on the command line")
+            print(f"{args.username} renamed to {args.new_name}")
+        elif args.action == "email":
+            if args.clear:
+                old = store.accounts[args.username.strip().lower()].email
+                store.set_email(args.username, "")
+                _audit_cli(config, "email_set", target=args.username,
+                           detail="address cleared from the command line",
+                           before={"email": old}, after={"email": ""})
+                print(f"{args.username}: Email 已清除（登入碼只能用共用通道）")
+                return 0
+            if not args.address:
+                print("error: 用法：okam-watch user email <名稱> <位址>"
+                      "（或 --clear 清除）", file=sys.stderr)
+                return 2
+            old = store.accounts[args.username.strip().lower()].email
+            store.set_email(args.username, args.address)
+            _audit_cli(config, "email_set", target=args.username,
+                       detail="address set from the command line",
+                       before={"email": old}, after={"email": args.address})
+            print(f"{args.username}: Email 設為 {args.address}")
+            print("  下次登入時「寄到 Email」才會出現這個選項。")
+        elif args.action == "must-change":
+            store.set_must_change(args.username, not args.no_must_change)
+            _audit_cli(config, "must_change_set", target=args.username,
+                       detail=f"must_change_password={not args.no_must_change} "
+                              f"from the command line")
+            print(f"{args.username}: must_change_password="
+                  f"{not args.no_must_change}")
+    except AccountError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_web(args, config) -> int:
+    from lib.webui import serve
+    web = config.get("web") or {}
+    # Hand the file's own path to the interface: it writes settings back to
+    # this exact file, and guessing it would eventually guess wrong.
+    config["_config_path"] = str(_config_path(args))
+    tls = web.get("tls") or {}
+    # `web.port` may be a single number or a list. A second port exists on this
+    # deployment because 443 is the interface's own TLS endpoint, 8443 belongs
+    # to another service on the same Pi, and reaching the interface only at 443
+    # while the household expects 8443 is how "the page is 404" gets reported.
+    # Both ports are served by this one process, so there is one session store
+    # and one writer to config.json.
+    configured = web.get("ports", web.get("port", 8787))
+    serve(config,
+          host=args.host or web.get("host", "0.0.0.0"),
+          port=args.port or configured,
+          tls=tls if tls.get("cert") and tls.get("key") else None)
+    return 0
+
+
+def _telegram_chat_id(token: str, current: str) -> str:
+    """Get a usable chat id, explaining the mistake people actually make.
+
+    The mistake is entering the bot's own @username. A bot cannot message
+    itself, Telegram answers 400 Bad Request, and the message says nothing
+    about why. So this checks the shape, and when the id is missing or wrong it
+    asks Telegram who has talked to the bot -- which for a new bot is exactly
+    one chat, the owner's.
+    """
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    def api(method: str):
+        url = f"https://api.telegram.org/bot{token}/{method}"
+        try:
+            with urllib.request.urlopen(url, timeout=25) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as exc:
+            try:
+                return json.loads(exc.read())
+            except Exception:  # noqa: BLE001
+                return {"ok": False, "description": f"HTTP {exc.code}"}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "description": f"{type(exc).__name__}: {exc}"}
+
+    me = api("getMe")
+    if not me.get("ok"):
+        print(f"    token 無效：{me.get('description')}")
+        print("    （若曾用 @BotFather 的 /revoke 換過，這裡要填新的）")
+        return current
+
+    bot_username = me["result"].get("username", "")
+    if current.startswith("@"):
+        print(f"    {current!r} 是使用者名稱，不是 chat id。")
+        print(f"    bot 不能對自己發訊息 —— 這正是剛才 400 的原因。")
+        current = ""
+
+    if current and not current.lstrip("-").isdigit():
+        print(f"    {current!r} 不是數字，chat id 一定是數字。")
+        current = ""
+
+    updates = api("getUpdates")
+    chats: dict[str, str] = {}
+    if updates.get("ok"):
+        for u in updates.get("result", []):
+            for key in ("message", "edited_message", "channel_post",
+                        "my_chat_member"):
+                m = u.get(key)
+                if m and "chat" in m:
+                    c = m["chat"]
+                    chats[str(c["id"])] = (c.get("title") or c.get("username")
+                                           or c.get("first_name") or "?")
+
+    if current and current in chats:
+        print(f"    chat_id {current} 已確認（{chats[current]}）")
+        return current
+    if current:
+        print(f"    警告：{current} 不在 bot 收到的訊息裡。")
+        print(f"    可能是對的（舊訊息已被 Telegram 清掉），但請按下面的測試確認。")
+        return current
+
+    if not chats:
+        print()
+        print("    還不知道要發給誰。請先做這件事：")
+        print(f"      1. 開 https://t.me/{bot_username}")
+        print("      2. 按 START 或傳任何一個字")
+        print("      3. 回來重跑 okam-watch setup")
+        print("    （bot 不能主動對沒跟它說過話的人發訊息，這是 Telegram 的設計）")
+        return ""
+
+    if len(chats) == 1:
+        cid, name = next(iter(chats.items()))
+        print(f"    自動找到 chat_id = {cid}（{name}）")
+        return cid
+
+    print("    找到多個聊天室，請選一個：")
+    for cid, name in chats.items():
+        print(f"      {cid}  {name}")
+    return input("    chat id: ").strip()
+
+
+def cmd_setup(args, config) -> int:
+    """Guided notification setup, tested before it is written.
+
+    Secrets are read with getpass so they stay out of shell history, and every
+    channel is tried before anything is saved. A notification path that has
+    never carried a message is not a notification path -- and writing an
+    untested one would leave the service believing it can reach someone.
+    """
+    from lib.notify import Notifier
+
+    cfg_path = _config_path(args)
+    raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+    notify = raw.setdefault("notify", {})
+
+    print("okam-watch 通知設定")
+    print("=" * 62)
+    print("按 Enter 跳過該項；已設定的值顯示為 <已設定>，直接 Enter 保留原值。")
+    print()
+
+    def ask(label, current="", secret=False):
+        shown = " [<已設定>]" if current else ""
+        prompt = f"  {label}{shown}: "
+        value = (getpass.getpass(prompt) if secret else input(prompt)).strip()
+        return value or current
+
+    print("ntfy — 最簡單，不需要註冊帳號")
+    ntfy = notify.setdefault("ntfy", {})
+    ntfy["topic"] = ask("topic（留空則停用）", ntfy.get("topic", ""))
+    print()
+
+    print("Telegram — 需要 bot token 與 chat id")
+    tg = notify.setdefault("telegram", {})
+    tg["token"] = ask("bot token", tg.get("token", ""), secret=True)
+    if tg["token"]:
+        tg["chat_id"] = _telegram_chat_id(tg["token"], tg.get("chat_id", ""))
+    print()
+
+    print("Email — SMTP")
+    em = notify.setdefault("email", {})
+    host = ask("SMTP 主機", em.get("smtp_host", ""))
+    if host:
+        port = ask("連接埠", str(em.get("smtp_port", 587)))
+        sec = ask("加密 starttls/ssl/none", str(em.get("smtp_security", "starttls")))
+        user = ask("帳號", em.get("user", ""))
+        password = ask("密碼", em.get("password", ""), secret=True)
+        sender = ask("寄件者（留空同帳號）", em.get("from", ""))
+        current_to = em.get("to") or []
+        if isinstance(current_to, list):
+            current_to = ", ".join(current_to)
+        to = ask("收件者（逗號分隔）", str(current_to))
+        em.update({"smtp_host": host, "smtp_port": int(port or 587),
+                   "smtp_security": sec or "starttls", "user": user,
+                   "password": password, "from": sender or user,
+                   "to": [x.strip() for x in to.split(",") if x.strip()]})
+    print()
+
+    print("=" * 62)
+    notifier = Notifier(notify, dry_run=False)
+    if not notifier.configured:
+        print("沒有任何管道被設定，未寫入。")
+        return 0
+
+    print("測試每個已設定的管道（會真的送出訊息）…")
+    results = notifier.send_immediate(
+        "[okam-watch] 設定測試",
+        "這是一則測試訊息，用來確認通知管道可用。\n"
+        f"時間：{dt.datetime.now():%Y-%m-%d %H:%M:%S}", None)
+    for r in results:
+        print(f"  [{'成功' if r.ok else '失敗'}] {r.channel:10} {r.detail}")
+
+    if not any(r.ok for r in results):
+        print()
+        print("沒有任何管道成功，設定未寫入 ——")
+        print("寫進去只會讓服務以為通知得到人，實際上沒人收得到。")
+        return 1
+
+    before_text = cfg_path.read_text(encoding="utf-8")
+    # The web interface writes settings through ConfigFile: atomic replace and
+    # a timestamped copy aside. This wizard wrote the whole file in place, so a
+    # crash mid-write left a truncated config -- which the service reads at
+    # boot. Same writer on both paths now.
+    from lib.configio import ConfigFile
+    backup = ConfigFile(cfg_path).write(raw)
+
+    # Notification channels decide whether anyone ever hears about an event, so
+    # a change to them is a security-relevant change even though no account or
+    # rule moved. The channel names go in `detail`; the tokens and passwords go
+    # in through AuditLog, which replaces anything credential-shaped with a
+    # marker before it is written -- and it still records *whether* a credential
+    # was set, which is the part worth knowing.
+    try:
+        before_doc = json.loads(before_text)
+    except Exception:  # noqa: BLE001
+        before_doc = {}
+    _audit_cli(config, "channel", target="notify",
+               detail="; ".join(
+                   f"{r.channel}: {'成功' if r.ok else '失敗'}" for r in results)
+                   or "channels updated from the command line",
+               before={"notify": before_doc.get("notify") or {}},
+               after={"notify": raw.get("notify") or {}})
+
+    print()
+    print(f"已寫入 {cfg_path}")
+    print(f"備份：{backup}")
+    print("若服務正在執行，重啟讓它生效：sudo systemctl restart okam-watch")
+    return 0
+
+
+# --------------------------------------------------------------------------
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog=BANNER, description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-c", "--config", type=Path, default=None)
+    parser.add_argument("-v", "--verbose", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("doctor", help="measure capture paths (run this first)")
+
+    p = sub.add_parser("enroll", help="add a consenting person to the watchlist")
+    p.add_argument("--name", required=True)
+    p.add_argument("--image", action="append", default=[],
+                   help="photo path or glob; repeatable")
+    p.add_argument("--from-phone", action="append", default=[],
+                   help="photo path or glob ON THE PHONE; repeatable")
+    p.add_argument("--serial", default=os.environ.get("SERIAL"),
+                   help="which adb device, when more than one is attached")
+    p.add_argument("--from-camera", type=int, default=0, metavar="N",
+                   help="capture N frames from the camera now (same lens as "
+                        "live traffic, so the best samples)")
+    p.add_argument("--consented-at", default="",
+                   help="when consent was given (default: now)")
+    p.add_argument("--consent", default="", help="free-text consent note")
+    p.add_argument("--consent-method", default="",
+                   choices=["", "written", "verbal", "digital", "guardian"])
+    p.add_argument("--consent-scope", default="",
+                   help="what they agreed to, in the words used")
+    p.add_argument("--consent-witness", default="")
+    p.add_argument("--consent-document", default="",
+                   help="path to a scan or photo of a signed form")
+    p.add_argument("--consent-not-revocable", action="store_true",
+                   help="only if they were NOT told they can withdraw")
+    p.add_argument("--yes", action="store_true",
+                   help="accept default consent values instead of prompting")
+    p.add_argument("--person-id", default=None)
+
+    p = sub.add_parser("gallery", help="inspect or modify the watchlist")
+    p.add_argument("--withdraw", default=None, metavar="PERSON_ID",
+                   help="stop matching this person, keeping the consent record "
+                        "(the same action the web interface performs)")
+    p.add_argument("--restore", default=None, metavar="PERSON_ID",
+                   help="reverse a withdrawal")
+    p.add_argument("--purge", default=None, metavar="PERSON_ID",
+                   help="erase the person AND their consent record; irreversible")
+    p.add_argument("--reason", default="", help="recorded with --withdraw")
+    p.add_argument("--yes", action="store_true",
+                   help="skip the confirmation for --purge")
+    p.add_argument("--remove", default=None, metavar="PERSON_ID",
+                   help="deprecated alias for --purge")
+
+    p = sub.add_parser("once", help="run one cycle")
+    p.add_argument("--notify", action="store_true",
+                   help="actually send (default is observe-only)")
+
+    p = sub.add_parser("run", help="service loop")
+    p.add_argument("--dry-run", action="store_true",
+                   help="evaluate and log but never send")
+
+    p = sub.add_parser("digest", help="send pending digest")
+    p.add_argument("--send", action="store_true",
+                   help="actually send (default prints only)")
+
+    sub.add_parser("explain", help="show active rules and gallery audit")
+
+    p = sub.add_parser("capture",
+                       help="capture main-stream frames and enrol the best ones")
+    p.add_argument("--person", default=None,
+                   help="enrol into this person (name or person_id)")
+    p.add_argument("--enroll", action="store_true",
+                   help="actually store the frames; without it, only report")
+    p.add_argument("--seconds", type=float, default=25.0,
+                   help="how long to sample (default 25)")
+    p.add_argument("--interval", type=float, default=0.2,
+                   help="how often to analyse, in seconds (default 0.2)")
+    p.add_argument("--keep", type=int, default=5,
+                   help="how many of the best frames to keep (default 5)")
+    p.add_argument("--min-gap", type=float, default=2.0,
+                   help="at most one kept frame per this many seconds (default 2)")
+    p.add_argument("--out", default=None,
+                   help="also write the kept frames to this directory")
+
+    p = sub.add_parser("user", help="manage web login accounts")
+    p.add_argument("action", choices=["list", "show", "add", "remove", "passwd",
+                                      "role", "roles", "caps", "rename",
+                                      "must-change", "email"])
+    p.add_argument("username", nargs="?", default=None)
+    p.add_argument("--admin", action="store_true",
+                   help="grant admin (may change settings from the LAN)")
+    p.add_argument("--display-name", default="")
+    p.add_argument("address", nargs="?", default=None,
+                   help="the email address (action: email)")
+    p.add_argument("--clear", action="store_true",
+                   help="remove the address (action: email)")
+    p.add_argument("--password", default=None,
+                   help="non-interactive password; prefer the prompt, which "
+                        "keeps it out of shell history")
+    p.add_argument("--role", default="viewer",
+                   help="a preset name; see `user roles`")
+    p.add_argument("--capability", action="append", default=None,
+                   metavar="CAP",
+                   help="set the exact capability list for `caps`; repeatable")
+    p.add_argument("--generate", action="store_true",
+                   help="generate a readable one-time password and print it")
+    p.add_argument("--new-name", default=None, help="for `rename`")
+    p.add_argument("--no-must-change", action="store_true",
+                   help="do not force a password change at next login")
+    p.add_argument("--must-change", action="store_true",
+                   help="force a password change at next login (the default "
+                        "whenever this command supplies the password)")
+
+    p = sub.add_parser("web", help="serve the local web interface")
+    p.add_argument("--host", default=None)
+    p.add_argument("--port", type=int, default=None,
+                   help="override the configured port (single port; the "
+                        "config's web.ports may list several)")
+
+    sub.add_parser("setup", help="guided notification-channel setup, with a test")
+
+    args = parser.parse_args()
+    config = resolve_paths(load_config(args.config))
+    config["_base"] = str(_config_path(args).parent)
+
+    handler = {
+        "doctor": cmd_doctor, "enroll": cmd_enroll, "gallery": cmd_gallery,
+        "once": cmd_once, "run": cmd_run, "digest": cmd_digest,
+        "explain": cmd_explain, "user": cmd_user, "web": cmd_web,
+        "capture": cmd_capture,
+        "setup": cmd_setup,
+    }[args.command]
+    try:
+        return handler(args, config)
+    except SessionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        log("stopped")
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

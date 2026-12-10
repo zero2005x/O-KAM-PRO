@@ -1,0 +1,2119 @@
+{
+  "schema": "okam.hi3861l.response_evidence.v1",
+  "input": {
+    "code_sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+    "code_sha256_expected": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+    "code_sha256_ok": true,
+    "encoder_sha256": "023518f571e323a16fe5d773e26e09866b4eed43f4fb0c1618d3283582ff57c5",
+    "encoder_sha256_ok": true,
+    "image_size": 613008,
+    "image_size_ok": true
+  },
+  "isa_source": {
+    "repository": "https://github.com/riscvarchive/riscv-code-size-reduction",
+    "commit": "cf3de021544e7c7458342b7161ae03f74abfe911",
+    "documents": {
+      "lli": {
+        "path": "existing_extensions/Huawei Custom Extension/riscv_LLI_extension.rst",
+        "sha256": "5d856785344d70a266d46926c92559af584af01654dd55c42176ebc63aea76e6"
+      },
+      "ldst_bh": {
+        "path": "existing_extensions/Huawei Custom Extension/riscv_ldst_bh_extension.rst",
+        "sha256": "a2a2b3cbbf07d0696a83945cd48226a155445dbad13c4e5b789c8e2d6203b459"
+      },
+      "push_pop": {
+        "path": "existing_extensions/Huawei Custom Extension/riscv_push_pop_extension.rst",
+        "sha256": "cb7f5403c1eab9f0acaae302c581c819b57d9963db24105522b4a28de2528db5"
+      }
+    },
+    "toolchain_status": "No vendor hcc_riscv32 objdump/binary was found locally or in the OpenHarmony SoC repository.  The decoder implements the commit-pinned public encodings and validates them against the target bytes; it is not a vendor objdump.",
+    "decoder": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/hi3861l_isa.py",
+      "sha256": "b2ecb0c745b255f8b458a6ec558a29fdb1adbe08df156f8ddf4449f94ca5f8a1"
+    }
+  },
+  "coordinate_system": {
+    "load_base": "0x0040d3c0",
+    "image_to_runtime": "runtime = 0x40d3c0 + image_offset",
+    "no_raw_offset_linearization": true
+  },
+  "version": {
+    "handler": {
+      "index": 24,
+      "image": "0xea42",
+      "runtime": "0x0041be02",
+      "end_runtime": "0x0041be8c",
+      "name": "cmd_get_wifi_version",
+      "name_ptr": "0x00493914",
+      "handler_ptr": "0x0041be02",
+      "descriptor_offset": "0x000dffb0"
+    },
+    "instructions": [
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe23da4",
+        "addr": 4308482,
+        "image_offset": 59970,
+        "mnemonic": "jal",
+        "op_str": "t0, -0x215be",
+        "text": "jal t0, -0x215be",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "37d41100",
+        "addr": 4308486,
+        "image_offset": 59974,
+        "mnemonic": "lui",
+        "op_str": "s0, 0x11d",
+        "text": "lui s0, 0x11d",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "8327047c",
+        "addr": 4308490,
+        "image_offset": 59978,
+        "mnemonic": "lw",
+        "op_str": "a5, 0x7c0(s0)",
+        "text": "lw a5, 0x7c0(s0)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4111",
+        "addr": 4308494,
+        "image_offset": 59982,
+        "mnemonic": "c.addi",
+        "op_str": "sp, -0x10",
+        "text": "c.addi sp, -0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "2304a100",
+        "addr": 4308496,
+        "image_offset": 59984,
+        "mnemonic": "sb",
+        "op_str": "a0, 8(sp)",
+        "text": "sb a0, 8(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3ec6",
+        "addr": 4308500,
+        "image_offset": 59988,
+        "mnemonic": "c.swsp",
+        "op_str": "a5, 0xc(sp)",
+        "text": "c.swsp a5, 0xc(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9d67",
+        "addr": 4308502,
+        "image_offset": 59990,
+        "mnemonic": "c.lui",
+        "op_str": "a5, 7",
+        "text": "c.lui a5, 7",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9387a780",
+        "addr": 4308504,
+        "image_offset": 59992,
+        "mnemonic": "addi",
+        "op_str": "a5, a5, -0x7f6",
+        "text": "addi a5, a5, -0x7f6",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "a314f100",
+        "addr": 4308508,
+        "image_offset": 59996,
+        "mnemonic": "sh",
+        "op_str": "a5, 9(sp)",
+        "text": "sh a5, 9(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4308512,
+        "image_offset": 60000,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "930760fa",
+        "addr": 4308516,
+        "image_offset": 60004,
+        "mnemonic": "addi",
+        "op_str": "a5, zero, -0x5a",
+        "text": "addi a5, zero, -0x5a",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f0520334900",
+        "word": "0x00493320051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a0, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308520,
+        "image_offset": 60008
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "a305f100",
+        "addr": 4308526,
+        "image_offset": 60014,
+        "mnemonic": "sb",
+        "op_str": "a5, 0xb(sp)",
+        "text": "sb a5, 0xb(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff03d96",
+        "addr": 4308530,
+        "image_offset": 60018,
+        "mnemonic": "jal",
+        "op_str": "-0x2069e",
+        "text": "jal -0x2069e",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0820334900",
+        "word": "0x00493320089f",
+        "opcode": "0x1f",
+        "rd": 17,
+        "rd_name": "a7",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a7, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308534,
+        "image_offset": 60022
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "01c9",
+        "addr": 4308540,
+        "image_offset": 60028,
+        "mnemonic": "c.beqz",
+        "op_str": "a0, 0x10",
+        "text": "c.beqz a0, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4685",
+        "addr": 4308542,
+        "image_offset": 60030,
+        "mnemonic": "c.mv",
+        "op_str": "a0, a7",
+        "text": "c.mv a0, a7",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4308544,
+        "image_offset": 60032,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff01d95",
+        "addr": 4308548,
+        "image_offset": 60036,
+        "mnemonic": "jal",
+        "op_str": "-0x206b0",
+        "text": "jal -0x206b0",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "93081500",
+        "addr": 4308552,
+        "image_offset": 60040,
+        "mnemonic": "addi",
+        "op_str": "a7, a0, 1",
+        "text": "addi a7, a0, 1",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "93078006",
+        "addr": 4308556,
+        "image_offset": 60044,
+        "mnemonic": "addi",
+        "op_str": "a5, zero, 0x68",
+        "text": "addi a5, zero, 0x68",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2947",
+        "addr": 4308560,
+        "image_offset": 60048,
+        "mnemonic": "c.li",
+        "op_str": "a4, 0xa",
+        "text": "c.li a4, 0xa",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "c685",
+        "addr": 4308562,
+        "image_offset": 60050,
+        "mnemonic": "c.mv",
+        "op_str": "a1, a7",
+        "text": "c.mv a1, a7",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "1308600a",
+        "addr": 4308564,
+        "image_offset": 60052,
+        "mnemonic": "addi",
+        "op_str": "a6, zero, 0xa6",
+        "text": "addi a6, zero, 0xa6",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0664304900",
+        "word": "0x00493064069f",
+        "opcode": "0x1f",
+        "rd": 13,
+        "rd_name": "a3",
+        "imm": 4796516,
+        "imm_hex": "0x00493064",
+        "imm_signed": 4796516,
+        "text": "l.li a3, 0x00493064",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308568,
+        "image_offset": 60056
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "1306303f",
+        "addr": 4308574,
+        "image_offset": 60062,
+        "mnemonic": "addi",
+        "op_str": "a2, zero, 0x3f3",
+        "text": "addi a2, zero, 0x3f3",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f05ac314900",
+        "word": "0x004931ac051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4796844,
+        "imm_hex": "0x004931ac",
+        "imm_signed": 4796844,
+        "text": "l.li a0, 0x004931ac",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308578,
+        "image_offset": 60066
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe04de4",
+        "addr": 4308584,
+        "image_offset": 60072,
+        "mnemonic": "jal",
+        "op_str": "-0x219bc",
+        "text": "jal -0x219bc",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9145",
+        "addr": 4308588,
+        "image_offset": 60076,
+        "mnemonic": "c.li",
+        "op_str": "a1, 4",
+        "text": "c.li a1, 4",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2800",
+        "addr": 4308590,
+        "image_offset": 60078,
+        "mnemonic": "c.addi4spn",
+        "op_str": "a0, sp, 8",
+        "text": "c.addi4spn a0, sp, 8",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff01fa9",
+        "addr": 4308592,
+        "image_offset": 60080,
+        "mnemonic": "jal",
+        "op_str": "-0x570",
+        "text": "jal -0x570",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3247",
+        "addr": 4308596,
+        "image_offset": 60084,
+        "mnemonic": "c.lwsp",
+        "op_str": "a4, 0xc(sp)",
+        "text": "c.lwsp a4, 0xc(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "8327047c",
+        "addr": 4308598,
+        "image_offset": 60086,
+        "mnemonic": "lw",
+        "op_str": "a5, 0x7c0(s0)",
+        "text": "lw a5, 0x7c0(s0)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "13351500",
+        "addr": 4308602,
+        "image_offset": 60090,
+        "mnemonic": "seqz",
+        "op_str": "a0, a0",
+        "text": "seqz a0, a0",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6304f700",
+        "addr": 4308606,
+        "image_offset": 60094,
+        "mnemonic": "beq",
+        "op_str": "a4, a5, 8",
+        "text": "beq a4, a5, 8",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efa06db3",
+        "addr": 4308610,
+        "image_offset": 60098,
+        "mnemonic": "jal",
+        "op_str": "-0x25cca",
+        "text": "jal -0x25cca",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4101",
+        "addr": 4308614,
+        "image_offset": 60102,
+        "mnemonic": "c.addi",
+        "op_str": "sp, 0x10",
+        "text": "c.addi sp, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6fe01d9e",
+        "addr": 4308616,
+        "image_offset": 60104,
+        "mnemonic": "j",
+        "op_str": "-0x21620",
+        "text": "j -0x21620",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      }
+    ],
+    "lli_slots": [
+      {
+        "addr": "0x0041be28",
+        "image_offset": "0xea68",
+        "bytes": "1f0520334900",
+        "rd": "a0",
+        "imm": "0x00493320",
+        "target_string": "app/veepai/src/app_hi_channel_cmd.c",
+        "text": "l.li a0, 0x00493320"
+      },
+      {
+        "addr": "0x0041be36",
+        "image_offset": "0xea76",
+        "bytes": "9f0820334900",
+        "rd": "a7",
+        "imm": "0x00493320",
+        "target_string": "app/veepai/src/app_hi_channel_cmd.c",
+        "text": "l.li a7, 0x00493320"
+      },
+      {
+        "addr": "0x0041be58",
+        "image_offset": "0xea98",
+        "bytes": "9f0664304900",
+        "rd": "a3",
+        "imm": "0x00493064",
+        "target_string": "app_cmd_get_system_version",
+        "text": "l.li a3, 0x00493064"
+      },
+      {
+        "addr": "0x0041be62",
+        "image_offset": "0xeaa2",
+        "bytes": "1f05ac314900",
+        "rd": "a0",
+        "imm": "0x004931ac",
+        "target_string": "\n%-20s:%04d [%s]version:[%d.%d.%d]\n",
+        "text": "l.li a0, 0x004931ac"
+      }
+    ],
+    "logging": {
+      "module_string": "app/veepai/src/app_hi_channel_cmd.c",
+      "function_string": "app_cmd_get_system_version",
+      "format_string": "\n%-20s:%04d [%s]version:[%d.%d.%d]\n",
+      "strrchr_like_calls": [
+        4308530,
+        4308548
+      ],
+      "strrchr_like_target": "0x3fb794",
+      "log_call": "0x3fa4ac",
+      "version_args": [
+        10,
+        104,
+        166
+      ],
+      "name_semantics_note": "descriptor name is cmd_get_wifi_version; the log function string is app_cmd_get_system_version. This is an observed naming/alias mismatch.",
+      "note": "The two 0x3fb794 calls are duplicate strrchr(module,'/') uses from the logging macro; a7=result+1 is the basename. Exact ROM symbol identity not proven."
+    },
+    "stack_frame": {
+      "entry_save_helper": "0x003fa844",
+      "epilogue_restore_helper": "0x003fa868",
+      "local_adjust": -16,
+      "local_adjust_insn": "c.addi sp, -0x10",
+      "guard_load": "lw a5, 0x7c0(s0) with s0=0x11d000 -> 0x11d7c0",
+      "guard_store": "c.swsp a5, 0xc(sp)",
+      "guard_check": "beq a4, a5, 8",
+      "stack_chk_fail": "0x3f61b8",
+      "buffer_start": "sp+8",
+      "buffer_len": 4,
+      "buffer_overlaps_guard": false,
+      "save_helper_saved_registers": "unknown; helper is outside the code slice (ROM). The handler itself does not store ra/s0.",
+      "callee_effects": [
+        "strrchr-like calls and log call are caller-saved clobbering; the incoming a0 is already saved at sp+8 before them.",
+        "send wrapper may clobber a0-a7/t0-t6; the return value is consumed by seqz after the call.",
+        "The guard word is checked after send; mismatch jumps to 0x3f61b8."
+      ]
+    },
+    "buffer_construction": [
+      {
+        "addr": "0x41be10",
+        "insn": "sb a0, 8(sp)",
+        "effect": "sp+8 = incoming a0 (type/index)"
+      },
+      {
+        "addr": "0x41be16",
+        "insn": "c.lui a5, 7",
+        "effect": "a5 = 0x7000"
+      },
+      {
+        "addr": "0x41be18",
+        "insn": "addi a5, a5, -0x7f6",
+        "effect": "a5 = 0x0000680a"
+      },
+      {
+        "addr": "0x41be1c",
+        "insn": "sh a5, 9(sp)",
+        "effect": "sp+9..10 = 0x0a,0x68"
+      },
+      {
+        "addr": "0x41be24",
+        "insn": "addi a5, zero, -0x5a",
+        "effect": "a5 = 0xa6 (0xa6)"
+      },
+      {
+        "addr": "0x41be2e",
+        "insn": "sb a5, 0xb(sp)",
+        "effect": "sp+11 = 0xa6"
+      }
+    ],
+    "payload": {
+      "application_bytes_hex": "180a68a6",
+      "application_bytes": [
+        24,
+        10,
+        104,
+        166
+      ],
+      "length": 4,
+      "length_instruction": "c.li a1, 4",
+      "pointer_instruction": "c.addi4spn a0, sp, 8",
+      "type_byte": 24,
+      "type_source": "dispatcher 0x41ca12 lbu a0,0(s2) loads entry+0; entry 24's index field is 24.  The handler stores that a0 at sp+8.",
+      "version": {
+        "major": 10,
+        "minor": 104,
+        "patch": 166
+      }
+    },
+    "send_call": {
+      "site": "0x41be70",
+      "insn": "jal -0x570",
+      "target": "0x41b900",
+      "target_image": "0xe540",
+      "a0": "sp+8 (buffer)",
+      "a1": 4,
+      "return_transform": "seqz a0, a0",
+      "status_inference": "seqz makes a 0 return become 1; likely success=1/error=0, but the wrapper's polarity is not independently proven."
+    },
+    "send_wrapper": {
+      "runtime": "0x0041b900",
+      "image": "0xe540",
+      "instructions": [
+        {
+          "kind": "std",
+          "length": 4,
+          "bytes": "efe25df4",
+          "addr": 4307200,
+          "image_offset": 58688,
+          "mnemonic": "jal",
+          "op_str": "t0, -0x210bc",
+          "text": "jal t0, -0x210bc",
+          "unknown": false,
+          "groups": [
+            "call"
+          ]
+        },
+        {
+          "kind": "std",
+          "length": 4,
+          "bytes": "ef10a779",
+          "addr": 4307204,
+          "image_offset": 58692,
+          "mnemonic": "jal",
+          "op_str": "0x7179a",
+          "text": "jal 0x7179a",
+          "unknown": false,
+          "groups": [
+            "call"
+          ]
+        },
+        {
+          "kind": "std",
+          "length": 4,
+          "bytes": "6fe01df6",
+          "addr": 4307208,
+          "image_offset": 58696,
+          "mnemonic": "j",
+          "op_str": "-0x210a0",
+          "text": "j -0x210a0",
+          "unknown": false,
+          "groups": [
+            "call"
+          ]
+        }
+      ],
+      "payload_send_target_resolved": "0x48d09e",
+      "payload_send_runtime": "0x0048d09e",
+      "payload_send_image": "0x7fcde",
+      "payload_send_note": "0x48d09e validates 1 <= len <= 0x5dc, allocates/copies the payload, and reaches 0x48dc24.  The copy destination is *(object+0x54), this is a pointer field, not evidence of payload placement or a 0x54-byte prefix; wire framing is not proven."
+    }
+  },
+  "wakeup": {
+    "handler": {
+      "index": 20,
+      "image": "0xe8ce",
+      "runtime": "0x0041bc8e",
+      "end_runtime": "0x0041bd30",
+      "name": "cmd_get_wakeup_reason",
+      "handler_ptr": "0x0041bc8e"
+    },
+    "instructions": [
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe2ddb9",
+        "addr": 4308110,
+        "image_offset": 59598,
+        "mnemonic": "jal",
+        "op_str": "t0, -0x21464",
+        "text": "jal t0, -0x21464",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "b7d41100",
+        "addr": 4308114,
+        "image_offset": 59602,
+        "mnemonic": "lui",
+        "op_str": "s1, 0x11d",
+        "text": "lui s1, 0x11d",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "83a7047c",
+        "addr": 4308118,
+        "image_offset": 59606,
+        "mnemonic": "lw",
+        "op_str": "a5, 0x7c0(s1)",
+        "text": "lw a5, 0x7c0(s1)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4111",
+        "addr": 4308122,
+        "image_offset": 59610,
+        "mnemonic": "c.addi",
+        "op_str": "sp, -0x10",
+        "text": "c.addi sp, -0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "aa89",
+        "addr": 4308124,
+        "image_offset": 59612,
+        "mnemonic": "c.mv",
+        "op_str": "s3, a0",
+        "text": "c.mv s3, a0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3ec6",
+        "addr": 4308126,
+        "image_offset": 59614,
+        "mnemonic": "c.swsp",
+        "op_str": "a5, 0xc(sp)",
+        "text": "c.swsp a5, 0xc(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef507039",
+        "addr": 4308128,
+        "image_offset": 59616,
+        "mnemonic": "jal",
+        "op_str": "0x5b96",
+        "text": "jal 0x5b96",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "7d15",
+        "addr": 4308132,
+        "image_offset": 59620,
+        "mnemonic": "c.addi",
+        "op_str": "a0, -1",
+        "text": "c.addi a0, -1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "b947",
+        "addr": 4308134,
+        "image_offset": 59622,
+        "mnemonic": "c.li",
+        "op_str": "a5, 0xe",
+        "text": "c.li a5, 0xe",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0144",
+        "addr": 4308136,
+        "image_offset": 59624,
+        "mnemonic": "c.li",
+        "op_str": "s0, 0",
+        "text": "c.li s0, 0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "63e7a700",
+        "addr": 4308138,
+        "image_offset": 59626,
+        "mnemonic": "bltu",
+        "op_str": "a5, a0, 0xe",
+        "text": "bltu a5, a0, 0xe",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f07302f4900",
+        "word": "0x00492f30079f",
+        "opcode": "0x1f",
+        "rd": 15,
+        "rd_name": "a5",
+        "imm": 4796208,
+        "imm_hex": "0x00492f30",
+        "imm_signed": 4796208,
+        "text": "l.li a5, 0x00492f30",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308142,
+        "image_offset": 59630
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3e95",
+        "addr": 4308148,
+        "image_offset": 59636,
+        "mnemonic": "c.add",
+        "op_str": "a0, a5",
+        "text": "c.add a0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "custom16",
+        "length": 2,
+        "bytes": "0021",
+        "mnemonic": "c.lbu",
+        "rd": 8,
+        "rd_name": "s0",
+        "rs1": 10,
+        "rs1_name": "a0",
+        "uimm": 0,
+        "text": "c.lbu s0, 0(a0)",
+        "semantics": "zero_extend(load_u8(rs1+uimm))",
+        "source": "Huawei C.LBU extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308150,
+        "image_offset": 59638
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "930744ff",
+        "addr": 4308152,
+        "image_offset": 59640,
+        "mnemonic": "addi",
+        "op_str": "a5, s0, -0xc",
+        "text": "addi a5, s0, -0xc",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "1949",
+        "addr": 4308156,
+        "image_offset": 59644,
+        "mnemonic": "c.li",
+        "op_str": "s2, 6",
+        "text": "c.li s2, 6",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6367f900",
+        "addr": 4308158,
+        "image_offset": 59646,
+        "mnemonic": "bltu",
+        "op_str": "s2, a5, 0xe",
+        "text": "bltu s2, a5, 0xe",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef803062",
+        "addr": 4308162,
+        "image_offset": 59650,
+        "mnemonic": "jal",
+        "op_str": "0x8e22",
+        "text": "jal 0x8e22",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "63032501",
+        "addr": 4308166,
+        "image_offset": 59654,
+        "mnemonic": "beq",
+        "op_str": "a0, s2, 6",
+        "text": "beq a0, s2, 6",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "5914",
+        "addr": 4308170,
+        "image_offset": 59658,
+        "mnemonic": "c.addi",
+        "op_str": "s0, -0xa",
+        "text": "c.addi s0, -0xa",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4308172,
+        "image_offset": 59660,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f0520334900",
+        "word": "0x00493320051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a0, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308176,
+        "image_offset": 59664
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff0fdab",
+        "addr": 4308182,
+        "image_offset": 59670,
+        "mnemonic": "jal",
+        "op_str": "-0x20542",
+        "text": "jal -0x20542",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f0720334900",
+        "word": "0x00493320079f",
+        "opcode": "0x1f",
+        "rd": 15,
+        "rd_name": "a5",
+        "imm": 4797216,
+        "imm_hex": "0x00493320",
+        "imm_signed": 4797216,
+        "text": "l.li a5, 0x00493320",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308186,
+        "image_offset": 59674
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "01c9",
+        "addr": 4308192,
+        "image_offset": 59680,
+        "mnemonic": "c.beqz",
+        "op_str": "a0, 0x10",
+        "text": "c.beqz a0, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3e85",
+        "addr": 4308194,
+        "image_offset": 59682,
+        "mnemonic": "c.mv",
+        "op_str": "a0, a5",
+        "text": "c.mv a0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9305f002",
+        "addr": 4308196,
+        "image_offset": 59684,
+        "mnemonic": "addi",
+        "op_str": "a1, zero, 0x2f",
+        "text": "addi a1, zero, 0x2f",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff0ddaa",
+        "addr": 4308200,
+        "image_offset": 59688,
+        "mnemonic": "jal",
+        "op_str": "-0x20554",
+        "text": "jal -0x20554",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "93071500",
+        "addr": 4308204,
+        "image_offset": 59692,
+        "mnemonic": "addi",
+        "op_str": "a5, a0, 1",
+        "text": "addi a5, a0, 1",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "be85",
+        "addr": 4308208,
+        "image_offset": 59696,
+        "mnemonic": "c.mv",
+        "op_str": "a1, a5",
+        "text": "c.mv a1, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2287",
+        "addr": 4308210,
+        "image_offset": 59698,
+        "mnemonic": "c.mv",
+        "op_str": "a4, s0",
+        "text": "c.mv a4, s0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "9f061c304900",
+        "word": "0x0049301c069f",
+        "opcode": "0x1f",
+        "rd": 13,
+        "rd_name": "a3",
+        "imm": 4796444,
+        "imm_hex": "0x0049301c",
+        "imm_signed": 4796444,
+        "text": "l.li a3, 0x0049301c",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308212,
+        "image_offset": 59700
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "13063036",
+        "addr": 4308218,
+        "image_offset": 59706,
+        "mnemonic": "addi",
+        "op_str": "a2, zero, 0x363",
+        "text": "addi a2, zero, 0x363",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "lli",
+        "length": 6,
+        "bytes": "1f05d0314900",
+        "word": "0x004931d0051f",
+        "opcode": "0x1f",
+        "rd": 10,
+        "rd_name": "a0",
+        "imm": 4796880,
+        "imm_hex": "0x004931d0",
+        "imm_signed": 4796880,
+        "text": "l.li a0, 0x004931d0",
+        "source": "Huawei LLI extension, commit-pinned spec",
+        "unknown": false,
+        "addr": 4308222,
+        "image_offset": 59710
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe08dfa",
+        "addr": 4308228,
+        "image_offset": 59716,
+        "mnemonic": "jal",
+        "op_str": "-0x21858",
+        "text": "jal -0x21858",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8945",
+        "addr": 4308232,
+        "image_offset": 59720,
+        "mnemonic": "c.li",
+        "op_str": "a1, 2",
+        "text": "c.li a1, 2",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2800",
+        "addr": 4308234,
+        "image_offset": 59722,
+        "mnemonic": "c.addi4spn",
+        "op_str": "a0, sp, 8",
+        "text": "c.addi4spn a0, sp, 8",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "23043101",
+        "addr": 4308236,
+        "image_offset": 59724,
+        "mnemonic": "sb",
+        "op_str": "s3, 8(sp)",
+        "text": "sb s3, 8(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "a3048100",
+        "addr": 4308240,
+        "image_offset": 59728,
+        "mnemonic": "sb",
+        "op_str": "s0, 9(sp)",
+        "text": "sb s0, 9(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff0dfbe",
+        "addr": 4308244,
+        "image_offset": 59732,
+        "mnemonic": "jal",
+        "op_str": "-0x414",
+        "text": "jal -0x414",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3247",
+        "addr": 4308248,
+        "image_offset": 59736,
+        "mnemonic": "c.lwsp",
+        "op_str": "a4, 0xc(sp)",
+        "text": "c.lwsp a4, 0xc(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "83a7047c",
+        "addr": 4308250,
+        "image_offset": 59738,
+        "mnemonic": "lw",
+        "op_str": "a5, 0x7c0(s1)",
+        "text": "lw a5, 0x7c0(s1)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "13351500",
+        "addr": 4308254,
+        "image_offset": 59742,
+        "mnemonic": "seqz",
+        "op_str": "a0, a0",
+        "text": "seqz a0, a0",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6304f700",
+        "addr": 4308258,
+        "image_offset": 59746,
+        "mnemonic": "beq",
+        "op_str": "a4, a5, 8",
+        "text": "beq a4, a5, 8",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efa02dc9",
+        "addr": 4308262,
+        "image_offset": 59750,
+        "mnemonic": "jal",
+        "op_str": "-0x25b6e",
+        "text": "jal -0x25b6e",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4101",
+        "addr": 4308266,
+        "image_offset": 59754,
+        "mnemonic": "c.addi",
+        "op_str": "sp, 0x10",
+        "text": "c.addi sp, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6fe03db3",
+        "addr": 4308268,
+        "image_offset": 59756,
+        "mnemonic": "j",
+        "op_str": "-0x214ce",
+        "text": "j -0x214ce",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      }
+    ],
+    "lli_slots": [
+      {
+        "addr": "0x0041bcae",
+        "image_offset": "0xe8ee",
+        "bytes": "9f07302f4900",
+        "rd": "a5",
+        "imm": "0x00492f30",
+        "target_string": "\u0001\u0002\u0004\b\n\f\u000e\u0012\u0012\u0016\u000b\u0015",
+        "text": "l.li a5, 0x00492f30"
+      },
+      {
+        "addr": "0x0041bcd0",
+        "image_offset": "0xe910",
+        "bytes": "1f0520334900",
+        "rd": "a0",
+        "imm": "0x00493320",
+        "target_string": "app/veepai/src/app_hi_channel_cmd.c",
+        "text": "l.li a0, 0x00493320"
+      },
+      {
+        "addr": "0x0041bcda",
+        "image_offset": "0xe91a",
+        "bytes": "9f0720334900",
+        "rd": "a5",
+        "imm": "0x00493320",
+        "target_string": "app/veepai/src/app_hi_channel_cmd.c",
+        "text": "l.li a5, 0x00493320"
+      },
+      {
+        "addr": "0x0041bcf4",
+        "image_offset": "0xe934",
+        "bytes": "9f061c304900",
+        "rd": "a3",
+        "imm": "0x0049301c",
+        "target_string": "app_cmd_get_wakeup_src",
+        "text": "l.li a3, 0x0049301c"
+      },
+      {
+        "addr": "0x0041bcfe",
+        "image_offset": "0xe93e",
+        "bytes": "1f05d0314900",
+        "rd": "a0",
+        "imm": "0x004931d0",
+        "target_string": "\n%-20s:%04d [%s]wakeup_src:%d\n\n",
+        "text": "l.li a0, 0x004931d0"
+      }
+    ],
+    "reason_path": {
+      "get_reason_call": "0x41bca0 -> 0x421836",
+      "table_base": "l.li a5, 0x00492f30",
+      "table_load": "c.lbu s0, 0(a0)",
+      "table_runtime": "0x492f30",
+      "lookup_index": "returned_code - 1, accepted only when <= 14",
+      "post_lookup_adjust": [
+        "addi a5, s0, -0xc",
+        "bltu s2, a5, 0xe",
+        "only if unsigned(s0-12)<=6 (s0 in12..18): call0x424ae4; if result!=6, s0-=10"
+      ],
+      "semantics": "reason byte is produced by this block; the in-image callee's return-code meaning is not proven."
+    },
+    "buffer": {
+      "type_store": "sb s3, 8(sp)",
+      "reason_store": "sb s0, 9(sp)",
+      "length": 2,
+      "length_instruction": "c.li a1, 2",
+      "application_bytes_hex": "14??",
+      "type_byte": 20,
+      "reason_byte": "unknown/dynamic"
+    },
+    "send_call": {
+      "site": "0x41bd14",
+      "insn": "jal -0x414",
+      "target": "0x41b900",
+      "a1": 2,
+      "a0": "sp+8"
+    },
+    "status": "partial: type and length are static; reason value depends on an in-image call and table byte."
+  },
+  "reset": {
+    "handler": {
+      "index": 31,
+      "image": "0xeacc",
+      "runtime": "0x0041be8c",
+      "end_runtime": "0x0041bede",
+      "name": "cmd_get_reset_flag",
+      "handler_ptr": "0x0041be8c"
+    },
+    "instructions": [
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe29d9b",
+        "addr": 4308620,
+        "image_offset": 60108,
+        "mnemonic": "jal",
+        "op_str": "t0, -0x21648",
+        "text": "jal t0, -0x21648",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "37d41100",
+        "addr": 4308624,
+        "image_offset": 60112,
+        "mnemonic": "lui",
+        "op_str": "s0, 0x11d",
+        "text": "lui s0, 0x11d",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "8327047c",
+        "addr": 4308628,
+        "image_offset": 60116,
+        "mnemonic": "lw",
+        "op_str": "a5, 0x7c0(s0)",
+        "text": "lw a5, 0x7c0(s0)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4111",
+        "addr": 4308632,
+        "image_offset": 60120,
+        "mnemonic": "c.addi",
+        "op_str": "sp, -0x10",
+        "text": "c.addi sp, -0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "aa84",
+        "addr": 4308634,
+        "image_offset": 60122,
+        "mnemonic": "c.mv",
+        "op_str": "s1, a0",
+        "text": "c.mv s1, a0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4800",
+        "addr": 4308636,
+        "image_offset": 60124,
+        "mnemonic": "c.addi4spn",
+        "op_str": "a0, sp, 4",
+        "text": "c.addi4spn a0, sp, 4",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3ec6",
+        "addr": 4308638,
+        "image_offset": 60126,
+        "mnemonic": "c.swsp",
+        "op_str": "a5, 0xc(sp)",
+        "text": "c.swsp a5, 0xc(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef602059",
+        "addr": 4308640,
+        "image_offset": 60128,
+        "mnemonic": "jal",
+        "op_str": "0x6592",
+        "text": "jal 0x6592",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0547",
+        "addr": 4308644,
+        "image_offset": 60132,
+        "mnemonic": "c.li",
+        "op_str": "a4, 1",
+        "text": "c.li a4, 1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8147",
+        "addr": 4308646,
+        "image_offset": 60134,
+        "mnemonic": "c.li",
+        "op_str": "a5, 0",
+        "text": "c.li a5, 0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6310e502",
+        "addr": 4308648,
+        "image_offset": 60136,
+        "mnemonic": "bne",
+        "op_str": "a0, a4, 0x20",
+        "text": "bne a0, a4, 0x20",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "0145",
+        "addr": 4308652,
+        "image_offset": 60140,
+        "mnemonic": "c.li",
+        "op_str": "a0, 0",
+        "text": "c.li a0, 0",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef602010",
+        "addr": 4308654,
+        "image_offset": 60142,
+        "mnemonic": "jal",
+        "op_str": "0x6102",
+        "text": "jal 0x6102",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "9247",
+        "addr": 4308658,
+        "image_offset": 60146,
+        "mnemonic": "c.lwsp",
+        "op_str": "a5, 4(sp)",
+        "text": "c.lwsp a5, 4(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8945",
+        "addr": 4308660,
+        "image_offset": 60148,
+        "mnemonic": "c.li",
+        "op_str": "a1, 2",
+        "text": "c.li a1, 2",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "2800",
+        "addr": 4308662,
+        "image_offset": 60150,
+        "mnemonic": "c.addi4spn",
+        "op_str": "a0, sp, 8",
+        "text": "c.addi4spn a0, sp, 8",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "a304f100",
+        "addr": 4308664,
+        "image_offset": 60152,
+        "mnemonic": "sb",
+        "op_str": "a5, 9(sp)",
+        "text": "sb a5, 9(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "23049100",
+        "addr": 4308668,
+        "image_offset": 60156,
+        "mnemonic": "sb",
+        "op_str": "s1, 8(sp)",
+        "text": "sb s1, 8(sp)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "eff01fa4",
+        "addr": 4308672,
+        "image_offset": 60160,
+        "mnemonic": "jal",
+        "op_str": "-0x5c0",
+        "text": "jal -0x5c0",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "93371500",
+        "addr": 4308676,
+        "image_offset": 60164,
+        "mnemonic": "seqz",
+        "op_str": "a5, a0",
+        "text": "seqz a5, a0",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3e85",
+        "addr": 4308680,
+        "image_offset": 60168,
+        "mnemonic": "c.mv",
+        "op_str": "a0, a5",
+        "text": "c.mv a0, a5",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "3247",
+        "addr": 4308682,
+        "image_offset": 60170,
+        "mnemonic": "c.lwsp",
+        "op_str": "a4, 0xc(sp)",
+        "text": "c.lwsp a4, 0xc(sp)",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "8327047c",
+        "addr": 4308684,
+        "image_offset": 60172,
+        "mnemonic": "lw",
+        "op_str": "a5, 0x7c0(s0)",
+        "text": "lw a5, 0x7c0(s0)",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6304f700",
+        "addr": 4308688,
+        "image_offset": 60176,
+        "mnemonic": "beq",
+        "op_str": "a4, a5, 8",
+        "text": "beq a4, a5, 8",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efa04dae",
+        "addr": 4308692,
+        "image_offset": 60180,
+        "mnemonic": "jal",
+        "op_str": "-0x25d1c",
+        "text": "jal -0x25d1c",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "4101",
+        "addr": 4308696,
+        "image_offset": 60184,
+        "mnemonic": "c.addi",
+        "op_str": "sp, 0x10",
+        "text": "c.addi sp, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "6fe0fd98",
+        "addr": 4308698,
+        "image_offset": 60186,
+        "mnemonic": "j",
+        "op_str": "-0x21672",
+        "text": "j -0x21672",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      }
+    ],
+    "lli_slots": [],
+    "flag_path": {
+      "get_flag_call": "0x41bea0 -> 0x422432, out pointer sp+4",
+      "status_branch": "bne a0, a4, 0x20",
+      "status_meaning": "only status==1 reaches the send path; exact in-image return-code meaning not proven",
+      "extra_call": "0x41beae -> 0x421fb0(a0=0)",
+      "flag_load": "c.lwsp a5, 4(sp)"
+    },
+    "buffer": {
+      "flag_store": "sb a5, 9(sp)",
+      "type_store": "sb s1, 8(sp)",
+      "length": 2,
+      "length_instruction": "c.li a1, 2",
+      "application_bytes_hex": "1f??",
+      "type_byte": 31,
+      "flag_byte": "unknown/dynamic; stored with sb, so only low 8 bits in application buffer"
+    },
+    "send_call": {
+      "site": "0x41bec0",
+      "insn": "jal -0x5c0",
+      "target": "0x41b900",
+      "a1": 2,
+      "a0": "sp+8"
+    },
+    "status": "partial: type and length are static; flag value is dynamic and only its low byte is stored."
+  },
+  "downstream_send": {
+    "entry": "0x48d09e",
+    "selected_instructions": [
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "01c9",
+        "addr": 4772014,
+        "image_offset": 523502,
+        "mnemonic": "c.beqz",
+        "op_str": "a0, 0x10",
+        "text": "c.beqz a0, 0x10",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC",
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "9387f5ff",
+        "addr": 4772016,
+        "image_offset": 523504,
+        "mnemonic": "addi",
+        "op_str": "a5, a1, -1",
+        "text": "addi a5, a1, -1",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "1307b05d",
+        "addr": 4772020,
+        "image_offset": 523508,
+        "mnemonic": "addi",
+        "op_str": "a4, zero, 0x5db",
+        "text": "addi a4, zero, 0x5db",
+        "unknown": false,
+        "groups": []
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "637ff700",
+        "addr": 4772026,
+        "image_offset": 523514,
+        "mnemonic": "bgeu",
+        "op_str": "a4, a5, 0x1e",
+        "text": "bgeu a4, a5, 0x1e",
+        "unknown": false,
+        "groups": [
+          "branch_relative",
+          "jump"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef501d88",
+        "addr": 4772062,
+        "image_offset": 523550,
+        "mnemonic": "jal",
+        "op_str": "-0x2a780",
+        "text": "jal -0x2a780",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef606fdd",
+        "addr": 4772080,
+        "image_offset": 523568,
+        "mnemonic": "jal",
+        "op_str": "-0x9a2a",
+        "text": "jal -0x9a2a",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "efe066f2",
+        "addr": 4772092,
+        "image_offset": 523580,
+        "mnemonic": "jal",
+        "op_str": "-0x918da",
+        "text": "jal -0x918da",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 2,
+        "bytes": "8547",
+        "addr": 4772096,
+        "image_offset": 523584,
+        "mnemonic": "c.li",
+        "op_str": "a5, 1",
+        "text": "c.li a5, 1",
+        "unknown": false,
+        "groups": [
+          "hasStdExtC"
+        ]
+      },
+      {
+        "kind": "std",
+        "length": 4,
+        "bytes": "ef00702d",
+        "addr": 4772174,
+        "image_offset": 523662,
+        "mnemonic": "jal",
+        "op_str": "0xad6",
+        "text": "jal 0xad6",
+        "unknown": false,
+        "groups": [
+          "call"
+        ]
+      }
+    ],
+    "bounds": "a5=a1-1; a4=0x5db; bgeu accepts 1 <= len <= 0x5dc (inferred from the compare)",
+    "calls_in_slice": {
+      "0x46295e": "allocation-like call with a0=len",
+      "0x4836c6": "object setup-like call with a0=object, a1=len",
+      "0x3fb822": "copy-like call with a0=*(object+0x54), a1=len, a2=input, a3=len; exact callee/ABI not proven",
+      "0x48dc24": "downstream send/queue-like call"
+    },
+    "offset_0x54_note": "The copy-like destination is the pointer loaded from *(object+0x54). The field offset establishes neither an inline payload offset nor a prefix length."
+  },
+  "dispatch_type_source": {
+    "table_base": "0x000dfe90",
+    "flash_alias": "0x004a0930",
+    "layout": "{u32 index; u32 name_ptr; u32 handler_ptr}",
+    "a0_instruction": "0x41ca12 lbu a0,0(s2)",
+    "version_index": 24,
+    "wakeup_index": 20,
+    "reset_index": 31,
+    "conclusion": "The type bytes 24/20/31 are observed from the descriptor index field, not inferred from host expectations."
+  },
+  "layers": {
+    "observed_bytes": [
+      "version buffer constants 0x0a,0x68,0xa6 at image 0xea5c..0xea6e",
+      "version len=4 at image 0xeaac",
+      "lli slots at image 0xea68/0xea76/0xea98/0xeaa2",
+      "wakeup/reset length 2 and stack stores"
+    ],
+    "decoded_semantics": [
+      "l.li loads logging strings, not payload values",
+      "version buffer = [entry index, 10, 104, 166]",
+      "wakeup buffer = [20, reason]",
+      "reset buffer = [31, flag_low8]"
+    ],
+    "inferred_protocol": [
+      "host formats type 24 as major.minor.patch",
+      "host reads type 20 byte as wakeup reason",
+      "host reads type 31 byte as reset flag",
+      "the send object has a pointer field at +0x54; no prefix length or wire framing is established"
+    ],
+    "runtime_observed": []
+  },
+  "checks": {
+    "code_sha256": true,
+    "encoder_sha256": true,
+    "version_entry24_handler": true,
+    "wakeup_entry20_handler": true,
+    "reset_entry31_handler": true,
+    "version_type_from_dispatcher": true,
+    "wakeup_type_from_dispatcher": true,
+    "reset_type_from_dispatcher": true,
+    "version_buffer_4_bytes": true,
+    "version_len_4": true,
+    "version_send_wrapper": true,
+    "wakeup_len_2": true,
+    "reset_len_2": true,
+    "wakeup_send_wrapper": true,
+    "reset_send_wrapper": true,
+    "version_four_lli_slots": true,
+    "lli_targets_resolved": true,
+    "version_no_unknown": true,
+    "wakeup_no_unknown": true,
+    "reset_no_unknown": true,
+    "index38_still_null": true,
+    "inputs_unchanged": true
+  },
+  "helper_assumptions": [
+    "ROM save/restore co-routines preserve argument and callee-saved registers per their inferred compiler ABI.",
+    "Name helpers behave as length/bounded compare; bytewise lookup is a conditional model, not a decoded ROM implementation.",
+    "Logging helpers return normally and do not overwrite caller-owned stack buffers."
+  ],
+  "limitations": [
+    "No live MCU/SDIO/netlink capture; all payloads are statically derived.",
+    "No vendor HCC objdump was available; exact behavior is reconstructed from the commit-pinned public encoding plus target bytes.",
+    "ROM helpers (0x3fa844 save, 0x3fa868 restore, 0x3fb794 strrchr-like, 0x3fa4ac log, 0x3fb72e/0x3fb74c compare) are outside the code slice; exact symbols are inferred.",
+    "The +0x54 field stores a pointer; allocation/headroom and wire framing remain unproven.",
+    "Wakeup reason and reset flag values are dynamic; only type/length/placement are proven.",
+    "The 4-byte application payload must not be described as a complete wire frame."
+  ]
+}

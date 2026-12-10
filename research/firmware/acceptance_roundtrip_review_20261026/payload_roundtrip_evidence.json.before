@@ -1,0 +1,1724 @@
+{
+  "schema": "okam.hi3861l.payload_roundtrip_evidence.v1",
+  "inputs": {
+    "mcu_code": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/analysis/hi3861_code.bin",
+      "sha256": "e3b68afd01d2a39d3fa059d3143a8650329584ac14b0b7ac1674880830d36ba7",
+      "size": 613008
+    },
+    "module": {
+      "path": "/home/kali/O-KAM-PRO/research/firmware/rootfs_extract/lib/modules/3.10.14-Archon/hichannel.ko",
+      "sha256": "49b0351904c6eb469652f28e7b96384a3dbbdca99d412aa9090d7bf7e9ef8441",
+      "size": 110149
+    }
+  },
+  "coordinates": {
+    "mcu_base": "0x40d3c0",
+    "header_builder": "0x48d436..0x48d4c8",
+    "host_parser": "0x5da4",
+    "host_header_reader": "0x5e1c..0x5f00"
+  },
+  "header_store_sites": {
+    "0x0048d472": {
+      "bytes": "1ca0",
+      "text": "c.sb a5, 0(s0)"
+    },
+    "0x0048d47e": {
+      "bytes": "1ca0",
+      "text": "c.sb a5, 0(s0)"
+    },
+    "0x0048d488": {
+      "bytes": "2cb0",
+      "text": "c.sb a1, 3(s0)"
+    },
+    "0x0048d496": {
+      "bytes": "3ca0",
+      "text": "c.sb a5, 2(s0)"
+    },
+    "0x0048d4bc": {
+      "bytes": "1ca0",
+      "text": "c.sb a5, 0(s0)"
+    },
+    "0x0048d4c4": {
+      "bytes": "08b0",
+      "text": "c.sb a0, 1(s0)"
+    },
+    "0x0048d138": {
+      "bytes": "1377f7f9",
+      "text": "andi a4, a4, -0x61"
+    },
+    "0x0048d13c": {
+      "bytes": "98b3",
+      "text": "c.sb a4, 1(a5)"
+    },
+    "0x0048d4b4": {
+      "bytes": "7d89",
+      "text": "c.andi a0, 0x1f"
+    },
+    "0x0048d4c0": {
+      "bytes": "819b",
+      "text": "c.andi a5, -0x20"
+    }
+  },
+  "mcu_pointer_sites": {
+    "0x0048d10c": {
+      "bytes": "7c48",
+      "text": "c.lw a5, 0x54(s0)",
+      "target": null
+    },
+    "0x0048d110": {
+      "bytes": "898f",
+      "text": "c.sub a5, a0",
+      "target": null
+    },
+    "0x0048d12a": {
+      "bytes": "7cc8",
+      "text": "c.sw a5, 0x54(s0)",
+      "target": null
+    },
+    "0x0048d58e": {
+      "bytes": "83264900",
+      "text": "lw a3, 4(s2)",
+      "target": null
+    },
+    "0x0048d592": {
+      "bytes": "03260900",
+      "text": "lw a2, 0(s2)",
+      "target": null
+    },
+    "0x0048d598": {
+      "bytes": "ef5066dc",
+      "text": "jal -0x9aa3a",
+      "target": 4139870
+    }
+  },
+  "host_pointer_sites": {
+    "0x00005dbc": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "0000828c",
+      "text": "lw $2, 0($4)"
+    },
+    "0x00005dc0": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "00004390",
+      "text": "lbu $3, 0($2)"
+    },
+    "0x00005e10": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "0800118e",
+      "text": "lw $17, 8($16)"
+    },
+    "0x00005e20": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "5000248e",
+      "text": "lw $4, 80($17)"
+    },
+    "0x00005e30": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "2b288300",
+      "text": "sltu"
+    },
+    "0x00005e34": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "2e00a010",
+      "text": "beq $5, $0, 46"
+    },
+    "0x00005e50": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "500025ae",
+      "text": "sw $5, 80($17)"
+    },
+    "0x00005ef0": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "a400258e",
+      "text": "lw $5, 164($17)"
+    },
+    "0x00005ef8": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "2118a300",
+      "text": "addu"
+    },
+    "0x00005efc": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "500024ae",
+      "text": "sw $4, 80($17)"
+    },
+    "0x00005f00": {
+      "function": "hcc_adapt_rx_data_process",
+      "bytes": "a40023ae",
+      "text": "sw $3, 164($17)"
+    },
+    "0x00003708": {
+      "function": "hcc_transfer_rx_data_handler",
+      "bytes": "00001e8e",
+      "text": "lw $30, 0($16)"
+    },
+    "0x0000370c": {
+      "function": "hcc_transfer_rx_data_handler",
+      "bytes": "0000c293",
+      "text": "lbu $2, 0($30)"
+    },
+    "0x000098a8": {
+      "function": "oal_sdio_build_rx_list",
+      "bytes": "0c00428e",
+      "text": "lw $2, 12($18)"
+    },
+    "0x000098b0": {
+      "function": "oal_sdio_build_rx_list",
+      "bytes": "09f84000",
+      "text": "jalr $2"
+    },
+    "0x000098e0": {
+      "function": "oal_sdio_build_rx_list",
+      "bytes": "18003eae",
+      "text": "sw $30, 24($17)"
+    },
+    "0x0000adc8": {
+      "function": "oal_sdio_transfer_register",
+      "bytes": "04008010",
+      "text": "beq $4, $0, 4"
+    },
+    "0x0000add0": {
+      "function": "oal_sdio_transfer_register",
+      "bytes": "0c0085ac",
+      "text": "sw $5, 12($4)"
+    },
+    "0x000002c0": {
+      "function": "oal_netbuf_alloc",
+      "bytes": "a400438c",
+      "text": "lw $3, 164($2)"
+    },
+    "0x000002d0": {
+      "function": "oal_netbuf_alloc",
+      "bytes": "a40043ac",
+      "text": "sw $3, 164($2)"
+    }
+  },
+  "pointer_chain": {
+    "mcu": {
+      "P": "0x48d10c lw a5,0x54(s0)",
+      "H": "0x48d110 sub a5,a0; 0x48d12a sw a5,0x54(s0); node+0=H",
+      "span": "node+4=align_up(L+G_pointer,32)",
+      "ADMA": "0x48d5b2 serializer walks 0xebd00; 0x48d560 submit; 0x48d58e lw a3,4(s2) span; 0x48d592 lw a2,0(s2) H; 0x48d598 ->0x3f2b5e candidate"
+    },
+    "host": {
+      "wrapper": "hcc_adapt_rx_data_process arg a0",
+      "header_pointer": "0($wrapper), read at 0x5dbc and 0x3708",
+      "netbuf": "8($wrapper), read at 0x5e10",
+      "netbuf_len": "0x50($netbuf), read at 0x5e20",
+      "netbuf_data": "0xa4($netbuf), read at 0x5ef0"
+    },
+    "missing": "wrapper+0 assignment; oal_sdio_build_rx_list alloc callback ctx+0xc->+4 is external; oal_sdio_transfer_register has no local caller; no local store to 0($wrapper) in hcc_adapt/hcc_transfer/build_rx_list",
+    "wrapper_source": "external callback table; normal path assumes wrapper+0 == netbuf+0xa4 == H",
+    "assumption": "wrapper+0 == netbuf+0xa4 == H; ADMA source H; copy success"
+  },
+  "cases": {
+    "L4_version_G40": {
+      "name": "L4_version_G40",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": true,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "conditional-compatible",
+      "conditional_compatible": true
+    },
+    "L2_wakeup_G40": {
+      "name": "L2_wakeup_G40",
+      "app_bytes": "1442",
+      "length": 2,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e2000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 2,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 2,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 2,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 2,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          66
+        ],
+        "sink_range_relative_H": [
+          64,
+          66
+        ],
+        "same_bytes": true,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "conditional-compatible",
+      "conditional_compatible": true
+    },
+    "L2_reset_G40": {
+      "name": "L2_reset_G40",
+      "app_bytes": "1f01",
+      "length": 2,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e2000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 2,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 2,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 2,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 2,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          66
+        ],
+        "sink_range_relative_H": [
+          64,
+          66
+        ],
+        "same_bytes": true,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "conditional-compatible",
+      "conditional_compatible": true
+    },
+    "L4_G18": {
+      "name": "L4_G18",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 24,
+      "g_header": 24,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "100a4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 32,
+        "header_at_H": true,
+        "payload_relative_to_H": 24,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 32,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": false,
+        "effective_start_offset": 0,
+        "sink_length": 4,
+        "field_fits_after_header": false,
+        "short_path": true
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": -24,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": false,
+        "same_length": true,
+        "application_range_relative_H": [
+          24,
+          28
+        ],
+        "sink_range_relative_H": [
+          0,
+          4
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 20,
+        "raw_offset": 20
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "unproven G=0x18; no observed setter caller",
+      "decision": "incompatible-short-strip",
+      "conditional_compatible": false
+    },
+    "L4_G24": {
+      "name": "L4_G24",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 36,
+      "g_header": 36,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "10104000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 64,
+        "header_at_H": true,
+        "payload_relative_to_H": 36,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 64,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": false,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 28,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": false,
+        "same_length": true,
+        "application_range_relative_H": [
+          36,
+          40
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 32,
+        "raw_offset": 32
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "candidate setter G=0x24; send path not fully proven",
+      "decision": "incompatible-pointer",
+      "conditional_compatible": false
+    },
+    "L4_G80": {
+      "name": "L4_G80",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 128,
+      "g_header": 128,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 160,
+        "header_at_H": true,
+        "payload_relative_to_H": 128,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 160,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": -64,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": false,
+        "same_length": true,
+        "application_range_relative_H": [
+          128,
+          132
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": false,
+        "encoded_offset": 60,
+        "raw_offset": 124
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "arithmetic-only G=0x80; send H>=B/offset truncation not normal",
+      "decision": "incompatible-pointer",
+      "conditional_compatible": false
+    },
+    "L4_G40_Gheader24": {
+      "name": "L4_G40_Gheader24",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 36,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "10104000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": true,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": false,
+        "encoded_offset": 32,
+        "raw_offset": 32
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "conditional-compatible-header-metadata-conflict",
+      "conditional_compatible": true
+    },
+    "L4_G24_Gheader40": {
+      "name": "L4_G24_Gheader40",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 36,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 64,
+        "header_at_H": true,
+        "payload_relative_to_H": 36,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 64,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": false,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 28,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": false,
+        "same_length": true,
+        "application_range_relative_H": [
+          36,
+          40
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": false,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "candidate setter G=0x24; send path not fully proven",
+      "decision": "incompatible-pointer",
+      "conditional_compatible": false
+    },
+    "L4_G40_opt8_1": {
+      "name": "L4_G40_opt8_1",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        1
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "901d4000",
+      "header_bits": {
+        "byte0_type": "(0x90>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": true,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 59,
+        "raw_offset": 59
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "conditional-compatible",
+      "conditional_compatible": true
+    },
+    "L4_G40_previous_high": {
+      "name": "L4_G40_previous_high",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        96,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": true,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "conditional-compatible",
+      "conditional_compatible": true
+    },
+    "L4_G40_previous_high_no_preclear": {
+      "name": "L4_G40_previous_high_no_preclear",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        96,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": false,
+      "header": "107e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 3,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 67,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 67,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 3,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": false,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          67,
+          71
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "incompatible-pointer",
+      "conditional_compatible": false
+    },
+    "L4_G40_type0": {
+      "name": "L4_G40_type0",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        0,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "001e4000",
+      "header_bits": {
+        "byte0_type": "(0x00>>4)&7 = 0",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 0,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": null,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": null,
+        "same_start": true,
+        "same_length": false,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": null,
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "unproven/other",
+      "decision": "different-sink",
+      "conditional_compatible": false
+    },
+    "L4_G40_short_netbuf": {
+      "name": "L4_G40_short_netbuf",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 32,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": false,
+        "effective_start_offset": 0,
+        "sink_length": 4,
+        "field_fits_after_header": false,
+        "short_path": true
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": -64,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": false,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          0,
+          4
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples; test-only netbuf_len != node+4 span",
+      "decision": "incompatible-short-strip",
+      "conditional_compatible": false
+    },
+    "L4_G40_field_overrun": {
+      "name": "L4_G40_field_overrun",
+      "app_bytes": "180a68a6",
+      "length": 48,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e0003",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 0,
+        "byte3_len_high": 3
+      },
+      "mcu": {
+        "span_node4": 128,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 48,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 48,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 48,
+        "field_fits_after_header": false,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          112
+        ],
+        "sink_range_relative_H": [
+          64,
+          112
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples; test-only netbuf_len != node+4 span",
+      "decision": "conditional-overread",
+      "conditional_compatible": false
+    },
+    "L4_G40_wrapper_unknown": {
+      "name": "L4_G40_wrapper_unknown",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": false
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "unknown-boundary",
+      "conditional_compatible": false
+    },
+    "L4_G40_adma_unknown": {
+      "name": "L4_G40_adma_unknown",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": true,
+        "adma_source_H": false,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "unknown-boundary",
+      "conditional_compatible": false
+    },
+    "L4_G40_copy_unknown": {
+      "name": "L4_G40_copy_unknown",
+      "app_bytes": "180a68a6",
+      "length": 4,
+      "g_pointer": 64,
+      "g_header": 64,
+      "seq": 0,
+      "options": [
+        1,
+        0,
+        0
+      ],
+      "previous_header": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "preclear_byte1_bits5_6": true,
+      "header": "101e4000",
+      "header_bits": {
+        "byte0_type": "(0x10>>4)&7 = 1",
+        "byte1_bits5_6": 0,
+        "byte1_bit7": 0,
+        "byte2_seq_low": 0,
+        "byte2_len_low": 4,
+        "byte3_len_high": 0
+      },
+      "mcu": {
+        "span_node4": 96,
+        "header_at_H": true,
+        "payload_relative_to_H": 64,
+        "payload_length": 4,
+        "backing_B": "B is not fixed by this model; H=P-G_pointer"
+      },
+      "host": {
+        "netbuf_len": 96,
+        "type": 1,
+        "header_len": 64,
+        "payload_len": 4,
+        "header_stripped": true,
+        "effective_start_offset": 64,
+        "sink_length": 4,
+        "field_fits_after_header": true,
+        "short_path": false
+      },
+      "compare": {
+        "start_delta_vs_MCU_P": 0,
+        "length_delta_vs_MCU_L": 0,
+        "same_start": true,
+        "same_length": true,
+        "application_range_relative_H": [
+          64,
+          68
+        ],
+        "sink_range_relative_H": [
+          64,
+          68
+        ],
+        "same_bytes": false,
+        "same_bytes_basis": "relative H=0/P=G_pointer; conditional on copy/ADMA/wrapper and field fit; not a runtime byte comparison",
+        "header_offset_consistent": true,
+        "encoded_offset": 60,
+        "raw_offset": 60
+      },
+      "assumptions": {
+        "rom_copy_success": false,
+        "adma_source_H": true,
+        "wrapper_header_equals_netbuf_data": true
+      },
+      "producer_reachability": "normal/default image G=0x40; version/wakeup/reset examples",
+      "decision": "unknown-boundary",
+      "conditional_compatible": false
+    }
+  },
+  "compatibility_matrix": [
+    {
+      "case": "L4_version_G40",
+      "decision": "conditional-compatible",
+      "header": "101e4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L2_wakeup_G40",
+      "decision": "conditional-compatible",
+      "header": "101e2000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 2,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L2_reset_G40",
+      "decision": "conditional-compatible",
+      "header": "101e2000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 2,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G18",
+      "decision": "incompatible-short-strip",
+      "header": "100a4000",
+      "g_pointer": 24,
+      "host_start": 0,
+      "host_len": 4,
+      "start_delta": -24,
+      "length_delta": 0,
+      "producer": "unproven G=0x18; no observed setter caller"
+    },
+    {
+      "case": "L4_G24",
+      "decision": "incompatible-pointer",
+      "header": "10104000",
+      "g_pointer": 36,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 28,
+      "length_delta": 0,
+      "producer": "candidate setter G=0x24; send path not fully proven"
+    },
+    {
+      "case": "L4_G80",
+      "decision": "incompatible-pointer",
+      "header": "101e4000",
+      "g_pointer": 128,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": -64,
+      "length_delta": 0,
+      "producer": "arithmetic-only G=0x80; send H>=B/offset truncation not normal"
+    },
+    {
+      "case": "L4_G40_Gheader24",
+      "decision": "conditional-compatible-header-metadata-conflict",
+      "header": "10104000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G24_Gheader40",
+      "decision": "incompatible-pointer",
+      "header": "101e4000",
+      "g_pointer": 36,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 28,
+      "length_delta": 0,
+      "producer": "candidate setter G=0x24; send path not fully proven"
+    },
+    {
+      "case": "L4_G40_opt8_1",
+      "decision": "conditional-compatible",
+      "header": "901d4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G40_previous_high",
+      "decision": "conditional-compatible",
+      "header": "101e4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G40_previous_high_no_preclear",
+      "decision": "incompatible-pointer",
+      "header": "107e4000",
+      "g_pointer": 64,
+      "host_start": 67,
+      "host_len": 4,
+      "start_delta": 3,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G40_type0",
+      "decision": "different-sink",
+      "header": "001e4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": null,
+      "start_delta": 0,
+      "length_delta": null,
+      "producer": "unproven/other"
+    },
+    {
+      "case": "L4_G40_short_netbuf",
+      "decision": "incompatible-short-strip",
+      "header": "101e4000",
+      "g_pointer": 64,
+      "host_start": 0,
+      "host_len": 4,
+      "start_delta": -64,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples; test-only netbuf_len != node+4 span"
+    },
+    {
+      "case": "L4_G40_field_overrun",
+      "decision": "conditional-overread",
+      "header": "101e0003",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 48,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples; test-only netbuf_len != node+4 span"
+    },
+    {
+      "case": "L4_G40_wrapper_unknown",
+      "decision": "unknown-boundary",
+      "header": "101e4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G40_adma_unknown",
+      "decision": "unknown-boundary",
+      "header": "101e4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    },
+    {
+      "case": "L4_G40_copy_unknown",
+      "decision": "unknown-boundary",
+      "header": "101e4000",
+      "g_pointer": 64,
+      "host_start": 64,
+      "host_len": 4,
+      "start_delta": 0,
+      "length_delta": 0,
+      "producer": "normal/default image G=0x40; version/wakeup/reset examples"
+    }
+  ],
+  "checks": {
+    "code_sha256": true,
+    "module_sha256": true,
+    "header_L4_G40": true,
+    "header_L2_G40": true,
+    "header_G18": true,
+    "header_G24": true,
+    "header_preclear_mask": true,
+    "mcu_load_P": true,
+    "mcu_sub_G": true,
+    "mcu_store_H": true,
+    "mcu_adma_span": true,
+    "mcu_adma_H": true,
+    "mcu_adma_call": true,
+    "header_store_byte0": true,
+    "header_store_byte1": true,
+    "header_store_byte2": true,
+    "header_store_byte3": true,
+    "header_offset_mask": true,
+    "header_high_mask": true,
+    "normal_L4_conditional": true,
+    "normal_L2_conditional": true,
+    "normal_L2_reset_conditional": true,
+    "G18_incompatible": true,
+    "G24_incompatible": true,
+    "G80_incompatible": true,
+    "two_getters_40_24_metadata_conflict": true,
+    "two_getters_24_40_incompatible": true,
+    "opt8_1_compatible": true,
+    "previous_high_precleared": true,
+    "previous_high_no_preclear_incompatible": true,
+    "type0_different_sink": true,
+    "short_netbuf_incompatible": true,
+    "field_overrun_conditional": true,
+    "wrapper_boundary_unknown": true,
+    "adma_boundary_unknown": true,
+    "copy_boundary_unknown": true,
+    "host_header_read": true,
+    "host_header_byte": true,
+    "host_netbuf": true,
+    "host_len": true,
+    "host_data": true,
+    "host_transfer_header": true,
+    "host_transfer_byte": true,
+    "host_alloc_callback": true,
+    "host_alloc_jalr": true,
+    "host_list_node": true,
+    "host_register_ops": true,
+    "host_netbuf_data_store": true,
+    "host_short_compare": true,
+    "host_short_branch": true,
+    "host_field_store": true,
+    "host_advance_addu": true,
+    "host_len_store": true,
+    "host_ptr_store": true
+  },
+  "limitations": [
+    "No runtime/wire; this is a static relative-address model.",
+    "ROM copy at 0x3fb822, ADMA helper 0x3f2b5e/0x3f2b86 and host allocator are candidates/assumptions.",
+    "wrapper+0/header pointer assignment is not in the reviewed module code; normal compatibility is conditional.",
+    "HCC type1 user sink boundary is host-static; type0/other sinks are not covered by the same claim.",
+    "Raw offset truncation and G=0x80 are arithmetic examples, not full send-path reachability."
+  ]
+}
