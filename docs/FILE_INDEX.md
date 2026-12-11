@@ -3,6 +3,7 @@
 > 本文件依研究階段整理 O-KAM-PRO 專案的所有產出檔案,包含來源、用途與關聯。
 > 最後更新:2026-09-16(對應回合:SD 通道 4 回放驗證 → 事件片段重判 → Pi 維運
 > → 工作區的洩漏識別碼遮蔽與重建倉庫)
+> 2026-12-11 新增:[`EXTERNAL_REFERENCES.md`](EXTERNAL_REFERENCES.md)(Hi3861L / T31Z / CB71 外部公開參考索引)。
 > ⚠️ 敏感資料一律不列出內容;位置僅供本地參考(見 §8 隱私注意)。
 
 ---
@@ -41,6 +42,7 @@
 | `docs/PI_OPERATIONS.md` | **Pi 維運紀錄**:journald 由 volatile 改為持久化、73 分鐘內 6 次重開機與 `Undervoltage detected!`、回放吞吐量衰減的重新判讀 |
 | `docs/CLOUD_VIDEO_UCS_RESEARCH.md` | **雲端影片(UCS)研究與移植評估**(2026-09-15 結案):本帳號未開通雲端存儲(`isOpen:false`／`没开通云存储`),`/UCS/video/*` 不會被呼叫;已建置的客戶端程式保留待開通 |
 | `docs/FIRMWARE_CODE_EXEC_RESEARCH.md` | **自有門鈴上執行任意程式碼的可行性**:原廠升級機制不驗映像檔簽章,四條存取路徑中三條已實證可達;2026-09-13 靜態分析完成,尚未對裝置寫入 |
+| `docs/EXTERNAL_REFERENCES.md` | **外部公開參考索引(2026-12-11)**:Hi3861L / Ingenic T31Z / VStarcam CB71 三個主要硬體零件在公開區域的 datasheet、模組原理圖與開源韌體(thingino/OpenIPC)資源,各自對應到本 repo 既有逆向文件;僅上游零件公開資料,CB71-V3 成品板原理圖未公開 |
 | `docs/SECRET_SCRUB_LOG.md` | **機密清除與倉庫重建紀錄(2026-09-25)**:逐值清單(哪個值、在哪、怎麼處置)、判定為非機密的理由、第三方公開程式碼的例外範圍、一致性驗證結果、以及重建的不可逆取捨 |
 | `docs/CGI_DOCMD_ROOT_RCE.md` | **相機端 root 命令執行(2026-09-25 實機驗證)**:`trans_cmd_string.cgi?cmd=4000&command=1&docmd=` → `vfork`+`execlp` 的 `/bin/sh -c`（uid 0;精確機制見該文 §1註）;含 `cmd` 分派表（15 個分支）、`${IFS}` 空白陷阱、`telnetd -l /bin/sh -p 2000` 免登入 shell、`download.cgi` 任意讀檔（P2P 走 channel 6、實測 32 B;2026-09-25 更正了「只在 LAN/HTTP 有效」的舊結論）;側證 `/addfs` 不是分割區（rootfs 內沒有該目錄）、SD 卡其實**有**掛載於 `/mnt/sda0`、rootfs 為 initramfs(改動不持久) |
 | `docs/ADB_ANDROID_OKAMPRO_REPORT_2026-08-29.md` | **8/29 官方 App ADB 基線報告**(2026-09-16 由根目錄移入):裝置、權限、記憶體與 logcat 基線 |
